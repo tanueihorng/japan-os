@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f4eb">
+  <meta name="description" content="Your shared winter journey through Japan.">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Japan OS">
+  <meta name="theme-color" content="#1F2A26">
+  <title>Japan OS · Winter Journey</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&display=swap">
+  <style>
+:root {
+  --color-bg: oklch(96.9% .014 91);
+  --color-sidebar: oklch(24% .025 170);
+  --color-rail-ink: oklch(96% .019 91);
+  --color-rail-muted: oklch(77% .030 154);
+  --color-rail-line: oklch(36% .031 170);
+  --color-rail-active: oklch(34% .040 164);
+  --color-panel: oklch(99% .010 91);
+  --color-ink: oklch(25% .026 158);
+  --color-muted: oklch(43% .028 152);
+  --color-line: oklch(87.8% .021 92);
+  --color-red: oklch(45% .148 35);
+  --color-red-soft: oklch(92.4% .035 47);
+  --color-green: oklch(39% .061 159);
+  --color-green-soft: oklch(92% .034 133);
+  --color-hero-ink: oklch(98% .021 86);
+  --color-hero-overlay: oklch(19% .042 202);
+  --color-map: oklch(88.6% .033 147);
+  --color-map-rule: oklch(70% .021 147);
+  --color-map-label: oklch(40% .041 158);
+  --color-shadow: oklch(23% .037 160 / .22);
+  --color-scrim: oklch(16% .034 167 / .58);
+  --color-rail-accent: oklch(78% .141 54);
+  --font-display: Newsreader, Georgia, 'Times New Roman', serif;
+  --font-body: Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, monospace;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 40px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(.2,.7,.25,1);
+  --dur-fast: 160ms;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: oklch(21% .024 165);
+  --color-sidebar: oklch(17.5% .024 166);
+  --color-panel: oklch(26% .024 162);
+  --color-ink: oklch(96% .017 94);
+  --color-muted: oklch(76% .031 151);
+  --color-line: oklch(36% .030 162);
+  --color-red: oklch(80% .112 51);
+  --color-red-soft: oklch(37% .061 48);
+  --color-green: oklch(82% .075 144);
+  --color-green-soft: oklch(34% .043 156);
+  --color-map: oklch(39% .029 165);
+  --color-map-rule: oklch(47% .027 160);
+  --color-map-label: oklch(92% .022 140);
+  --color-rail-line: oklch(31% .031 168);
+}
+
+/* Hallmark · genre: editorial travel · macrostructure: winter atlas and field desk · design-system: DESIGN_SYSTEM.md · designed-as-app */
+
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { min-height: 100%; }
+body { margin: 0; background: var(--color-bg); color: var(--color-ink); font: 400 1rem/1.6 var(--font-body); }
+h1, h2, h3, p, dl { margin: 0; }
+h1, h2 { font-family: var(--font-display); font-weight: 450; line-height: .99; letter-spacing: -.042em; }
+h1 { font-size: clamp(3.25rem, 6.8vw, 6.1rem); }
+h2 { font-size: clamp(1.85rem, 2.4vw, 2.4rem); }
+h3 { font-size: 1rem; line-height: 1.3; }
+a { color: inherit; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button:disabled { opacity: .48; cursor: default; }
+:focus-visible { outline: 2px solid var(--color-red); outline-offset: 4px; }
+#main:focus { outline: none; }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip:focus { position: absolute; z-index: 20; background: var(--color-panel); padding: var(--space-md); }
+
+.layout { display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  position: sticky; top: 0; height: 100dvh; overflow: auto; display: flex; flex-direction: column;
+  gap: var(--space-2xl); padding: var(--space-2xl) var(--space-lg) var(--space-lg);
+  background: var(--color-sidebar); color: var(--color-rail-ink); scrollbar-width: thin;
+}
+.sidebar :focus-visible { outline-color: var(--color-rail-accent); }
+.brand { display: flex; align-items: center; gap: var(--space-md); text-decoration: none; padding-inline: 5px; font: 450 2.13rem/.9 var(--font-display); white-space: nowrap; }
+.brand i { font-weight: 450; }
+.seal, .mobile-brand {
+  width: 45px; height: 45px; display: grid; place-items: center; flex: 0 0 auto;
+  border: 1px solid var(--color-rail-accent); border-radius: var(--radius-sm);
+  color: var(--color-rail-accent); font: 500 1.13rem/1 var(--font-display);
+}
+.brand-caption { display: block; margin-top: 6px; color: var(--color-rail-muted); font: 700 .68rem/1.2 var(--font-body); letter-spacing: .1em; }
+.nav-group + .nav-group { margin-top: var(--space-xl); }
+.nav-label { margin: 0 10px 8px; color: var(--color-rail-muted); font: 600 .68rem/1.35 var(--font-mono); letter-spacing: .095em; text-transform: uppercase; }
+.sidebar nav a {
+  display: flex; align-items: center; gap: 10px; min-height: 41px; margin: 2px 0;
+  padding: 6px 10px; border-radius: var(--radius-sm); color: var(--color-rail-muted);
+  text-decoration: none; font-size: .86rem; font-weight: 640;
+}
+.sidebar nav a svg { flex: 0 0 17px; height: 17px; }
+.sidebar nav a:hover, .sidebar nav a[aria-current] { background: var(--color-rail-active); color: var(--color-rail-ink); }
+.sidebar nav a[aria-current] { font-weight: 800; }
+.sidebar nav a[aria-current] svg { color: var(--color-rail-accent); }
+.sidebar-foot { margin-top: auto; padding: var(--space-lg) 4px 0; border-top: 1px solid var(--color-rail-line); display: flex; justify-content: space-between; align-items: center; gap: 5px; color: var(--color-rail-muted); font-size: .74rem; }
+.serial { color: var(--color-rail-accent); letter-spacing: .12em; }
+.workspace { min-width: 0; }
+.topbar {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+  gap: var(--space-lg); min-height: 65px; padding: 0 clamp(18px, 3vw, 46px);
+  border-bottom: 1px solid var(--color-line); background: var(--color-panel);
+}
+.breadcrumbs, .tools { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
+.breadcrumbs { font-size: .9rem; color: var(--color-muted); }
+.breadcrumbs strong { color: var(--color-ink); line-height: 1.25; }
+.mobile-brand, .mobile-dock { display: none; }
+.icon-button {
+  display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--color-line); background: var(--color-panel); border-radius: var(--radius-sm);
+  color: var(--color-ink); text-decoration: none;
+}
+.icon-button:hover:enabled, a.icon-button:hover { border-color: var(--color-red); color: var(--color-red); }
+.icon-button[aria-pressed="true"] { background: var(--color-green-soft); }
+.phase-select select { border: 1px solid var(--color-line); border-radius: var(--radius-sm); min-height: 40px; background: var(--color-panel); font-size: .82rem; padding: 4px 8px; }
+.search-open {
+  display: flex; align-items: center; gap: var(--space-sm); padding: 0 var(--space-md); height: 40px; border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-muted); white-space: nowrap; font-weight: 740; font-size: .82rem;
+}
+.search-open:hover { border-color: var(--color-red); color: var(--color-red); }
+#search-icon { display: flex; }
+#search-icon svg { width: 17px; height: 17px; }
+kbd { font: .7rem/1.3 var(--font-mono); margin-left: 6px; padding: 2px 4px; border-radius: 4px; border: 1px solid var(--color-line); }
+.sync { display: flex; align-items: center; gap: 7px; color: var(--color-muted); font-size: .74rem; }
+.sync strong { color: var(--color-ink); white-space: nowrap; }
+.source-dot { height: 7px; width: 7px; border-radius: 50%; background: var(--color-red); flex: 0 0 auto; }
+.sync-detail { padding-left: 8px; border-left: 1px solid var(--color-line); }
+.sync[data-tone="warn"] .sync-detail { color: var(--color-red); }
+main, footer { max-width: 1540px; margin: 0 auto; padding: 0 clamp(18px, 3vw, 46px); }
+main { padding-top: var(--space-xl); }
+footer { padding-top: var(--space-2xl); padding-bottom: var(--space-xl); color: var(--color-muted); font-size: .82rem; }
+.page-heading { margin: var(--space-sm) 0 var(--space-xl); }
+.page-heading p { color: var(--color-muted); margin-top: 5px; }
+.route-heading { display: flex; justify-content: space-between; align-items: end; gap: var(--space-md); }
+.overview-mast { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-md); }
+.date-label, .panel-meta, .board-head { color: var(--color-muted); font: 600 .74rem/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .075em; }
+.badge {
+  display: inline-flex; width: fit-content; align-items: center; padding: 4px 9px; border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill); color: var(--color-muted); font-size: .73rem; font-weight: 750; line-height: 1.4; text-align: center;
+}
+.phase-badge, .green { background: var(--color-green-soft); border-color: transparent; color: var(--color-green); }
+
+.feature-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(230px, 1fr); gap: var(--space-md); }
+.hero {
+  isolation: isolate; position: relative; display: flex; align-items: flex-end; min-height: clamp(330px, 30vw, 450px);
+  padding: clamp(22px, 3.2vw, 46px); padding-bottom: clamp(40px, 4vw, 57px); overflow: hidden;
+  border-radius: var(--radius-md); color: var(--color-hero-ink);
+  background: var(--color-hero-overlay) url("https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg/1280px-Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg") center 47% / cover no-repeat;
+}
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(18deg, var(--color-hero-overlay), transparent 77%); }
+.hero-content { width: 100%; }
+.hero .hero-kicker { margin-bottom: 10px; font-weight: 750; font-size: .82rem; letter-spacing: .03em; }
+.hero h1 { font-size: clamp(3.25rem, 6.6vw, 7rem); line-height: .91; letter-spacing: -.065em; }
+.hero h1 em { font-weight: inherit; }
+.hero-destinations { margin: 10px 0 17px; font-size: .9rem; font-weight: 620; }
+.hero-credit { position: absolute; right: var(--space-md); bottom: var(--space-md); display: flex; align-items: center; gap: 4px; padding: 3px 7px; background: var(--color-hero-overlay); border-radius: var(--radius-sm); font-size: .69rem; }
+.hero-credit svg { width: 13px; height: 13px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 8px 14px;
+  border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--color-green); color: var(--color-panel);
+  font-weight: 750; text-decoration: none; font-size: .87rem;
+}
+.button svg { width: 17px; height: 17px; }
+.button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.hero .button { background: var(--color-hero-ink); color: var(--color-hero-overlay); }
+.hero .button:focus-visible, .departure-board a:focus-visible { outline-color: var(--color-hero-ink); }
+.departure-board {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xl); padding: clamp(18px, 2.1vw, 32px);
+  background: var(--color-sidebar); color: var(--color-rail-ink); border-radius: var(--radius-md);
+}
+.board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--color-rail-muted); }
+.board-head svg { flex: 0 0 19px; color: var(--color-rail-accent); }
+.board-stat { display: grid; gap: 0; }
+.board-stat > strong { display: block; font: 450 clamp(3.7rem, 7.6vw, 8.1rem)/.81 var(--font-display); letter-spacing: -.067em; margin-top: .15em; }
+.board-stat strong small { color: var(--color-rail-muted); font-size: .35em; letter-spacing: -.025em; }
+.board-stat > span { color: var(--color-rail-muted); font-size: .91rem; margin-top: var(--space-sm); }
+.board-next {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); border-top: 1px solid var(--color-rail-line);
+  padding-top: var(--space-lg); text-decoration: none;
+}
+.board-next div { min-width: 0; display: grid; gap: 4px; }
+.board-next strong { font-size: 1.07rem; line-height: 1.33; font-weight: 800; }
+.board-next span, .board-next small { font-size: .76rem; color: var(--color-rail-muted); }
+.board-next > svg { flex: 0 0 18px; color: var(--color-rail-accent); }
+.board-next:hover strong { text-decoration: underline; }
+
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--space-lg) 0 var(--space-xl); border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-panel); }
+.metric { min-width: 0; display: flex; align-items: center; gap: var(--space-md); padding: var(--space-lg) clamp(10px, 1.7vw, 23px); text-decoration: none; }
+.metric + .metric { border-left: 1px solid var(--color-line); }
+.metric-info { display: grid; flex: 1 1 auto; gap: 1px; min-width: 0; }
+.metric-info strong { font: 500 clamp(1.43rem, 3vw, 2.22rem)/1.03 var(--font-display); letter-spacing: -.035em; }
+.metric-info small { color: var(--color-muted); font-size: .75rem; }
+.metric:hover strong { color: var(--color-red); }
+.metric-name { font-size: .77rem; font-weight: 760; }
+.metric-icon, .brief-icon, .result-icon { width: 37px; height: 37px; flex: 0 0 37px; display: grid; place-items: center; color: var(--color-green); background: var(--color-green-soft); border-radius: var(--radius-sm); }
+.metric-icon svg, .brief-icon svg, .result-icon svg { width: 18px; height: 18px; }
+.metric > svg { flex: 0 0 14px; width: 14px; color: var(--color-muted); }
+
+.main-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--space-lg); align-items: start; }
+.grid-side { display: grid; min-width: 0; gap: var(--space-lg); align-content: start; }
+.panel { min-width: 0; border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-panel); }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding: 18px 20px 15px; border-bottom: 1px solid var(--color-line); }
+.panel-head h2 { font-size: clamp(1.6rem, 2.25vw, 2.13rem); }
+.text-link, .text-button { color: var(--color-red); font-size: .84rem; font-weight: 780; background: none; padding: 0; border: none; text-underline-offset: 4px; text-decoration: underline; text-decoration-color: transparent; }
+.text-link:hover, .text-button:hover { text-decoration-color: currentColor; }
+.panel-head .text-link { text-align: right; }
+.journey-body, .facts, .wallet-mini, .weather-body { padding: var(--space-lg) 20px 20px; }
+.journey-lead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); }
+.journey-lead h3 { font: 500 1.5rem/1.08 var(--font-display); }
+.journey-lead p { color: var(--color-muted); font-size: .85rem; }
+.date-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; min-height: 57px; background: var(--color-red-soft); color: var(--color-red); border-radius: var(--radius-sm); }
+.date-tile b { font: 500 1.9rem/.95 var(--font-display); }
+.date-tile span { font-size: .66rem; font-weight: 800; text-transform: uppercase; }
+.timeline { list-style: none; padding: 0; margin: var(--space-lg) 0 0; }
+.journey-body > .timeline:first-child { margin-top: 0; }
+.timeline li { display: grid; grid-template-columns: 49px minmax(0, 1fr); gap: var(--space-md); align-items: start; padding: 11px 0; border-bottom: 1px solid var(--color-line); font-size: .92rem; }
+.timeline li:last-child { border-bottom: 0; }
+.timeline time { color: var(--color-red); font: .79rem/1.8 var(--font-mono); }
+.timeline-next { margin: 4px -9px; padding-inline: 9px !important; background: var(--color-green-soft); border-radius: var(--radius-sm); border-bottom-color: transparent !important; }
+.timeline-next small { display: block; text-transform: uppercase; color: var(--color-green); font-size: .68rem; font-weight: 800; }
+
+.atlas-map { position: relative; height: clamp(175px, 15vw, 240px); overflow: hidden; isolation: isolate; background: var(--color-map); }
+.atlas-map::before {
+  content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAwIDUwMCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ibm9uZSI+PCEtLSBKYXBhbiBnZW9tZXRyeSBmcm9tIE5hdHVyYWwgRWFydGggMTo1MG0gZGF0YS4gLS0+PHBhdGggZD0iTTU1LjUsNDE3LjMgMzcuNCw0MzMuNCAyMS44LDQzMi4zIDEzLjksNDI1LjEgMTEuMyw0MTYuMiAyNi4yLDQwMi4yIDM5LjAsMzgyLjUgNTAuNywzNzMuOCA2MC4xLDM2OC45IDY3LjQsMzY5LjAgNTAuOSwzOTYuNSA1NS41LDQxNy4zWiBNODA5LjQsMzM0LjYgODA3LjYsMzQzLjUgNzk4LjcsMzQxLjUgNzk0LjUsMzM1LjggNzk1LjAsMzI1LjQgODA0LjQsMzI1LjMgODA5LjQsMzM0LjZaIE0tNDAuNCw0MjMuMyAtMTcuNCw0MzEuMiA2LjIsNDI4LjkgNS45LDQ2My40IDkuMiw0NzUuMCAxNS45LDQ4NS4zIDEyLjUsNTAwLjQgMjMuMSw1MDUuNiAtOC41LDUyMi44IC0zNy4yLDU0NS42IC00OC45LDU2MS4wIC01OS42LDU3Ny41IC02NS43LDU5NC45IC02OS43LDYxMy43IC03OS4zLDYwNi4zIC0xMDYuOSw1NzUuOCAtMTI0LjMsNTY3LjQgLTE1Mi40LDU2My4wIC0xNjEuMyw1NjQuMCAtMjE5LjAsNTkyLjUgLTIyNi43LDYxMy4zIC0yNDIuNCw2NDQuNyAtMjQ5LjksNjU1LjEgLTI1OC4xLDY1OC4wIC0yNjQuMCw2NjMuNCAtMjcwLjUsNjkwLjIgLTI4OC4zLDcwNi43IC0yOTkuMyw3MDcuMiAtMzE4LjAsNzAyLjcgLTMyNi40LDcwNS4yIC0zMTUuMiw2NzguOCAtMzMzLjAsNjc1LjYgLTM1MC44LDY3Ni4xIC0zNTEuMiw2NTguOSAtMzYyLjAsNjQ5LjIgLTM1NC4wLDYzNi41IC0zNTMuOCw2MjYuMiAtMzQ5LjEsNjIwLjUgLTM0Ny41LDYxMi4yIC0zNDguMSw2MDUuMSAtMzU5LjEsNjAyLjkgLTM2NS44LDU5Ny45IC0zNjQuNSw1NzkuMiAtMzcwLjgsNTc4LjUgLTM4Ni41LDU4MS43IC00MTkuMCw1OTYuMiAtNDI3LjksNTk2LjIgLTQxNC4zLDU4NS45IC0zODUuNCw1NzEuOCAtMzcyLjMsNTYzLjcgLTM0NC4wLDU0MS4wIC0zMjYuMiw1MzAuMiAtMzE2LjgsNTExLjEgLTMxNC4wLDQ5OS42IC0zMDcuOSw0ODkuNCAtMzAyLjYsNDczLjEgLTI5My40LDQ2Ny43IC0yNzcuNSw0NTMuNyAtMjY4LjMsNDU1LjEgLTI1OC4xLDQ3Mi4yIC0yNDQuNCw0ODUuNCAtMjM0LjUsNDg0LjMgLTIxNi45LDQ3Ny41IC0yMDguNCw0NzYuMCAtMTg4LjAsNDc2LjggLTE2OS43LDQ2OC41IC0xNjIuMiw0NTguNiAtMTU5LjQsNDQ2LjMgLTE2Ni4yLDQyNS43IC0xNTcuNCw0MjcuOCAtMTQ5LjAsNDI2LjkgLTEyOS4xLDQxMy44IC0xMDguNiw0MDYuMCAtODcuNCw0MDQuMSAtNjMuNSw0MTEuNSAtNDAuNCw0MjMuM1ogTTExMDQuOSwtOTE5LjQgMTExMS41LC05MTUuOCAxMTQyLjYsLTkyNS40IDExMzYuNywtODk2LjQgMTEzMy4zLC04NjcuMiAxMTM1LjYsLTgxOC43IDExMzguNCwtNzk2LjkgMTE0My44LC03NzUuNyAxMTU3LjAsLTc2MC41IDExNzQuNCwtNzQ5LjcgMTE5OS41LC03MTUuMyAxMjEzLjAsLTY3My4xIDEyMjIuNSwtNjUyLjUgMTIyOS42LC02MzEuMCAxMjMxLjgsLTYyMS4yIDEyMzIuMCwtNjExLjMgMTIyOS45LC01OTcuOCAxMjMyLjIsLTU4Ni45IDEyMjkuNSwtNTUyLjYgMTIxOC4yLC01MTMuMCAxMjE2LjgsLTQ5Mi43IDEyMDcuMCwtNDg4LjcgMTIwMS4xLC00NzkuMyAxMTk2LjAsLTQ3NS4wIDExOTAuNCwtNDcxLjYgMTE4Mi4zLC00NzAuOCAxMTc2LjQsLTQ2Ny4wIDExNzQuMSwtNDU2LjIgMTE3MC40LC00NDYuMyAxMTYzLjMsLTQzNy4xIDExNTcuNywtNDI3LjAgMTE1My4xLC00MDIuMyAxMTUxLjUsLTM3Ny4wIDExNDQuNiwtMzU5LjMgMTEyOC4wLC0zNTQuNyAxMTA5LjAsLTM1NS4wIDEwODQuNywtMzQ2LjggMTA3OS42LC0zNDIuMCAxMDYwLjQsLTMxMS4xIDEwNTQuOCwtMjkzLjAgMTA1NC43LC0yNzMuNSAxMDYwLjAsLTI0OS41IDEwNjcuMiwtMjI2LjEgMTA3Mi43LC0xODIuNSAxMDY2LjksLTExNi4wIDEwNjEuNCwtOTQuNyAxMDQ5LjIsLTgwLjMgMTAzOS45LC03My42IDEwMzIuMCwtNjUuNCAxMDIxLjYsLTQzLjggMTAwNC42LC0wLjUgMTAwMy4xLDEwLjMgMTAwMy4yLDIxLjYgOTk4LjYsMzYuMyA5OTUuNiw1MC43IDk5OC40LDY3LjUgMTAwMy43LDgzLjIgMTAyNi42LDEyMy41IDEwMzUuNiwxMzUuNCAxMDQ1LjcsMTQ2LjIgMTAwNi41LDE1OC4yIDk5OS41LDE2My44IDk3Ni4yLDE4Ni43IDk2OC44LDIwOC41IDk2OS40LDIzMi42IDk2NS41LDI0MS4zIDk1OS4xLDI0OC44IDk1Mi41LDI1My44IDkyNi41LDI2NC44IDkwOS45LDI3NS44IDg5My4zLDI5My4wIDg4Ni43LDMwMi4wIDg3NC4wLDI5OS4xIDg2Ni41LDI5MS4xIDg3My45LDI4MS4yIDg3MS42LDI2OS40IDg3NS4yLDIzOS4yIDg3MS4xLDIyNy4wIDg4NC40LDIxNy45IDg5MC43LDIwMy4yIDkwNC41LDE5MS41IDkxNC40LDE4MS4xIDkxNi4xLDE3Mi42IDkwNy4zLDE2My41IDg5Ny45LDE1Ni45IDg4NS4wLDE1Ni45IDg3Mi41LDE1OC45IDg2NC40LDE2Ny41IDg2MS43LDE3OS4zIDg2Mi4zLDE4NC44IDg2MS4zLDE4OS43IDg0MS43LDIwNS44IDg0NC4zLDIyMi43IDg1MC4wLDIzMS4zIDg1Ny4zLDIzNS40IDg1NS4xLDI0MS4yIDg0NS44LDI1NC45IDgzOS4zLDI1Ni4yIDgyNy4zLDIzNy4xIDgxMi40LDIyNi43IDc5My45LDIyNi44IDc3NC45LDIzMC42IDc2MC40LDI0My4zIDc1NS43LDI1My44IDc1Mi42LDI2NC43IDc1My43LDI5MS4yIDc0Ny43LDMxMy40IDczNS45LDMzMi44IDczMC40LDMzOS45IDcxNi4xLDM1My4xIDcwNi4zLDM1NC45IDY5OS4yLDM0OC45IDY5My41LDMzOS44IDcwMC43LDMwNi41IDcwMC41LDI4Ny44IDcxNy4zLDI3OC4zIDcwMy41LDI2NS4wIDY4Ni42LDI1OS42IDY2Mi45LDI2Ni43IDY1Ni4yLDI3NC43IDY1MS42LDI4NS40IDYzOC45LDI5OS4wIDYyNC44LDMxMS44IDYwOC45LDMzMy41IDU5OC4yLDM1OS4yIDU2My4yLDM1MC44IDU0NC4wLDM0OC45IDUyNC44LDM0OS41IDQ5MC42LDM0Ni40IDQ1My4wLDM1MS42IDQxMC4zLDM2MS43IDQxMi44LDM1NC40IDQ0OC4wLDMzOS4wIDQ0OS4yLDMzNC40IDQ0NS45LDMyNS45IDQzNy4xLDMyNS41IDQxNi4xLDMyOC41IDQwNS40LDMyNy4yIDQwMS4wLDMxOC4xIDM5My45LDMxNC4yIDM4OS4xLDMxNy45IDM5MC43LDMzNS42IDM4NS41LDMzNy45IDM3OC41LDMzMy40IDM4MC44LDMxOS42IDM3Ni4wLDI5OS41IDM3NS41LDI4Ny4wIDM4Mi44LDI3Ni4zIDM3NS4zLDI3MS44IDM2Ny40LDI3My41IDM1Ny4zLDI3OC43IDM0OC4zLDI4Ni4wIDMyOS41LDMyMi43IDMyMi4yLDM0My43IDMzNi4wLDM2MC42IDM3My42LDM4NC4xIDM4MC4wLDM4OS45IDM4MC4yLDM5OS45IDM3NS42LDQxMC42IDM2NS40LDQxNS4yIDMyNC4xLDQyMy4xIDI4OC4zLDQzOC4zIDI3OC4wLDQ1My44IDI0NS40LDUxMy41IDIxOS40LDU1NC40IDE4Mi42LDU2OC41IDE0Mi4xLDU1Ni4wIDEzMi40LDU0MS43IDEyNC41LDUyNC4yIDEwOS40LDUwOC4zIDk1LjksNDkwLjkgODguMCw0NzAuNCA4OS4yLDQzNy4yIDgzLjMsNDE3LjMgODguNyw0MTIuMCAxMTAuOSwzOTkuOCAxMTguMiwzOTMuMSAxMzAuOCwzNzcuMyAxMzUuMywzNjguNSAxMzYuMCwzNTUuMiAxMjUuOSwzNDguMiA5OS43LDM0OC41IDczLjYsMzUyLjYgNTUuMCwzNDYuOCAzMC44LDMzMC43IDIzLjMsMzI3LjMgLTIuNywzMjYuMyAtMjEuMywzMjkuMyAtMzkuNiwzMzUuMiAtNTguOSwzMzcuMCAtNjUuMywzNDAuMSAtODcuNiwzNTkuOCAtMTA1LjMsMzcyLjIgLTEyMC42LDM3OC40IC0xNTMuNywzODAuMCAtMTcwLjIsMzg0LjAgLTE4Ny42LDM5MC41IC0xOTIuNCwzOTAuMCAtMjEwLjcsMzk5LjAgLTIzMS43LDQwNi44IC0yNDIuOSw0MTQuNiAtMjYzLjUsNDA5LjUgLTMwNC4yLDQyMy41IC0zMjMuOSw0MjUuMyAtMzQ0LjMsNDE3LjUgLTM2My4xLDQwNS4wIC0zODEuMiw0MTAuNCAtMzkzLjcsNDI4LjkgLTM5OS43LDQ2NS43IC00MDYuOCw0ODIuMiAtNDA4LjksNTAyLjEgLTQxOC4zLDQ5OS4wIC00NzIuOCw0NjMuMiAtNDc2LjYsNDYxLjkgLTUyMC42LDQ2OC4wIC01MzIuMCw0NzEuMCAtNTQ2LjIsNDc4LjMgLTU2MS4yLDQ4MS41IC01NzQuOSw0NzYuMyAtNTg4LjAsNDY3LjggLTYwMC42LDQ3MC4zIC02MTMuNSw0NzYuMyAtNjE4LjUsNDIyLjMgLTYxNi4wLDQxNS4yIC02MDguMCw0MDUuNyAtNTk5LjMsMzk3LjYgLTU3OC4wLDM5NC44IC01NTYuNCwzOTcuNSAtNTQwLjksMzkzLjcgLTUyNy45LDM4My4xIC01MTQuMiwzNjcuOSAtNDk4LjcsMzU1LjYgLTQ3Ny43LDM0NS44IC00NTcuMywzMzQuNyAtNDM5LjUsMzE5LjAgLTQyMi41LDMwMS45IC00MDcuMCwyODkuMyAtMzkwLjEsMjc4LjggLTM2NC4zLDI1My41IC0zMzAuMiwyMjUuMSAtMzE3LjEsMjA0LjEgLTMwOC45LDE5OC4zIC0yNzkuNSwxODYuNiAtMjQwLjUsMTc3LjYgLTIyMi4xLDE3OC4wIC0yMDMuOSwxOTYuNCAtMTk0LjEsMTkzLjkgLTE4NC4yLDE4OS4yIC0xNjQuMSwxODYuNSAtMTQzLjQsMTg5LjYgLTEyMy4zLDE4OS42IC0xMDMuMSwxODcuMyAtNjQuMywxODEuMyAtNDMuOSwxNzQuMCAtMjQuMCwxNjQuNSA0Ny4wLDE1Ny45IDk1LjcsMTQyLjEgMTAzLjQsMTQzLjIgMTEwLjksMTQ2LjggMTExLjUsMTU4LjYgMTA1LjMsMTcxLjMgMTExLjMsMTc5LjEgMTIxLjIsMTgzLjkgMTY3LjAsMTg1LjMgMTgwLjAsMTg4LjEgMTk5LjIsMTc5LjMgMjE3LjIsMTY4LjUgMjM2LjAsMTU0LjIgMjQ5LjIsMTM4LjIgMjM3LjAsMTE4LjEgMjM0LjQsOTYuMSAyNDQuNiw3Mi4zIDI1OS40LDUyLjIgMjc3LjAsNDAuMSAyOTMuMiwyNi4xIDMyNi4wLC0xMy42IDM0OS43LC00NS43IDM1OC4yLC04NS4xIDM1My4yLC0xMzEuOCAzNzMuOSwtMTY2LjQgMzkzLjcsLTE3Mi40IDQzMy4xLC0xODguMiA0NTMuOCwtMTkyLjggNDU2LjksLTE4NS45IDQ1Ni4zLC0xNzYuOSA0MjUuMywtMTQ3LjggNDA3LjYsLTEzNS44IDM5Ny4wLC0xMzIuMSAzODcuMywtMTI2LjggMzgzLjMsLTExNi41IDM5OS4xLC05OS40IDQwMy4xLC04Ni43IDQwMi4xLC03NC42IDQwMi44LC02My42IDQyMC42LC01MS43IDQ0MS4wLC00Ny44IDQ0OS42LC00Ny45IDQ1Ny4xLC01MS4wIDQ4MC40LC04MC4xIDQ4NS43LC04NS4yIDU1Mi4yLC0xMDYuNSA1ODQuOSwtMTIyLjggNjAzLjAsLTEyNy4xIDYyMC4wLC0xMzUuNSA2NTguMSwtMTY4LjMgNjcyLjEsLTE4My40IDY4NC45LC0yMDAuMSA2OTUuMSwtMjE5LjUgNzAzLjEsLTI0MC41IDcxNC4yLC0yNTMuNiA3NzQuNSwtMjg0LjcgNzk0LjAsLTMwMS43IDgwMC4yLC0zMDkuOSA4MDcuNiwtMzMzLjcgODEyLjgsLTM1OC41IDgyMC4xLC0zNzcuOCA4MzAuMCwtMzk2LjAgODQzLjMsLTQxNC41IDg1OC4yLC00MzEuNyA4NjcuMCwtNDQ5LjQgODc5LjgsLTQ5MS41IDg4NS40LC01MTQuOCA4ODkuOCwtNTIzLjIgODk2LjIsLTUzMC4zIDkwMS44LC01MzkuMyA5MDYuMSwtNTQ5LjMgOTA4LjAsLTU1OS4yIDkxMC44LC01ODkuNSA5MDkuMSwtNjEzLjEgODk5LjEsLTYzMy4wIDg5MC45LC02MzguNyA4ODEuOSwtNjM5LjAgODY4LjQsLTYzNy4zIDg1Ni45LC02NDUuNCA4NTkuMiwtNjUyLjYgODcwLjksLTY1NC4wIDg3OC45LC02NTcuNyA4ODQuNywtNjY0LjUgODk1LjQsLTY4Ni4yIDkwMS45LC03MDkuNSA5MDIuNCwtNzE5LjggODk0LjAsLTczOC41IDg4Ny4zLC03NjEuMSA4ODcuMSwtNzczLjMgODk0LjQsLTc4Ny4zIDkwNC45LC03OTguNyA5MTQuMiwtODAxLjQgOTI0LjMsLTgwMi4yIDkzMy41LC04MDYuNiA5NDIuMSwtODEzLjAgOTQ2LjksLTgyMC4wIDk1NC40LC04MzkuMiA5NTcuMywtODUwLjEgOTUyLjUsLTg3OS40IDk1Ny40LC04ODcuNCA5NjQuMywtODkyLjQgOTczLjYsLTg4OC42IDk4My4wLC04ODcuOSA5OTQuMCwtODg5LjAgMTAwNC42LC04ODUuOSAxMDA2LjYsLTg3OC40IDEwMTMuMiwtODI4LjkgMTAxNy4xLC04MjIuMiAxMDI0LjgsLTgxNy4wIDEwMzMuNSwtODE3LjggMTA0MS4wLC04MjUuNSAxMDQ2LjAsLTgzNS44IDEwNTYuMCwtODM3LjkgMTA4Ni40LC04MjYuOCAxMDk3LjIsLTgzNC43IDExMDQuMiwtODQ2LjkgMTExMC40LC04NjguNCAxMTA3LjQsLTg4Ny45IDExMDAuMSwtODk1LjAgMTA5Mi41LC04OTMuNyAxMDg1LjgsLTg4OC40IDEwNzguNCwtODg1LjUgMTAzMy40LC04NzUuMiAxMDMzLjYsLTg5Ni45IDEwNDMuMywtOTI5LjMgMTA0OC42LC05MzkuNiAxMDU2LjIsLTk0NC40IDEwNzUuMCwtOTM4LjggMTA4NC4zLC05MzUuMSAxMTA0LjksLTkxOS40WiIgZmlsbD0iI2MxYzlhYSIgc3Ryb2tlPSIjYTdhZTkwIiBzdHJva2Utd2lkdGg9IjEuNyIvPjwvc3ZnPgo=") center / 100% 100% no-repeat;
+}
+:root[data-theme="dark"] .atlas-map::before { filter: brightness(.54) saturate(.69); }
+.route-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route-lines polyline { fill: none; stroke: var(--color-red); stroke-width: 2px; stroke-dasharray: 3 4; }
+.map-sea { position: absolute; right: 10px; bottom: 9px; color: var(--color-map-label); font: .59rem/1.25 var(--font-mono); letter-spacing: .12em; }
+.map-north { position: absolute; left: 11px; top: 9px; color: var(--color-map-label); font: 650 .62rem/1 var(--font-mono); display: grid; justify-items: center; }
+.map-north span { font-size: 1rem; }
+.atlas-pin {
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: grid; place-items: center;
+  width: 29px; height: 29px; background: transparent; border: 0; padding: 0; color: var(--color-ink);
+}
+.atlas-pin i { width: 12px; height: 12px; border: 2px solid var(--color-panel); border-radius: 50%; background: var(--color-red); }
+.atlas-pin span {
+  position: absolute; left: 23px; top: 4px; padding: 2px 5px; border-radius: 4px;
+  white-space: nowrap; background: var(--color-panel); font-size: .69rem; font-weight: 800;
+}
+.atlas-pin:nth-of-type(2) span { left: auto; right: 24px; top: 0; }
+.atlas-pin[aria-pressed="true"] { z-index: 2; }
+.atlas-pin[aria-pressed="true"] i { box-shadow: 0 0 0 3px var(--color-red-soft); }
+.atlas-pin[aria-pressed="true"] span { color: var(--color-panel); background: var(--color-red); }
+.atlas-stops { display: flex; gap: 3px; padding: 8px 10px; overflow-x: auto; border-bottom: 1px solid var(--color-line); }
+.atlas-stops button { flex: 1 0 auto; min-height: 34px; padding: 3px 7px; border: 0; background: transparent; border-radius: var(--radius-sm); color: var(--color-muted); font-size: .75rem; font-weight: 750; }
+.atlas-stops button:hover, .atlas-stops button[aria-pressed="true"] { color: var(--color-red); background: var(--color-red-soft); }
+.atlas-selection { display: flex; align-items: center; gap: var(--space-md); padding: 12px 15px; }
+.atlas-kanji { display: grid; place-items: center; min-width: 42px; min-height: 40px; padding: 0 5px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); color: var(--color-red); font-size: .87rem; }
+.atlas-selection p { color: var(--color-muted); font-size: .75rem; }
+.atlas-selection .text-link { margin-left: auto; text-align: right; }
+.wallet-mini span, .wallet-mini p { color: var(--color-muted); font-size: .86rem; }
+.wallet-mini strong { display: block; margin: 5px 0; font: 470 2.6rem/1 var(--font-display); }
+progress { appearance: none; display: block; width: 100%; height: 7px; overflow: hidden; border: 0; border-radius: var(--radius-pill); background: var(--color-green-soft); accent-color: var(--color-green); }
+progress::-webkit-progress-bar { background: var(--color-green-soft); }
+progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(--color-green); border-radius: var(--radius-pill); }
+.wallet-caption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-top: var(--space-sm); }
+.brief { display: flex; gap: var(--space-md); padding: 14px 20px; align-items: center; }
+.brief + .brief { border-top: 1px solid var(--color-line); }
+.brief p { font-size: .83rem; color: var(--color-muted); }
+.brief > .text-link:last-child { margin-left: auto; white-space: nowrap; }
+
+.day-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-lg); }
+.date-strip { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: thin; padding: 5px; scroll-padding: 5px; }
+.date-tab { display: grid; flex: 0 0 58px; justify-items: center; padding: 7px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-panel); text-decoration: none; }
+.date-tab span, .date-tab small { color: var(--color-muted); font-size: .69rem; font-weight: 710; }
+.date-tab b { font: 500 1.55rem/1 var(--font-display); }
+.date-tab:hover, .date-tab[aria-current] { background: var(--color-green-soft); border-color: var(--color-green); color: var(--color-green); }
+.date-tab[aria-current] span, .date-tab[aria-current] small { color: var(--color-green); }
+.day-cover {
+  position: relative; isolation: isolate; display: flex; align-items: start; justify-content: space-between; gap: var(--space-sm);
+  overflow: hidden; margin-bottom: var(--space-lg); background: var(--color-sidebar); color: var(--color-rail-ink);
+  border-radius: var(--radius-md); padding: clamp(20px, 3vw, 38px);
+}
+.day-cover .date-label { color: var(--color-rail-accent); margin-bottom: var(--space-md); }
+.day-cover .date-label span { white-space: nowrap; }
+.day-cover h2 { font-size: clamp(2.3rem, 5.3vw, 5rem); max-width: 20ch; }
+.day-cover .badge { color: var(--color-rail-ink); border-color: var(--color-rail-line); background: var(--color-rail-active); }
+.day-place { display: flex; align-items: center; gap: 6px; color: var(--color-rail-muted); margin-top: var(--space-sm); }
+.day-place svg { width: 17px; height: 17px; color: var(--color-rail-accent); }
+.day-kanji { position: absolute; bottom: -13px; right: 10px; z-index: -1; color: var(--color-rail-active); font-size: clamp(4rem, 11vw, 11rem); line-height: 1; }
+.stops { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px; }
+.stops a { display: inline-flex; align-items: center; min-height: 35px; padding: 4px 9px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); }
+.stops a:hover { background: var(--color-red-soft); }
+.tip { margin-top: 13px; border-left: 2px solid var(--color-red); padding: 8px 10px; background: var(--color-bg); color: var(--color-muted); font-size: .87rem; }
+dt { font-weight: 760; }
+dd { margin: 0 0 12px; color: var(--color-muted); }
+dd:last-child { margin-bottom: 0; }
+.record { padding: 16px 20px; }
+.record + .record { border-top: 1px solid var(--color-line); }
+.record:focus, td:focus, tr:focus { outline: 2px solid var(--color-red); outline-offset: -2px; background: var(--color-red-soft); }
+.record-top { display: flex; align-items: start; justify-content: space-between; gap: var(--space-md); }
+.record-top h3 { font: 540 1.37rem/1.14 var(--font-display); }
+.record-meta { font-size: .81rem; color: var(--color-muted); }
+.record p { margin-top: 4px; }
+.record p:empty, .record-actions:empty { display: none; }
+.record-actions { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: var(--space-sm); }
+details { margin: var(--space-sm) 0 0; }
+summary { color: var(--color-red); cursor: pointer; font-size: .87rem; font-weight: 750; }
+.empty, .loading { padding: var(--space-lg) 20px; color: var(--color-muted); }
+
+.wallet-overview { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr); gap: var(--space-lg); margin-bottom: var(--space-lg); }
+.wallet-cover { padding: var(--space-xl); background: var(--color-sidebar); color: var(--color-rail-ink); border-radius: var(--radius-md); }
+.wallet-cover > span { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-rail-muted); }
+.wallet-cover > span svg { color: var(--color-rail-accent); }
+.wallet-cover > strong { display: block; margin: 10px 0; font: 450 clamp(2.65rem, 5vw, 4.5rem)/1 var(--font-display); letter-spacing: -.055em; }
+.wallet-cover progress { background: var(--color-rail-line); accent-color: var(--color-rail-accent); }
+.wallet-cover progress::-webkit-progress-bar { background: var(--color-rail-line); }
+.wallet-cover progress::-webkit-progress-value { background: var(--color-rail-accent); }
+.wallet-cover progress::-moz-progress-bar { background: var(--color-rail-accent); }
+.wallet-cover .wallet-caption { color: var(--color-rail-muted); font-size: .8rem; }
+.wallet-cover dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); }
+.wallet-cover dt { color: var(--color-rail-muted); font-size: .77rem; }
+.wallet-cover dd { color: var(--color-rail-ink); font: 450 1.55rem/1.2 var(--font-display); }
+.spending-chart { display: flex; min-height: 178px; align-items: end; gap: clamp(8px, 1.1vw, 15px); padding: 12px 18px; overflow: auto; }
+.spending-chart button { display: grid; grid-template-rows: 99px auto; align-items: end; justify-items: center; gap: 5px; min-width: 43px; flex: 1 0 auto; padding: 6px; border: 0; background: transparent; border-radius: var(--radius-sm); }
+.spending-chart button:hover, .spending-chart button[aria-pressed="true"] { background: var(--color-green-soft); }
+.bar { display: block; width: min(45px, 85%); height: max(4px, var(--height)); border-radius: var(--radius-sm) var(--radius-sm) 1px 1px; background: var(--color-green); }
+.spending-chart button[aria-pressed="true"] .bar { background: var(--color-red); }
+.bar-date { color: var(--color-muted); font-size: .68rem; font-weight: 750; }
+.table-wrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .83rem; }
+th, td { padding: 10px 8px; text-align: left; white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 20px; }
+th:last-child, td:last-child { padding-right: 20px; }
+th { color: var(--color-muted); }
+td { border-top: 1px solid var(--color-line); }
+td small { display: block; color: var(--color-muted); }
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: end; padding: 14px 20px; }
+.filter-bar .field { flex: 1 1 155px; }
+.filter-bar .ledger-date { flex: 0 1 120px; }
+.filter-bar.standalone { padding: 0 0 var(--space-lg); max-width: 540px; }
+.field { display: grid; gap: 4px; min-width: 0; color: var(--color-muted); font-size: .86rem; font-weight: 650; }
+.field input, .field select, .field textarea { width: 100%; min-height: 42px; padding: 6px 9px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-ink); }
+.checkbox { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: .85rem; }
+.checkbox input { width: 16px; height: 16px; accent-color: var(--color-red); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding: 16px 20px; }
+.form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.form-actions, .form-feedback, .wide { grid-column: 1/-1; }
+.form-feedback:empty { display: none; }
+.form-feedback { color: var(--color-muted); font-size: .85rem; }
+.fx-form { padding-bottom: 0; }
+.values { padding: 2px 20px; }
+.value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--color-line); font-size: .89rem; }
+.value-row:last-child { border-bottom: 0; }
+.value-row small { text-align: right; }
+.weather-current { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-lg); }
+.weather-current > svg { width: 40px; height: 40px; color: var(--color-red); }
+.weather-current > strong { font: 450 4.8rem/1.05 var(--font-display); }
+.weather-current p, .weather-current small { color: var(--color-muted); }
+.weather-body h3 { margin-top: var(--space-xl); }
+.hours { display: grid; grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); margin-top: var(--space-md); border-top: 1px solid var(--color-line); }
+.hours div { display: grid; padding: var(--space-sm); }
+.hours span { color: var(--color-muted); font-size: .83rem; }
+
+#trip-search {
+  width: min(560px, calc(100vw - 28px)); max-height: min(700px, calc(100dvh - 44px)); margin: min(14vh, 105px) auto auto;
+  border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: 0; background: var(--color-panel);
+  color: var(--color-ink); box-shadow: 0 22px 82px var(--color-shadow);
+}
+#trip-search[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); animation: search-in var(--dur-fast) var(--ease-out) both; }
+#trip-search::backdrop { background: var(--color-scrim); }
+@keyframes search-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+.search-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding: var(--space-lg); }
+.search-head h2 { font-size: 2rem; }
+.search-field { padding: 0 var(--space-lg) var(--space-lg); }
+.search-field input { width: 100%; height: 46px; padding: 8px 12px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-bg); }
+.search-results { overflow-y: auto; padding: var(--space-sm); border-top: 1px solid var(--color-line); }
+.search-result { display: grid; grid-template-columns: 37px minmax(0, 1fr) auto; gap: var(--space-md); align-items: center; padding: var(--space-sm); border-radius: var(--radius-sm); text-decoration: none; }
+.search-result:hover, .search-result:focus-visible { background: var(--color-bg); }
+.search-result:focus-visible { outline-offset: -2px; }
+.search-result strong { display: block; font-size: .9rem; line-height: 1.4; }
+.search-result small, .result-kind { color: var(--color-muted); font-size: .74rem; }
+.result-kind { font-weight: 760; }
+
+@media (max-width: 1170px) {
+  .layout { grid-template-columns: 190px minmax(0, 1fr); }
+  .sidebar { padding-inline: 12px; }
+  .brand { font-size: 1.92rem; }
+  .metric { gap: var(--space-sm); }
+  .sync-detail, .search-open kbd { display: none; }
+}
+@media (max-width: 1000px) and (min-width: 781px) {
+  .main-grid, .wallet-overview { grid-template-columns: minmax(0, 1fr); }
+  .atlas-map { height: 235px; }
+  .topbar { gap: var(--space-sm); padding-inline: var(--space-lg); }
+  .search-open > span:nth-child(2) { display: none; }
+}
+@media (max-width: 780px) {
+  .layout { display: block; }
+  .topbar {
+    position: sticky; top: 0; z-index: 4; min-height: 56px; padding-inline: var(--space-lg);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 9px;
+  }
+  .breadcrumbs strong { font-size: .85rem; }
+  .mobile-brand { display: grid; width: 32px; height: 32px; border-color: var(--color-red); background: var(--color-red-soft); color: var(--color-red); text-decoration: none; }
+  .desktop-crumb { display: none; }
+  .topbar .sync { order: 3; width: 100%; min-height: 20px; margin-bottom: 5px; border-top: 1px solid var(--color-line); padding-top: 4px; line-height: 1.15; }
+  .sync-detail { display: inline; }
+  .search-open > span:nth-child(2) { display: none; }
+  .search-open, .tools .icon-button { display: grid; place-items: center; height: 34px; width: 34px; flex-basis: 34px; padding: 0; }
+  .phase-select select { min-height: 34px; max-width: 85px; padding-inline: 5px; font-size: .75rem; }
+  .topbar .tools { gap: 4px; }
+  .sidebar { display: none; position: fixed; z-index: 8; inset: auto 0 61px; height: auto; max-height: calc(100dvh - 145px); border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: 0 -10px 45px var(--color-shadow); padding: var(--space-xl); gap: var(--space-xl); }
+  .menu-open .sidebar { display: flex; }
+  .mobile-dock {
+    position: fixed; z-index: 9; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 61px;
+    padding: 4px 6px max(4px, env(safe-area-inset-bottom)); background: var(--color-panel); border-top: 1px solid var(--color-line);
+  }
+  .mobile-dock a, .mobile-dock button {
+    display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 48px; padding: 4px;
+    background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-muted);
+    text-decoration: none; font-size: .69rem; font-weight: 780;
+  }
+  .mobile-dock [aria-current], .mobile-dock [aria-expanded="true"] { color: var(--color-green); background: var(--color-green-soft); }
+  .mobile-dock svg { width: 19px; height: 19px; }
+  main, footer { padding-inline: var(--space-lg); }
+  main { padding-top: var(--space-md); }
+  footer { padding-bottom: 84px; }
+  .feature-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  .hero { min-height: min(320px, max(250px, 78vw)); background-position: 51% 46%; padding: 18px 20px 40px; }
+  .hero h1 { font-size: clamp(3.1rem, 9.5vw, 5.8rem); }
+  .hero-kicker { font-size: .77rem; }
+  .hero-destinations { font-size: .77rem; margin: 7px 0 13px; max-width: 320px; }
+  .departure-board { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 12px; padding: 14px; }
+  .board-head { grid-column: span 2; }
+  .board-stat > strong { font-size: clamp(2.7rem, 8.5vw, 4.4rem); }
+  .board-stat > span { font-size: .72rem; margin-top: 4px; }
+  .board-next { border-top: 0; border-left: 1px solid var(--color-rail-line); padding: 0 0 0 10px; }
+  .board-next strong { font-size: .92rem; }
+  .board-next span, .board-next small { font-size: .7rem; }
+  .main-grid, .wallet-overview { grid-template-columns: minmax(0, 1fr); }
+  .metrics { margin-block: var(--space-md) var(--space-lg); }
+  .metric { align-items: start; flex-direction: column; padding: 9px; gap: 6px; }
+  .metric-icon { width: 30px; height: 30px; flex: 0 0 30px; }
+  .metric > svg { display: none; }
+  .metric-info small { font-size: .69rem; }
+  .panel-head, .journey-body, .facts, .brief, .form-grid, .filter-bar { padding-inline: 14px; }
+  #trip-search { margin-top: 16px; }
+}
+@media (max-width: 390px) {
+  .breadcrumbs strong { max-width: 88px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hero h1 { font-size: clamp(2.6rem, 10vw, 3.5rem); }
+  .hero-credit { font-size: .63rem; }
+  .journey-lead:has(.badge) { grid-template-columns: auto minmax(0, 1fr); }
+  .journey-lead .badge { grid-column: 2; margin-top: -5px; }
+  .route-heading .button { padding-inline: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #trip-search[open] { animation: none; }
+}
+
+.brand { font-size: 1.88rem; gap: 9px; }
+.sidebar { overflow-x: hidden; }
+.menu-backdrop { display: none; }
+@media (max-width: 1170px) {
+  .brand { font-size: 1.73rem; }
+}
+@media (max-width: 780px) {
+  .sidebar { bottom: calc(57px + max(4px, env(safe-area-inset-bottom))); }
+  .menu-open .menu-backdrop { display: block; position: fixed; inset: 0; z-index: 7; border: 0; background: var(--color-scrim); }
+}
+@media (max-width: 560px) {
+  .ledger, .ledger tbody { display: block; }
+  .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-md); padding: 11px 14px; border-top: 1px solid var(--color-line); }
+  .ledger td, .ledger td:first-child, .ledger td:last-child { border: 0; padding: 0; white-space: normal; }
+  .ledger-merchant { grid-column: 1; grid-row: 1; }
+  .ledger-sgd { grid-column: 2; grid-row: 1; font-weight: 800; }
+  .ledger-day { grid-column: 2; grid-row: 2; }
+  .ledger-payer { grid-column: 1; grid-row: 2; }
+  .ledger-original { grid-column: 2; grid-row: 3; }
+  .ledger [class] { min-width: 0; }
+  .ledger-day, .ledger-original, .ledger-payer { color: var(--color-muted); font-size: .75rem; }
+  .ledger-day, .ledger-sgd, .ledger-original { text-align: right; }
+  .ledger tr[data-receipt="false"] .ledger-receipt { visibility: hidden; }
+}
+
+@media (max-width: 560px) {
+  .wallet-cover { padding: 16px 18px; }
+  .wallet-cover dl { margin-top: 10px; }
+  .spending-chart { min-height: 144px; padding-block: 8px 11px; }
+  .spending-chart button { grid-template-rows: 75px auto; }
+}
+
+/* Trip workflows */
+.mobile-settings { display: none; }
+.topbar .setting-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.overview-tools, .day-actions, .wallet-jumps, .destination-switch {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.overview-tools { margin: 0 0 var(--space-md); }
+.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 7px 12px;
+  background: var(--color-panel); color: var(--color-ink);
+  border: 1px solid var(--color-line); border-radius: var(--radius-sm);
+  font-size: .86rem; font-weight: 750; text-decoration: none;
+}
+.overview-tools .nav-button svg, .day-actions .nav-button svg { flex: 0 0 17px; color: var(--color-green); }
+.overview-tools .nav-button:hover, .day-actions .nav-button:hover,
+.wallet-jumps button:hover, .destination-switch a:hover { border-color: var(--color-green); }
+.destination-switch [aria-current] {
+  background: var(--color-green-soft); border-color: var(--color-green); color: var(--color-green);
+}
+.route-heading > .button { flex: 0 0 auto; }
+.collection-tools {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, .4fr); align-items: end;
+  gap: var(--space-sm) var(--space-md); padding: var(--space-lg) 20px;
+  border-bottom: 1px solid var(--color-line); background: var(--color-bg);
+}
+.collection-context { grid-column: 1/-1; display: flex; justify-content: space-between; gap: var(--space-sm); color: var(--color-muted); font-size: .83rem; font-weight: 700; }
+.collection-tools .field:only-of-type { grid-column: 1/-1; }
+.collection-count, .ledger-count { color: var(--color-muted); font-size: .78rem; font-weight: 700; }
+.ledger-count { padding: 0 20px var(--space-sm); }
+.route-facts {
+  display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg);
+  padding: 9px 0; border-block: 1px solid var(--color-line); margin-block: var(--space-md) 4px;
+}
+.route-facts div { flex: 0 1 auto; min-width: 80px; }
+.route-facts dt { color: var(--color-muted); font-size: .72rem; }
+.route-facts dd { margin: 2px 0 0; color: var(--color-ink); font-size: .85rem; font-weight: 750; }
+.record .record-actions .text-link { display: inline-flex; align-items: center; gap: 6px; padding: 7px 0; }
+.record-actions svg { width: 16px; height: 16px; }
+.plan-action { display: inline-flex; min-height: 44px; align-items: center; margin-top: 4px; }
+.task-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-lg); padding: var(--space-lg) 20px; font-size: .87rem; }
+.weather-current .badge { margin-left: var(--space-sm); }
+:is(#wallet-ledger,#wallet-settlement,#wallet-fx,#day-alternatives) { scroll-margin-top: 84px; }
+:is(#wallet-ledger,#wallet-settlement,#wallet-fx,#day-alternatives):focus { outline: 2px solid var(--color-green); outline-offset: 3px; border-radius: var(--radius-md); }
+
+#quick-entry {
+  width: min(510px, calc(100vw - 28px)); max-height: calc(100dvh - 32px); margin: auto;
+  border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: 0; background: var(--color-panel);
+  color: var(--color-ink); box-shadow: 0 22px 72px var(--color-shadow);
+}
+#quick-entry[open] { animation: search-in var(--dur-fast) var(--ease-out) both; }
+#quick-entry::backdrop { background: var(--color-scrim); }
+#quick-entry .search-head { padding-bottom: var(--space-sm); }
+.entry-note { color: var(--color-muted); font-size: .82rem; padding: 0 var(--space-lg) 5px; }
+#quick-entry .form-grid { padding-inline: var(--space-lg); }
+#quick-entry .form-actions { justify-content: end; border-top: 1px solid var(--color-line); padding-top: var(--space-md); }
+#quick-entry .form-actions .text-button { min-height: 44px; padding-inline: var(--space-sm); }
+.entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
+.app-feedback {
+  position: fixed; z-index: 6; right: var(--space-xl); bottom: var(--space-xl); max-width: 320px;
+  padding: 11px 14px; color: var(--color-rail-ink); background: var(--color-sidebar); border: 1px solid var(--color-rail-line);
+  border-radius: var(--radius-sm); box-shadow: 0 7px 24px var(--color-shadow); font-size: .87rem;
+}
+.app-feedback:empty { padding: 0; border: 0; box-shadow: none; }
+.app-feedback a { color: var(--color-rail-accent); font-weight: 800; white-space: nowrap; text-underline-offset: 3px; }
+
+@media (max-width: 780px) {
+  .topbar { padding-top: 5px; min-height: 53px; }
+  .topbar .sync { width: auto; order: 0; border: 0; padding: 0; margin: 0 0 0 auto; }
+  .topbar .sync-detail { display: none; }
+  .topbar .source-dot { width: 6px; height: 6px; }
+  .topbar .search-open { width: 44px; height: 44px; flex-basis: 44px; }
+  .breadcrumbs { flex: 1 1 0; }
+  .breadcrumbs strong { max-width: none; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .mobile-settings { display: block; padding-top: var(--space-md); border-top: 1px solid var(--color-rail-line); }
+  .mobile-settings h2 { font-size: 1.32rem; margin-bottom: var(--space-sm); }
+  #mobile-options { display: flex; flex-wrap: wrap; align-items: end; gap: 7px; }
+  #mobile-options .phase-select { display: grid; gap: 3px; }
+  #mobile-options .phase-select[hidden] { display: none; }
+  #mobile-options .setting-label { color: var(--color-rail-muted); font-size: .74rem; }
+  #mobile-options .phase-select select, #mobile-options .icon-button { min-height: 44px; color: var(--color-rail-ink); background: var(--color-rail-active); border-color: var(--color-rail-line); }
+  #mobile-options .phase-select select { max-width: none; padding-inline: 8px; }
+  #mobile-options .icon-button { width: 44px; flex-basis: 44px; }
+  .feature-grid[data-phase="live"] .departure-board { grid-row: 1; }
+  .feature-grid[data-phase="live"] .hero { min-height: min(240px, 62vw); }
+  .overview-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .day-actions, .wallet-jumps, .destination-switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin-inline: -3px; }
+  .day-actions > *, .wallet-jumps > *, .destination-switch > * { flex: 0 0 auto; white-space: nowrap; }
+  .collection-tools { padding-inline: 14px; grid-template-columns: minmax(0, 1fr) minmax(98px, .55fr); }
+  .field :is(input,select,textarea), .search-field input { font-size: 16px; }
+  .task-progress, .ledger-count { padding-inline: 14px; }
+  .app-feedback { inset: auto 14px calc(69px + env(safe-area-inset-bottom)); max-width: none; }
+  #quick-entry { margin: auto auto 0; width: 100%; max-height: calc(100dvh - 12px); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  #quick-entry .form-actions { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 374px) {
+  .collection-tools { grid-template-columns: minmax(0, 1fr); }
+  .route-heading { flex-wrap: wrap; }
+  .overview-tools .button { padding-inline: 6px; font-size: .8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #quick-entry[open] { animation: none; }
+}
+.overview-mast .phase-badge { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 780px) {
+  .board-next strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+}
+
+/* Liquid Glass layer · loads after styles.css · tuned for iPhone 17 Pro Max (440 × 956 pt) */
+:root {
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", Manrope, "Segoe UI", sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", Manrope, sans-serif;
+  --radius-sm: 14px;
+  --radius-md: 26px;
+  --glass: rgba(255, 255, 255, .5);
+  --glass-strong: rgba(255, 255, 255, .7);
+  --glass-dark: rgba(18, 30, 28, .74);
+  --glass-rim: rgba(255, 255, 255, .85);
+  --glass-edge: rgba(255, 255, 255, .55);
+  --glass-blur: blur(24px) saturate(190%);
+  --glass-sheen: linear-gradient(150deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 32%, rgba(255, 255, 255, 0) 60%);
+  --glass-shadow: 0 18px 40px -12px rgba(22, 34, 44, .28), 0 2px 8px rgba(22, 34, 44, .08);
+  --scene: linear-gradient(180deg, rgba(236, 232, 224, .25) 0%, rgba(244, 241, 234, .78) 34%, rgba(246, 243, 237, .93) 70%);
+  --color-panel: rgba(255, 255, 255, .62);
+  --color-line: rgba(30, 40, 36, .1);
+}
+:root[data-theme="dark"] {
+  --glass: rgba(30, 38, 42, .42);
+  --glass-strong: rgba(30, 38, 42, .66);
+  --glass-dark: rgba(8, 14, 16, .5);
+  --glass-rim: rgba(255, 255, 255, .28);
+  --glass-edge: rgba(255, 255, 255, .12);
+  --glass-sheen: linear-gradient(150deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 32%, rgba(255, 255, 255, 0) 60%);
+  --glass-shadow: 0 20px 44px -12px rgba(0, 0, 0, .6), 0 2px 8px rgba(0, 0, 0, .3);
+  --scene: linear-gradient(180deg, rgba(6, 12, 16, .2) 0%, rgba(8, 14, 18, .72) 34%, rgba(9, 15, 19, .9) 70%);
+  --color-panel: rgba(36, 44, 48, .6);
+  --color-line: rgba(255, 255, 255, .1);
+}
+
+html { -webkit-text-size-adjust: 100%; background: #10171b; }
+body { background: transparent; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+body::before, body::after { content: ""; position: fixed; inset: -4%; pointer-events: none; }
+body::before {
+  z-index: -2;
+  background: url("https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg/1280px-Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg") 58% 28% / cover no-repeat;
+  filter: saturate(1.15);
+}
+body::after { z-index: -1; background: var(--scene); }
+
+/* Glass material */
+.panel, .metrics, .date-tab, .topbar, .mobile-dock, .icon-button,
+.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a, .search-open, .phase-select select,
+.stops a, .atlas-kanji, #quick-entry, #trip-search, .sidebar, .badge, .phase-badge, .field input, .field select,
+.field textarea, .search-field input, .text-button.plan-action {
+  background-color: var(--glass);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 1px rgba(255, 255, 255, .06), var(--glass-shadow);
+}
+.panel, .metrics { border-radius: var(--radius-md); overflow: hidden; }
+.departure-board, .wallet-cover, .day-cover, .app-feedback {
+  background-color: var(--glass-dark);
+  background-image: linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), var(--glass-shadow);
+  border-radius: var(--radius-md);
+  color: #fff;
+}
+.hero {
+  border-radius: 30px; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .18), 0 24px 50px -18px rgba(10, 20, 30, .55);
+}
+.button, .icon-button, .search-open, .stops a, .badge, .phase-badge { border-radius: 999px; }
+.button {
+  font-weight: 700; letter-spacing: -.01em; color: #fff; background-color: var(--color-red); background-image: var(--glass-sheen);
+  border: 1px solid rgba(255, 255, 255, .25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 10px 22px -12px var(--color-red);
+}
+.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a { color: var(--color-ink); border-radius: 999px; }
+:root[data-theme="dark"] .button:not(.nav-button) { color: #2a120c; }
+.metric { background: transparent; }
+.metric + .metric { border-color: var(--color-line); }
+.panel-head { border-bottom-color: var(--color-line); }
+.button, .icon-button, .date-tab, .metric, .mobile-dock a, .mobile-dock button, .stops a, .record {
+  transition: transform 180ms cubic-bezier(.2, .8, .2, 1.2), background-color 180ms ease;
+}
+.button:active, .icon-button:active, .date-tab:active, .metric:active, .mobile-dock a:active, .mobile-dock button:active, .stops a:active {
+  transform: scale(.96);
+}
+.date-tab { border-radius: 18px; }
+.date-tab[aria-current], .date-tab[aria-selected="true"] {
+  background-color: var(--color-red); background-image: var(--glass-sheen); color: #fff; border-color: transparent;
+}
+.date-tab[aria-current] span, .date-tab[aria-current] small, .date-tab[aria-current] strong { color: #fff; }
+:root[data-theme="dark"] .date-tab[aria-current] :is(span, small, strong), :root[data-theme="dark"] .date-tab[aria-current] { color: #2a120c; }
+h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
+
+@media (max-width: 780px) {
+  main, footer { padding-inline: 14px; }
+  main { padding-top: 10px; }
+  footer { padding-bottom: calc(112px + env(safe-area-inset-bottom)); background: transparent; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 6; margin: 0;
+    padding: calc(env(safe-area-inset-top) + 6px) 14px 8px;
+    min-height: calc(58px + env(safe-area-inset-top));
+    border: 0; border-bottom: 1px solid var(--glass-edge); border-radius: 0 0 24px 24px;
+    background-color: var(--glass-strong);
+  }
+  .breadcrumbs strong { font: 700 1.05rem/1.2 var(--font-ui); letter-spacing: -.02em; }
+  .mobile-brand { width: 36px; height: 36px; border-radius: 12px; border: 0; color: #fff; background: var(--color-red); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 6px 14px -6px var(--color-red); }
+  .topbar .search-open { width: 40px; height: 40px; flex-basis: 40px; }
+  .topbar .sync { font-size: .72rem; font-weight: 600; }
+
+  .mobile-dock {
+    inset: auto 12px calc(env(safe-area-inset-bottom) + 10px);
+    min-height: 68px; padding: 6px; gap: 2px;
+    border-radius: 36px; background-color: var(--glass-strong);
+    box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 .5px var(--glass-edge), 0 20px 40px -10px rgba(10, 20, 28, .45);
+  }
+  .mobile-dock a, .mobile-dock button { min-height: 56px; border-radius: 30px; font: 650 .68rem/1 var(--font-ui); letter-spacing: 0; color: var(--color-ink); opacity: .72; }
+  .mobile-dock svg { width: 23px; height: 23px; }
+  .mobile-dock [aria-current], .mobile-dock [aria-expanded="true"] {
+    opacity: 1; color: var(--color-red);
+    background: rgba(255, 255, 255, .62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 -1px 2px rgba(0, 0, 0, .06), 0 6px 16px -8px rgba(0, 0, 0, .35);
+  }
+  :root[data-theme="dark"] .mobile-dock [aria-current], :root[data-theme="dark"] .mobile-dock [aria-expanded="true"] {
+    background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  }
+
+  .sidebar {
+    inset: auto 12px calc(env(safe-area-inset-bottom) + 88px); border-radius: 32px;
+    background-color: var(--glass-dark); color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 30px 60px -10px rgba(0, 0, 0, .55);
+  }
+  .menu-open .menu-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+  .hero { min-height: 340px; padding: 22px 22px 46px; border-radius: 32px; }
+  .hero h1 { font-size: 3.6rem; letter-spacing: -.045em; }
+  .overview-tools { gap: 8px; }
+  .overview-tools .button { min-height: 50px; justify-content: center; }
+  .departure-board { padding: 18px; }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .metric { padding: 14px 12px; }
+  h1:not(.hero h1) { font-size: 2.9rem; }
+  h2 { font-size: 1.75rem; }
+  .panel-head { padding-block: 16px 12px; }
+  .date-tab { flex-basis: 62px; min-height: 76px; }
+  .app-feedback { inset: auto 14px calc(92px + env(safe-area-inset-bottom)); border-radius: 22px; }
+  #quick-entry, #trip-search { border-radius: 32px 32px 0 0; background-color: var(--glass-strong); }
+  .field :is(input, select, textarea), .search-field input { border-radius: 14px; min-height: 48px; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: rgba(255, 255, 255, .9); --glass-strong: rgba(255, 255, 255, .96); }
+  :root[data-theme="dark"] { --glass: rgba(30, 38, 42, .92); --glass-strong: rgba(30, 38, 42, .96); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--color-bg); --glass-strong: var(--color-bg); }
+}
+
+/* Cute Fuji app icon */
+.seal.fuji-seal, .mobile-brand, .mobile-brand:is(*) {
+  padding: 0; border: 0; overflow: hidden; background: none;
+  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .6), 0 6px 14px -6px rgba(40, 70, 130, .55);
+}
+.fuji-icon { width: 100%; height: 100%; display: block; }
+.seal.fuji-seal { border-radius: 13px; }
+@media (max-width: 780px) { .mobile-brand { width: 38px; height: 38px; border-radius: 11px; background: none; } }
+
+/* Top bar glance: Japan clock · weather · countdown */
+.sync .glance { display: grid; line-height: 1.1; text-align: right; }
+.sync .glance strong { font: 700 .92rem/1.1 var(--font-ui); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.sync .glance strong small { font-size: .62rem; font-weight: 700; color: var(--color-muted); letter-spacing: .04em; }
+.sync .glance > span { font-size: .7rem; font-weight: 600; color: var(--color-muted); white-space: nowrap; }
+.source-dot[data-state="ok"] { background: #34c759; box-shadow: 0 0 0 3px rgba(52, 199, 89, .18); }
+.source-dot[data-state="wait"] { background: #ff9f0a; }
+
+/* Real map (Leaflet + CARTO tiles) */
+.atlas-map.is-live { background: #dfe9ee; height: 300px; }
+.atlas-map.is-live::before, .atlas-map.is-live > :not(.atlas-live) { display: none; }
+.atlas-live { position: absolute; inset: 0; z-index: 0; background: transparent; font: inherit; }
+.atlas-live .leaflet-control-attribution { font-size: 9px; background: rgba(255, 255, 255, .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 8px 0 0 0; }
+:root[data-theme="dark"] .atlas-live .leaflet-control-attribution { background: rgba(0, 0, 0, .45); color: #bbb; }
+.atlas-marker { background: none; border: 0; }
+.atlas-marker button {
+  position: relative; width: 30px; height: 30px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; color: #d9472b; border: 2px solid #d9472b; font: 800 .8rem/1 var(--font-ui);
+  box-shadow: 0 6px 14px -4px rgba(20, 30, 50, .45); cursor: pointer; transition: transform .2s cubic-bezier(.2, .8, .2, 1.2);
+}
+.atlas-marker button span {
+  position: absolute; left: 34px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 4px 9px; border-radius: 999px; pointer-events: none;
+  background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: #1f2a2e; font: 700 .72rem/1.1 var(--font-ui); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .3);
+}
+.atlas-marker button small { margin-left: 5px; font-weight: 600; opacity: .6; }
+.atlas-marker.is-selected button { background: #d9472b; color: #fff; border-color: #fff; transform: scale(1.18); box-shadow: 0 0 0 6px rgba(217, 71, 43, .22), 0 8px 18px -4px rgba(120, 30, 10, .5); }
+.atlas-marker.is-selected button span { background: #d9472b; color: #fff; }
+:root[data-theme="dark"] .atlas-marker button span { background: rgba(20, 28, 32, .78); color: #f2efe8; }
+.atlas-marker button span[data-side="left"] { left: auto; right: 34px; }
+.atlas-marker button span[data-side="top"] { left: 50%; top: auto; bottom: 34px; transform: translateX(-50%); }
+.atlas-marker button span[data-side="bottom"] { left: 50%; top: 34px; transform: translateX(-50%); }
+.atlas-map.is-live { background: #cfe3ec; }
+:root[data-theme="dark"] .atlas-map.is-live { background: #1c2124; }
+
+/* Expense items: what was eaten or bought, written by Muse */
+.ledger-items { display: block; margin-top: 2px; color: var(--color-muted); font-size: .78rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+
+</style>
+  <script>window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json";</script>
+  <script type="module">
+// ---- icons.js
+const paths = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  back: '<path d="m14 5-7 7 7 7"/>',
+  next: '<path d="m10 5 7 7-7 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>',
+  home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/>',
+  train: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 18l-2 3m10-3 2 3M9 14h.01m6 0h.01M12 3v8"/>',
+  ticket: '<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM15 6v2m0 3v2m0 3v2"/>',
+  wallet: '<path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h15v9a1 1 0 0 1-1 1H6a3 3 0 0 1-3-3V7m18 6h-5a2 2 0 0 0 0 4h5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/>',
+  flag: '<path d="M5 21V4m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>',
+  check: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 3 3 5-6"/>',
+  book: '<path d="M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 1 1 0-4h13M8 7h7m-7 4h5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 4a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',
+  moon: '<path d="M20.6 15A8.8 8.8 0 0 1 9 3.4 9 9 0 1 0 20.6 15Z"/>',
+  refresh: '<path d="M20 7v5h-5M4 17v-5h5m-4-3a8 8 0 0 1 13-3l2 6M4 12l2 6a8 8 0 0 0 13-3"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  pin: '<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/>',
+  plane: '<path d="m21 6-7 7 2 7-2 2-4-6-3 3-3-1-1-3 3-3-6-4 2-2 7 2 7-7a2 2 0 0 1 3 3Z" transform="translate(1 1) scale(.9)"/>',
+  east: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
+  cloud: '<path d="M6 18a4 4 0 1 1 1-8 5 5 0 0 1 10 2 3 3 0 1 1 1 6z"/>',
+  yen: '<path d="m6 4 6 8 6-8M12 12v8M7 12h10M7 16h10"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+};
+const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.60" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
+
+// ---- config.js
+// Configure a private snapshot endpoint after the target runtime is validated.
+const snapshotUrl = "";
+const refreshMs = 60_000;
+const staleMs = 5 * 60_000;
+
+// ---- model.js
+const dayMs = 86_400_000;
+const offset = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / dayMs);
+const sum = (rows, value) => rows.reduce((total, row) => total + value(row), 0);
+const money = (amount, currency = "SGD") => new Intl.NumberFormat("en-SG", {
+  style: "currency", currency, currencyDisplay: "narrowSymbol",
+}).format(amount).replace(/^(-?)\$/, "$1S$$");
+
+function localDate(timezone, now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(now);
+  return ["year", "month", "day"].map(type => parts.find(part => part.type === type).value).join("-");
+}
+
+function tripPhase(trip, today) {
+  return today < trip.start ? "pre" : today > trip.end ? "post" : "live";
+}
+
+function lastJapanDate(trip) {
+  return trip.japanEnd ?? trip.destinations
+    .map(place => place.to).filter(date => date >= trip.japanStart && date <= trip.end)
+    .sort().at(-1) ?? trip.end;
+}
+
+// Show an expense's items only when they add something beyond the merchant name.
+const extraItems = row => Boolean(row.items) && String(row.items).trim().toLowerCase() !== String(row.merchant ?? "").trim().toLowerCase();
+const inSgd = row => row.bankSgd ?? (row.currency === "SGD" ? row.amount : row.amount / row.rate);
+const cents = amount => Math.round((amount + Number.EPSILON) * 100);
+
+function demoFinance(finance, trip) {
+  const [a, b] = trip.travellers;
+  const entries = finance.expenses.map(row => {
+    const total = cents(inSgd(row));
+    return { row, total, share: Math.round(total * row.shareA) };
+  });
+  const total = sum(entries, item => item.total);
+  const paidA = sum(entries.filter(item => item.row.payer === a.id), item => item.total);
+  const shareA = sum(entries, item => item.share);
+  const payment = sum(finance.payments, row => (row.from === a.id ? 1 : -1) * cents(row.amountSgd));
+  const groups = (keys, field) => [...keys].sort().map(key => ({
+    [field]: key, amountSgd: sum(entries.filter(item => item.row[field] === key), item => item.total) / 100,
+  }));
+  return {
+    totalSgd: total / 100, remainingSgd: (cents(finance.budgetSgd) - total) / 100,
+    balanceA: (paidA - shareA + payment) / 100,
+    travellers: [{ id: a.id, paidSgd: paidA / 100, shareSgd: shareA / 100 },
+      { id: b.id, paidSgd: (total - paidA) / 100, shareSgd: (total - shareA) / 100 }],
+    daily: groups(new Set(finance.expenses.map(row => row.date)), "date"),
+    categories: groups(new Set(finance.expenses.map(row => row.category)), "category"),
+  };
+}
+
+function activeActivities(day, contingencies, demoId) {
+  const plans = contingencies.filter(plan => plan.date === day.date);
+  const preview = demoId ? plans.find(plan => plan.id === demoId) : undefined;
+  const active = preview ?? plans.find(plan => plan.status === "Active");
+  const activities = active?.activities ?? day.activities;
+  const details = active?.dayDetails;
+  const scheduledDay = { ...day, activities };
+  if (details) {
+    const { place = day.place, jp = day.jp, notes = day.notes, move = day.move, food = day.food, stops = day.stops } = details;
+    return { active, activities, scheduledDay: { ...scheduledDay, title: active.title ?? day.title, place, jp, notes, move, food, stops } };
+  }
+  return { active, activities, scheduledDay };
+}
+
+function validSnapshot(data, live) {
+  const iso = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+  const rows = (value, check = row => row && typeof row === "object") => Array.isArray(value) && value.every(check);
+  const activities = value => rows(value, row => row && typeof row.time === "string" && typeof row.title === "string");
+  const trip = data?.trip;
+  const finance = data?.finance;
+  if (!trip || !finance || data.version !== 1 || !Number.isFinite(Date.parse(data.updatedAt)) ||
+      !iso(trip.start) || !iso(trip.japanStart) || !iso(trip.end) || trip.start > trip.japanStart ||
+      (trip.japanEnd !== undefined && (!iso(trip.japanEnd) || trip.japanEnd < trip.japanStart || trip.japanEnd > trip.end)) ||
+      trip.japanStart > trip.end || !rows(trip.travellers, row => row?.id && row?.name) ||
+      trip.travellers.length !== 2 || trip.travellers[0].id === trip.travellers[1].id ||
+      !rows(trip.destinations, row => row?.id && row?.name && iso(row.from) && iso(row.to) &&
+        [row.x, row.y].every(value => Number.isFinite(value) && value >= 0 && value <= 100)) || !trip.destinations.length) return false;
+  if (typeof trip.timezone !== "string" || !trip.timezone) return false;
+  try { localDate(trip.timezone); } catch { return false; }
+  if (!rows(data.days, row => row && iso(row.date) && activities(row.activities) && rows(row.stops)) ||
+      !data.days.length || new Set(data.days.map(row => row.date)).size !== data.days.length ||
+      !rows(data.contingencies, row => row && iso(row.date) && activities(row.activities) &&
+        (row.dayDetails === undefined || (row.dayDetails && typeof row.dayDetails === "object" &&
+          (row.dayDetails.stops === undefined || rows(row.dayDetails.stops))))) ||
+      !["bookings", "transport", "places", "tasks", "decisions", "advisories", "journal", "resources"].every(key => rows(data[key])) ||
+      !rows(data.weather, row => row?.destination && Number.isFinite(row.temp) &&
+        (row.hourly === undefined || rows(row.hourly)) &&
+        (row.forecast === undefined || rows(row.forecast))) ||
+      !Number.isFinite(finance.budgetSgd) || finance.budgetSgd < 0 ||
+      !rows(finance.expenses, row => row && iso(row.date) && Number.isFinite(row.amount) &&
+        ["SGD", "JPY"].includes(row.currency) && (row.currency === "SGD" ||
+        (Number.isFinite(row.rate) && row.rate > 0) || Number.isFinite(row.bankSgd)) &&
+        (row.bankSgd == null || Number.isFinite(row.bankSgd)) &&
+        trip.travellers.some(person => person.id === row.payer) && Number.isFinite(row.shareA) &&
+        row.shareA >= 0 && row.shareA <= 1) ||
+      !rows(finance.fx, row => row && iso(row.date) && Number.isFinite(row.rate) && row.rate > 0) ||
+      !rows(finance.payments, row => row && Number.isFinite(row.amountSgd))) return false;
+  if (!live) return true;
+  const summary = finance.summary;
+  return Boolean(summary) && ["totalSgd", "remainingSgd", "balanceA"].every(key => Number.isFinite(summary[key])) &&
+    rows(summary.daily, row => row && iso(row.date) && Number.isFinite(row.amountSgd)) &&
+    rows(summary.categories, row => row?.category && Number.isFinite(row.amountSgd)) &&
+    rows(summary.travellers, row => row?.id && Number.isFinite(row.paidSgd) && Number.isFinite(row.shareSgd)) &&
+    trip.travellers.every(person => summary.travellers.some(row => row.id === person.id));
+}
+
+// ---- trip-context.js
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const displayDate = date => dayLabel.format(new Date(date + "T12:00:00Z"));
+
+const dayRoute = (route, date) => `${route}/day/${date}`;
+const recordRoute = (route, id) => `${route}/${encodeURIComponent(id)}`;
+
+function tripDayInRange(label, date, days) {
+  if (typeof label !== "string" || !label.trim()) return false;
+  const [start, end] = label.trim().split(/\s*[–—]\s*|\s+-\s+/);
+  if (!end) return start === date || start === displayDate(date);
+  const left = /^\d{1,2}$/.test(start) ? `${start} ${end.split(/\s+/).at(-1)}` : start;
+  const asDate = value => isoDate.test(value) ? value : days.find(day => displayDate(day.date) === value)?.date;
+  const first = asDate(left);
+  const last = asDate(end);
+  return Boolean(first && last && first <= date && date <= last);
+}
+
+function dayBookings(bookings, day) {
+  const stayName = day.stay?.split(" · ")[0].trim().toLowerCase();
+  return bookings.filter(row => row.date === day.date ||
+    (row.type === "Stay" && row.date <= day.date && stayName &&
+      (row.title?.toLowerCase() === stayName || row.title?.toLowerCase().startsWith(stayName + " "))));
+}
+
+function chooseNextActivity(activities, time) {
+  return activities.reduce((next, item, index) => {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) || item.time < time) return next;
+    return next < 0 || item.time < activities[next].time ? index : next;
+  }, -1);
+}
+
+// ---- views.js
+
+
+
+const navigation = [
+  ["Journey", [["overview", "Overview", "home"], ["itinerary", "Itinerary", "calendar"],
+    ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
+  ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
+    ["explore", "Explore", "compass"], ["intel", "Travel intelligence", "flag"],
+    ["tasks", "Shared tasks", "check"]]],
+  ["Archive", [["journal", "Journal", "book"], ["resources", "Resources", "link"]]],
+];
+
+const esc = value => String(value ?? "").replace(/[&<>"']/g,
+  char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const niceDate = (date, options = { day: "numeric", month: "short" }) => date ?
+  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z")) : "";
+const dateLong = date => niceDate(date, { weekday: "long", day: "numeric", month: "long" });
+const link = (route, text) => `<a class="text-link" href="#${route}">${text}</a>`;
+const mapUrl = query => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+function external(href, label, symbol = "") {
+  try {
+    const url = new URL(href);
+    if (url.protocol === "https:") return `<a class="text-link" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${symbol ? icon(symbol) : ""}${esc(label)}</a>`;
+  } catch {}
+  return "";
+}
+
+const badge = (value, tone = "") => `<span class="badge ${tone}">${esc(value)}</span>`;
+const heading = (title, subtitle, action = "") => `<div class="page-heading route-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${action}</div>`;
+const composeButton = (type, label) => `<button type="button" class="button" data-compose="${type}">${icon("plus")}${label}</button>`;
+const empty = text => `<p class="empty">${text}</p>`;
+const section = (title, content, action = "") =>
+  `<section class="panel"><header class="panel-head"><h2>${title}</h2>${action}</header>${content}</section>`;
+const options = (choices, current) => choices.map(([value, text]) =>
+  `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(text)}</option>`).join("");
+const select = (name, label, choices, current) =>
+  `<label class="field">${label}<select name="${name}">${options(choices, current)}</select></label>`;
+const timeline = (activities, next = -1) => `<ol class="timeline">${activities.map((item, index) => `<li ${index === next ? 'class="timeline-next"' : ""}>
+  <time>${esc(item.time)}</time><span>${index === next ? '<small>Next</small>' : ""}${esc(item.title)}</span></li>`).join("")}</ol>`;
+
+const dayPath = date => `itinerary/${date}`;
+const navButton = (route, label, symbol = "") => `<a class="button nav-button" href="#${route}">${symbol ? icon(symbol) : ""}${label}</a>`;
+const statusForPlan = (view, active) => active?.status === "Active" ? "Selected plan" :
+  active ? (view.demo ? "Local contingency preview" : "Active contingency") : view.day.status;
+
+function onMap(place) {
+  const x = (place.lon - 134.6) / 6 * 100;
+  const y = (36.5 - place.lat) / 2.65 * 100;
+  return x >= 3 && x <= 97 && y >= 4 && y <= 96 ? { x, y } : place;
+}
+
+function journeyAtlas(view) {
+  const { destinations } = view.data.trip;
+  const current = destinations.find(place => view.day.date >= place.from && view.day.date <= place.to);
+  const selected = destinations.find(place => place.id === view.atlasId) ?? current ?? destinations[0];
+  const points = destinations.map(onMap).map(({x, y}) => `${x},${y}`).join(" ");
+  const dayCount = offset(selected.to, selected.from) + 1;
+  return `<section class="panel atlas" aria-labelledby="atlas-title">
+    <header class="panel-head"><h2 id="atlas-title">Route atlas</h2><span class="panel-meta">${destinations.length} stops</span></header>
+    <div class="atlas-map" aria-label="Map of the Japan route" data-selected="${esc(selected.id)}">
+      <svg class="route-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${points}" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <span class="map-sea">PACIFIC OCEAN</span>
+      <span class="map-north" aria-hidden="true">N<span>↑</span></span>
+      ${destinations.map(place => {
+        const {x, y} = onMap(place);
+        return `<button class="atlas-pin" type="button" data-atlas="${esc(place.id)}" aria-pressed="${place === selected}"
+          style="--x:${x}%;--y:${y}%" aria-label="Show ${esc(place.name)} on map"><i></i><span>${esc(place.name)}</span></button>`;
+      }).join("")}
+    </div>
+    <div class="atlas-stops" aria-label="Destinations">${destinations.map(place =>
+      `<button type="button" data-atlas="${esc(place.id)}" aria-pressed="${place === selected}">${esc(place.name)}</button>`).join("")}</div>
+    <div class="atlas-selection" aria-live="polite">
+      <span class="atlas-kanji" lang="ja">${esc(selected.jp)}</span>
+      <div><h3>${esc(selected.name)}</h3><p>${niceDate(selected.from)}${selected.to !== selected.from ? ` – ${niceDate(selected.to)}` : ""} · ${dayCount} ${dayCount === 1 ? "day" : "days"}</p></div>
+      ${link(dayPath(selected.from), "See itinerary")}
+    </div></section>`;
+}
+
+const settlementText = (view) => {
+  const balance = view.finance?.balanceA;
+  if (!balance) return balance === 0 ? "Settled" : "Unavailable";
+  const [a, b] = view.data.trip.travellers;
+  const [debtor, creditor] = balance > 0 ? [b, a] : [a, b];
+  return `${debtor.name} owes ${creditor.name} ${money(Math.abs(balance))}`;
+};
+
+function overview(view) {
+  const { data, date, phase, day: originalDay, demo, finance, preview, time } = view;
+  const plan = activeActivities(originalDay, data.contingencies, view.demoPlan);
+  const { scheduledDay: day } = plan;
+  const { trip } = data;
+  const japanEnd = lastJapanDate(trip);
+  const japanDeparture = phase === "live" && date === japanEnd && japanEnd < trip.end;
+  const stay = phase === "live"
+    ? trip.destinations.find(place => date >= place.from && date <= place.to && !japanDeparture)
+    : trip.destinations[0];
+  const weather = data.weather.find(row => row.destination === stay?.id);
+  const nextBooking = data.bookings.find(row => row.date === trip.start && row.type === "Flight");
+  const pending = data.tasks.filter(row => !view.complete(row)).length;
+  const japanDays = offset(japanEnd, trip.japanStart) + 1;
+  const japanDay = offset(date, trip.japanStart) + 1;
+  const pendingDays = Math.max(0, offset(trip.start, date));
+  const progress = phase === "post" ? japanDays : Math.max(0, Math.min(japanDays, japanDay));
+  const todaySpent = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
+  const budget = data.finance.budgetSgd;
+  const usage = budget ? Math.round((finance.totalSgd / budget) * 100) : 0;
+  const planRoute = dayPath(day.date);
+  const outbound = phase === "live" && date < trip.japanStart;
+  const returnTransit = phase === "live" && date > japanEnd;
+  const nextItem = phase === "live" && !outbound && date < japanEnd
+    ? chooseNextActivity(plan.activities, time)
+    : -1;
+  const phaseLabel = phase === "pre" ? "Planning" : phase === "post" ? "Trip complete" : outbound ? "Outbound transit"
+    : returnTransit ? "Return transit" : japanDeparture ? "Leaving Japan" : "In Japan";
+  const tripLabel = `${niceDate(trip.start)} — ${niceDate(trip.end)}`;
+  const headline = phase === "pre" ? "Japan <em>awaits.</em>" : phase === "post" ? "Until <em>next time.</em>"
+    : returnTransit || japanDeparture ? "On the way <em>home.</em>" : outbound ? "On the way <em>to Japan.</em>" : "Good day, <em>Japan.</em>";
+  const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.map(place => esc(place.name)).join(" · ");
+  const leadLabel = phase === "pre" ? "First departure" : phase === "post" ? "Trip spending" : nextItem >= 0 ? "Next activity" : "On today’s plan";
+  const leadTitle = phase === "pre" ? nextBooking?.title ?? day.place
+    : phase === "post" ? money(finance.totalSgd) : (plan.activities[nextItem]?.title ?? day.title);
+  const firstTime = phase === "pre" ? nextBooking?.detail?.match(/\b\d{2}:\d{2}\b/)?.[0] ?? "" : (plan.activities[nextItem]?.time ?? "");
+  const leadDetail = phase === "pre" ? [niceDate(day.date), firstTime, nextBooking?.type].filter(Boolean).join(" · ")
+    : phase === "post" ? settlementText(view) : [firstTime, day.place].filter(Boolean).join(" · ");
+  const board = phase === "pre" ? [`${pendingDays}`, pendingDays === 1 ? "day to departure" : "days to departure"] :
+    [`${progress}<small> / ${japanDays}</small>`, outbound ? "Departing today" : phase === "post" ? "Japan days complete" : "Japan trip progress"];
+  const metric = (route, symbol, label, value, note) => `<a class="metric" href="#${route}"><span class="metric-icon">${icon(symbol)}</span>
+    <span class="metric-info"><span class="metric-name">${label}</span><strong>${value}</strong><small>${note}</small></span>${icon("next")}</a>`;
+  const planTitle = phase === "pre" ? "Departure day" : phase === "post" ? "The final leg" : "Today’s journey";
+  const timelineTitle = planTitle === day.title ? esc(day.place) : esc(day.title);
+  const schedule = section(planTitle, `<div class="journey-body"><div class="journey-lead">
+    <div class="date-tile"><b>${day.date.slice(-2)}</b><span>${niceDate(day.date, {month:"short"})}</span></div>
+    <div><h3>${timelineTitle}</h3><p>${planTitle === day.title ? niceDate(day.date, {weekday: "long"}) : esc(day.place)}</p></div>${badge(statusForPlan(view, plan.active))}</div>
+    ${timeline(plan.activities, nextItem)}${plan.activities.length ? "" : empty("No activities on this date.")}</div>`, link(planRoute, "Full day plan"));
+  const briefing = section("Trip briefing", `<div class="brief"><div class="brief-icon">${icon("flag")}</div>
+    <div><strong>${data.advisories.length ? `${data.advisories.length} advisory records` : "Contingency plans"}</strong>
+    <p>${data.contingencies.length} alternatives available to review</p></div>${link("intel", "Review")}</div>
+    <div class="brief"><div class="brief-icon">${icon(phase === "post" ? "book" : "ticket")}</div>
+    <div><strong>${phase === "post" ? "Trip journal" : "Trip bookings"}</strong>
+    <p>${phase === "post" ? "Save your trip memories" : `${data.bookings.length} flight and stay records`}</p></div>${link(phase === "post" ? "journal" : "bookings", "Open")}</div>`);
+  const wallet = section("Travel wallet", `<div class="wallet-mini"><span>Remaining ${demo ? "demo " : ""}budget</span>
+    <strong>${money(finance.remainingSgd)}</strong><progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
+    <div class="wallet-caption"><p>${esc(settlementText(view))}</p>${budget ? `<span>${usage}% used</span>` : ""}</div></div>`, link("wallet", "Open wallet"));
+  return `<div class="overview-mast"><span class="date-label">${dateLong(date)}${preview ? " · Phase preview" : ""}</span>
+    ${badge(phaseLabel, "phase-badge")}</div>
+    <div class="overview-tools" aria-label="Trip actions">
+      ${phase === "live" ? navButton(planRoute, "Today’s plan", "calendar") : ""}
+      ${phase === "post" ? navButton("wallet", "Settle expenses", "wallet") : navButton(dayRoute("bookings", day.date), "Bookings", "ticket")}
+      ${phase === "post" ? navButton("journal", "Journal", "book") : phase === "pre" ? navButton("tasks", "Checklist", "check") : stay ? navButton(recordRoute("weather", stay.id), "Weather", "sun") : ""}
+      ${demo && phase === "live" ? composeButton("expense", "Log expense") : ""}
+    </div>
+    <div class="feature-grid" data-phase="${phase}"><section class="hero">
+      <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em>/g, "")}">${headline}</h1>
+      <p class="hero-destinations">${heroDetail}</p>${phase === "pre" ? navButton(planRoute, "Open itinerary", "calendar") : ""}</div>
+      <span class="hero-credit">${icon("pin")} Lake Kawaguchiko · Illustration</span>
+    </section>
+    <section class="departure-board" aria-label="Trip status">
+      <header class="board-head"><span>${phase === "pre" ? "Departure countdown" : phase === "post" ? "Journey complete" : "On the journey"}</span>${icon(phase === "pre" ? "plane" : phase === "post" ? "book" : "pin")}</header>
+      <div class="board-stat"><strong>${board[0]}</strong><span>${board[1]}</span></div>
+      <a class="board-next" href="#${phase === "post" ? "wallet" : phase === "pre" && nextBooking?.id ? recordRoute("bookings", nextBooking.id) : planRoute}">
+        <div><span>${leadLabel}</span><strong>${esc(leadTitle)}</strong><small>${esc(leadDetail)}</small></div>${icon("next")}</a>
+    </section></div>
+    <div class="metrics" aria-label="Trip shortcuts">
+      ${stay ? metric(recordRoute("weather", stay.id), "sun", `${esc(stay.name)} weather`, weather ? `${weather.temp}°C` : "Unavailable",
+        weather ? `${esc(weather.condition)}${demo ? " · Sample" : ""}` : "Forecast unavailable") : metric(dayRoute("transport", day.date), "train", "Transport", "Today’s route", "Open transfer details")}
+      ${metric("wallet", "wallet", phase === "live" ? "Spent today" : "Trip spending", money(phase === "live" ? todaySpent : finance.totalSgd), demo ? "Demo expenses" : budget ? `${usage}% of budget` : "Shared ledger")}
+      ${metric("tasks", "check", "Trip checklist", `${pending} open`, pending ? "View planning tasks" : "Checklist complete")}
+    </div>
+    <div class="main-grid overview-grid"><div class="grid-side">${schedule}${briefing}</div>
+      <div class="grid-side">${journeyAtlas(view)}${wallet}</div></div>`;
+}
+
+function itinerary(view) {
+  const { data, day: originalDay, demoPlan, phase, date, time } = view;
+  const { active, activities, scheduledDay: day } = activeActivities(originalDay, data.contingencies, demoPlan);
+  const dayIndex = data.days.findIndex(item => item.date === day.date);
+  const prevDay = data.days[dayIndex - 1];
+  const nextDay = data.days[dayIndex + 1];
+  const nextActivity = phase === "live" && date === day.date && date >= data.trip.japanStart && date < lastJapanDate(data.trip)
+    ? chooseNextActivity(activities, time) : -1;
+  const currentDay = data.days.find(item => item.date === date);
+  const destination = data.trip.destinations.find(place => day.date >= place.from && day.date <= place.to);
+  const alternatives = data.contingencies.filter(plan => plan.date === day.date && plan.status !== "Active");
+  const decision = data.decisions.find(row => row.date === day.date && alternatives.some(plan => plan.decisionId === row.id));
+  const alternativesTitle = decision ? esc(decision.title) : "Backup plans";
+  const alternativesPanel = alternatives.length ? `<div id="day-alternatives" tabindex="-1">${section(alternativesTitle,
+    `${decision?.detail ? `<div class="journey-body"><p class="tip">${esc(decision.detail)}</p></div>` : ""}
+    ${alternatives.map(plan => record(plan,
+      `<details data-alternative ${view.demoPlan === plan.id ? "open" : ""}><summary>View timeline</summary>${timeline(plan.activities)}</details>
+      <div class="record-actions">${external(plan.url, "Official information")}
+      ${view.demo ? `<button type="button" class="text-button plan-action" data-plan="${esc(plan.id)}" aria-pressed="${view.demoPlan === plan.id}">${view.demoPlan === plan.id ? "Clear preview" : "Preview locally"}</button>` : ""}</div>`)).join("")}`,
+    decision?.status === "Open" ? badge("Decision open") : "")}</div>` : "";
+  const hasBooking = dayBookings(data.bookings, day).length > 0;
+  const hasRoute = data.transport.some(row => tripDayInRange(row.date, day.date, data.days));
+  const stops = day.stops.map(stop => external(mapUrl(stop.name + " " + (stop.jp ?? "")), stop.name)).join("");
+  const dayControl = (item, glyph, label) => item ?
+    `<a class="icon-button" href="#${dayPath(item.date)}" aria-label="${label}">${icon(glyph)}</a>` :
+    `<button class="icon-button" type="button" aria-label="${label}" disabled>${icon(glyph)}</button>`;
+  return `<div class="page-heading route-heading"><div><h1>Itinerary</h1><p>${niceDate(data.trip.start)} – ${niceDate(data.trip.end)} · ${data.days.length} days</p></div>
+    ${currentDay ? navButton(dayPath(currentDay.date), "Today", "calendar") : navButton(dayPath(data.trip.start), "Departure day", "plane")}</div>
+    <div class="day-toolbar">${dayControl(prevDay, "back", "Previous day")}
+      <nav class="date-strip" aria-label="Trip days">${data.days.map(entry => `<a class="date-tab" href="#${dayPath(entry.date)}"
+        ${entry.date === day.date ? 'aria-current="date"' : ""}><span>${niceDate(entry.date, {weekday:"short"})}</span>
+        <b>${niceDate(entry.date, {day:"numeric"})}</b><small>${niceDate(entry.date, {month:"short"})}</small></a>`).join("")}</nav>
+      ${dayControl(nextDay, "next", "Next day")}
+    </div>
+    <section class="day-cover"><div><p class="date-label">${dateLong(day.date)} · <span>Day ${dayIndex + 1} of ${data.days.length}</span></p>
+    <h2>${esc(day.title)}</h2><p class="day-place">${icon("pin")}${esc(day.place)}</p></div>
+    ${badge(statusForPlan(view, active))}${day.jp ? `<span class="day-kanji" lang="ja" aria-hidden="true">${esc(day.jp)}</span>` : ""}</section>
+    <div class="day-actions" aria-label="For this day">
+      ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
+      ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
+      ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
+      ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
+    </div>
+    <div class="main-grid"><div class="grid-side">
+      ${decision ? alternativesPanel : ""}
+      ${section(active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${timeline(activities, nextActivity)}
+        ${activities.length ? "" : empty("No activities scheduled.")}
+        ${active ? `<details><summary>${active.dayDetails ? esc(originalDay.title) : "Original itinerary"}</summary>${timeline(originalDay.activities)}</details>` : ""}
+        ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
+      ${decision ? "" : alternativesPanel}
+      ${section("Stops & directions", stops ? `<div class="stops">${stops}</div>` : empty("No stops have been added."))}
+    </div><div class="grid-side">
+      ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${esc(day.move) || "—"}</dd>
+      <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, "Visitor guide") || link("intel", "Contingencies"))}
+      ${destination ? journeyAtlas(view) : ""}</div></div>`;
+}
+
+function record(row, add = "", type = "", kind) {
+  return `<article class="record"${row.id ? ` data-item="${esc(row.id)}" tabindex="-1"` : ""}${kind !== undefined ? ` data-collection-record="${esc(kind)}"` : ""}><div class="record-text"><div class="record-top">
+    <h3>${esc(row.title)}</h3>${row.status ? badge(row.status, row.status === "Confirmed" ? "green" : "") : ""}</div>
+    ${type ? `<span class="record-meta">${esc(type)}</span>` : ""}<p>${esc(row.detail)}</p>
+    ${row.notes ? `<details><summary>Notes</summary><p>${esc(row.notes)}</p></details>` : ""}${add}</div></article>`;
+}
+
+function collectionTools(label, placeholder, choices = [], selection = "", context = "", query = "") {
+  return `<div class="collection-tools">
+    ${context ? `<div class="collection-context">${context}</div>` : ""}
+    <label class="field"><span>${label}</span><input type="search" data-collection-query placeholder="${placeholder}" value="${esc(query)}"></label>
+    ${choices.length ? select("record-kind", "Show", choices, selection) : ""}
+    <p class="collection-count" role="status" data-collection-count></p>
+  </div>`;
+}
+
+const emptyCollection = text => `<p class="empty" data-collection-empty hidden>${text}</p>`;
+const clearDay = (route, date) => `<span>Showing ${niceDate(date)}</span>${link(route, "See all dates")}`;
+
+function bookings(view) {
+  const { data, contextDay, filters } = view;
+  const kinds = [...new Set(data.bookings.map(row => row.type).filter(Boolean))];
+  const records = contextDay ? dayBookings(data.bookings, contextDay) : data.bookings;
+  const choices = [["", "All types"], ...kinds.map(kind => [kind, kind === "Stay" ? "Stays" : kind === "Flight" ? "Flights" : kind])];
+  return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + section("Reservations",
+    collectionTools("Find a booking", "Flight number, city or hotel", choices, filters?.kind, contextDay ? clearDay("bookings", contextDay.date) : "", filters?.query) +
+    records.map(row => record(row, `<div class="record-actions">
+      ${row.address ? external(mapUrl(row.address), "Get directions", "pin") : ""}
+      ${external(row.url, "Open document", "ticket")}
+      ${!contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : ""}</div>`,
+      [row.type, niceDate(row.date)].filter(Boolean).join(" · "), row.type)).join("") +
+    emptyCollection(contextDay ? "No bookings match for this day." : "No bookings match your filters."));
+}
+
+function transport(view) {
+  const { data, contextDay, filters } = view;
+  const records = contextDay ? data.transport.filter(row => tripDayInRange(row.date, contextDay.date, data.days)) : data.transport;
+  return heading("Transport", "Routes, fares and backup options", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + section("Route notes",
+    collectionTools("Find a route", "Destination, station or train", [["", "All routes"], ["backup", "With a backup"]],
+      filters?.kind, contextDay ? clearDay("transport", contextDay.date) : "", filters?.query) +
+    records.map(row => record(row,
+      `<dl class="route-facts">${[["Duration", row.duration], ["Estimated fare", row.fare], ["Reservation", row.reservation]].filter(([, value]) => value && value !== "—")
+        .map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
+      ${row.fallback ? `<details><summary>Backup route</summary><p>${esc(row.fallback)}</p></details>` : ""}
+      ${external(row.url, "Operator status", "link")}`, row.date, row.fallback ? "backup" : "")).join("") +
+    emptyCollection(contextDay ? "No route notes match for this day." : "No routes match your filters."));
+}
+
+function spendingChart(view) {
+  const days = [...view.finance.daily].filter(row => row.amountSgd > 0).sort((a,b) => a.date.localeCompare(b.date));
+  if (!days.length) return empty("No spending recorded yet.");
+  const max = Math.max(...days.map(row => row.amountSgd));
+  const recent = days.slice(-16);
+  return `<div class="spending-chart" aria-label="Daily spending. Select a date to filter the ledger.">
+      ${recent.map(row => `<button type="button" data-spending-day="${esc(row.date)}" aria-pressed="${view.ledgerDate === row.date}"
+        aria-label="${niceDate(row.date)} · ${money(row.amountSgd)}" title="${money(row.amountSgd)}">
+        <span class="bar" style="--height:${(row.amountSgd / max) * 100}%"></span>
+        <span class="bar-date">${niceDate(row.date)}</span></button>`).join("")}
+    </div>`;
+}
+
+function wallet(view) {
+  const { data, finance, demo, date } = view;
+  const { expenses, fx, budgetSgd } = data.finance;
+  const rate = [...fx].sort((first, second) => second.date.localeCompare(first.date))[0];
+  const people = data.trip.travellers.map(person => [person.id, person.name]);
+  const personName = id => people.find(([value]) => value === id)?.[1] ?? id;
+  const daily = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
+  const usage = budgetSgd ? (finance.totalSgd / budgetSgd) * 100 : 0;
+  const dates = [...new Set(expenses.map(row => row.date))].sort().reverse();
+  const ledger = `<div class="filter-bar"><label class="field">Search ledger <input type="search" id="ledger-search" placeholder="Merchant or category"></label>
+    <label class="field ledger-date">Date<select id="ledger-date">${options([["", "All dates"], ...dates.map(day => [day, niceDate(day)])], view.ledgerDate)}</select></label>
+    <label class="checkbox"><input id="receipt-filter" type="checkbox"> Original receipts only</label>
+    <button type="button" class="text-button" data-clear-ledger hidden>Clear filters</button></div>
+    <div id="ledger-count" class="ledger-count" role="status"></div>
+    <div class="table-wrap"><table class="ledger" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Date</th><th scope="col">Merchant / category</th><th scope="col">Payer</th><th scope="col">Original</th><th scope="col">SGD</th><th scope="col">Receipt</th></tr></thead><tbody role="rowgroup">
+    ${[...expenses].sort((a, b) => b.date.localeCompare(a.date)).map(row => {
+      const receipt = external(row.receiptUrl, "Original");
+      return `<tr role="row" data-item="${esc(row.id)}" data-date="${row.date}" data-receipt="${Boolean(receipt)}" tabindex="-1"><td role="cell" class="ledger-day">${niceDate(row.date)}</td><td role="cell" class="ledger-merchant"><strong>${esc(row.merchant)}</strong>
+        <small>${esc(row.category)}</small>${extraItems(row) ? `<span class="ledger-items">${esc(row.items)}</span>` : ""}</td><td role="cell" class="ledger-payer">${esc(personName(row.payer))}</td><td role="cell" class="ledger-original">${money(row.amount, row.currency)}</td>
+        <td role="cell" class="ledger-sgd">${money(row.amountSgd ?? inSgd(row))}</td><td role="cell" class="ledger-receipt">${receipt || "—"}</td></tr>`;
+    }).join("")}</tbody></table></div><p id="ledger-empty" class="empty" ${expenses.length ? "hidden" : ""}>No matching transactions.</p>`;
+  const fxPanel = rate ? `<form id="fx-form" class="form-grid fx-form"><label class="field">SGD<input name="sgd" type="number" min="0" step="any" value="100"></label>
+    <label class="field">JPY<input name="jpy" type="number" min="0" step="any" value="${(100 * rate.rate).toFixed(0)}"></label></form>
+    <div class="facts"><p>S$1 = ¥${rate.rate.toFixed(2)} <small>(${niceDate(rate.date)}${demo ? " · Sample" : ""})</small></p>
+    <details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details></div>` : empty("Exchange rates are unavailable.");
+  const categorySummary = [...finance.categories].sort((a,b) => b.amountSgd - a.amountSgd)
+    .map(row => `<div class="value-row"><span>${esc(row.category)}</span><strong>${money(row.amountSgd)}</strong></div>`).join("")
+    || empty("No spending recorded.");
+  return heading("Travel wallet", demo ? "Sample ledger and settlements" : "Shared expenses and settlements",
+    demo ? composeButton("expense", "Add expense") : "") +
+    `<div class="wallet-overview"><section class="wallet-cover" aria-label="Trip budget">
+      <span>${icon("wallet")} ${demo ? "Demo budget remaining" : "Budget remaining"}</span><strong>${money(finance.remainingSgd)}</strong>
+      ${budgetSgd ? `<progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
+      <div class="wallet-caption">${Math.round(usage)}% used <span>of ${money(budgetSgd)}</span></div>` : ""}
+      <dl><div><dt>Total spending</dt><dd>${money(finance.totalSgd)}</dd></div><div><dt>${niceDate(date)} spending</dt><dd>${money(daily)}</dd></div></dl></section>
+      ${section("Daily spending", spendingChart(view), '<span class="panel-meta">SGD</span>')}
+    </div>
+    <div class="wallet-jumps" aria-label="Wallet sections">
+      <button type="button" data-jump="wallet-ledger">Transactions</button>
+      <button type="button" data-jump="wallet-settlement">Settlement</button>
+      <button type="button" data-jump="wallet-fx">Currency calculator</button>
+    </div>
+    <div class="main-grid">
+    <div class="grid-side"><div id="wallet-ledger" tabindex="-1">${section("Transaction ledger", ledger,
+        demo && view.localExpenseCount ? '<button type="button" class="text-button" data-reset-wallet>Reset demo additions</button>' : "")}</div></div>
+    <div class="grid-side"><div id="wallet-settlement" tabindex="-1">${section("Settlement", `<div class="facts"><strong>${esc(settlementText(view))}</strong>
+    ${finance.travellers.map(row => `<div class="value-row"><span>${esc(personName(row.id))}</span>
+      <small>Paid ${money(row.paidSgd)} · Share ${money(row.shareSgd)}</small></div>`).join("")}</div>`)}</div>
+    <div id="wallet-fx" tabindex="-1">${section("Exchange rates", fxPanel)}</div>${section("Spending by category", `<div class="values">${categorySummary}</div>`)}</div></div>`;
+}
+
+function weather(view) {
+  const choices = view.data.trip.destinations.map(place => [place.id, place.name]);
+  const location = choices.find(([id]) => id === view.weatherPlace) ?? choices[0];
+  const weather = view.data.weather.find(row => row.destination === location[0]);
+  const validTemp = value => Number.isFinite(value) ? `${value}°` : "—";
+  const forecast = weather?.forecast ?? [];
+  const readingTime = weather?.observedAt && Number.isFinite(Date.parse(weather.observedAt))
+    ? new Intl.DateTimeFormat("en-GB", { timeZone: view.data.trip.timezone, dateStyle: "medium", timeStyle: "short" }).format(new Date(weather.observedAt)) : "";
+  return heading("Weather", "Conditions along your route") +
+    `<nav class="destination-switch" aria-label="Weather destinations">${choices.map(([id, name]) => `<a href="#${recordRoute("weather", id)}"
+      ${id === location[0] ? 'aria-current="page"' : ""}>${esc(name)}</a>`).join("")}</nav>` +
+    section(esc(location[1]), weather ? `<div class="weather-body"><div class="weather-current">${icon("cloud")}
+    <strong>${weather.temp}°C</strong><div><b>${esc(weather.condition)}</b>${view.demo ? badge("Sample conditions") : ""}<p>Low ${validTemp(weather.low)} · High ${validTemp(weather.high)}</p>
+    ${readingTime ? `<small>Observed ${esc(readingTime)}</small>` : ""}</div></div>
+    ${weather.clothing ? `<p class="tip">${esc(weather.clothing)}</p>` : ""}
+    ${weather.hourly?.length ? `<h3>Hourly</h3><div class="hours">${weather.hourly.map(row =>
+      `<div><span>${esc(row.time)}</span><b>${validTemp(row.temp)}C</b></div>`).join("")}</div>` : ""}
+    ${forecast.length ? `<h3>Destination forecast</h3>${forecast.map(row => `<div class="value-row">
+      <span>${esc(row.date)} · ${esc(row.condition)}</span><strong>${validTemp(row.low)} / ${validTemp(row.high)}</strong></div>`).join("")}` : ""}
+    ${external(weather.url, "Weather source")}</div>` : empty("Forecast unavailable for this destination."),
+    link(dayPath(view.contextDay?.date ?? view.data.trip.destinations.find(place => place.id === location[0]).from), view.contextDay ? "Back to day plan" : "Day plan"));
+}
+
+function explore(view) {
+  const regions = [["all", "All destinations"], ...[...new Set(view.data.places.map(row => row.region))].map(region =>
+    [region, region === "fuji" ? "Fuji & Hakone" : region[0].toUpperCase() + region.slice(1)])];
+  const kinds = [["Eat", "Dining"], ["See", "Attractions"], ["Buy", "Shopping"], ["Do", "Activities"]];
+  if (view.demo) kinds.push(["saved", "Saved"]);
+  const places = view.data.places.filter(row => (view.placeKind === "saved" ? view.wishlist.includes(row.id) : row.kind === view.placeKind) &&
+    (view.region === "all" || row.region === view.region));
+  return heading("Explore", "Dining, attractions and things to bring home") +
+    `<div class="filter-bar standalone">${select("kind", "Category", kinds, view.placeKind)}
+    ${select("region", "Destination", regions, view.region)}</div>` +
+    section(kinds.find(([id]) => id === view.placeKind)?.[1] ?? "Places",
+      collectionTools("Find a place", "Name, dish or neighbourhood", [], "", "", view.filters?.query) + places.map(row =>
+      record(row, `<div class="record-actions">${external(mapUrl(row.title + " " + row.jp), "Find on map")}
+      ${external(row.menuUrl, "Menu")}${external(row.reservationUrl, "Reservation")}${external(row.priceUrl, "Price")}${external(row.url, "Details")}
+      ${view.demo ? `<button class="text-button" data-wishlist="${esc(row.id)}" aria-pressed="${view.wishlist.includes(row.id)}">
+      ${view.wishlist.includes(row.id) ? "Saved" : "Save place"}</button>` : ""}</div>`, row.jp, "")).join("") +
+      emptyCollection(view.placeKind === "saved" ? "No saved places match. Save a place from another category to find it here." : "No places match your filters."));
+}
+
+function intel(view) {
+  const { data } = view;
+  return heading("Travel intelligence", "Advisories, alternative plans and shared decisions") +
+    `<div class="main-grid"><div class="grid-side">
+    ${section("Contingency plans", data.contingencies.length ? data.contingencies.map(row => record(row,
+      `<details><summary>Alternative timeline</summary>${timeline(row.activities)}</details>
+      <div class="record-actions">${link(`itinerary/${row.date}`, "View day")}
+      ${view.demo ? `<button class="text-button" data-plan="${esc(row.id)}" aria-pressed="${view.demoPlan === row.id}">
+      ${view.demoPlan === row.id ? "Clear local preview" : "Preview on this device"}</button>` : ""}</div>`, niceDate(row.date))).join("") : empty("No alternative plans yet."))}
+    ${section("Shared decisions", data.decisions.length ? data.decisions.map(row => record(row)).join("") : empty("No shared decisions recorded."))}
+    </div><div class="grid-side">${section("Advisories", data.advisories.length ? data.advisories.map(row =>
+      record(row, external(row.url, "Advisory source"), row.date)).join("") : empty("No advisories loaded."))}</div></div>`;
+}
+
+function tasks(view) {
+  const total = view.data.tasks.length;
+  const finished = view.data.tasks.filter(view.complete).length;
+  const choices = [["open", "Open"], ["done", "Completed"], ["", "All tasks"]];
+  return heading("Shared tasks", view.demo ? "Planning checklist · Demo changes stay on this device" : "Planning checklist") +
+    section("Checklist", `<div class="task-progress"><strong>${finished} of ${total} complete</strong>
+    ${total ? `<progress value="${finished}" max="${total}" aria-label="Tasks completed"></progress>` : ""}</div>
+    ${collectionTools("Find a task", "Search your checklist", choices, view.filters?.kind, "", view.filters?.query)}
+    ${view.data.tasks.map(row => {
+      const done = view.complete(row);
+      return record({ ...row, status: done ? "Done" : row.status },
+        view.demo && row.status !== "Done" ? `<label class="checkbox"><input type="checkbox" data-task="${esc(row.id)}" ${done ? "checked" : ""}>
+        ${done ? "Marked complete" : "Mark complete"}</label>` : external(row.url, "Task details"), "", done ? "done" : "open");
+    }).join("")}
+    ${emptyCollection("No tasks match this view.")}`);
+}
+
+function journal(view) {
+  const entries = [...view.data.journal, ...(view.demo ? view.journal : [])].sort((a, b) => b.date.localeCompare(a.date));
+  return heading("Journal", view.demo ? "Travel memories · Demo entries stay on this device" : "Travel memories",
+    view.demo ? composeButton("journal", "Add memory") : "") + section("Memories", entries.length ?
+    collectionTools("Find a memory", "Title or keyword", [], "", "", view.filters?.query) + entries.map(row =>
+    record(row, external(row.url, "Open memory"), niceDate(row.date), "")).join("") +
+    emptyCollection("No memories match your search.") : empty("Your trip memories will appear here."));
+}
+
+function resources({ data }) {
+  return heading("Resources", "Travel apps and shared documents") + section("Links", data.resources.length ?
+    data.resources.map(row => record(row, external(row.url, "Open resource"))).join("") : empty("No resources have been linked."));
+}
+
+const expenseCategories = finance => [...new Set(["Dining", "Transport", "Shopping", "Accommodation", "Activities", "Other",
+  ...finance.categories.map(row => row.category)])];
+
+function entryForm(view, type) {
+  const { data, date, finance } = view;
+  const feedback = '<output class="form-feedback" role="status"></output>';
+  const actions = label => `<div class="form-actions"><button type="button" class="text-button" data-close-entry>Cancel</button>
+    <button class="button">${label}</button></div>`;
+  if (type === "journal") {
+    return `<form id="journal-form" class="form-grid">
+      <label class="field wide">Title<input name="title" required maxlength="100"></label>
+      <label class="field">Date<input name="date" type="date" value="${view.day.date}" required></label>
+      <label class="field wide">Memory<textarea name="detail" rows="4" maxlength="600" required></textarea></label>
+      ${feedback}${actions("Save memory")}</form>`;
+  }
+  const { expenses } = data.finance;
+  const people = data.trip.travellers.map(person => [person.id, person.name]);
+  const defaultDate = view.ledgerDate || (view.phase === "live" ? date : [...expenses].map(row => row.date).sort().at(-1) ?? view.day.date);
+  return `<form id="expense-form" class="form-grid">
+    <label class="field wide">Merchant<input name="merchant" maxlength="90" required></label>
+    <label class="field">Amount<input name="amount" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" required></label>
+    ${select("currency", "Currency", [["JPY", "JPY"], ["SGD", "SGD"]], "JPY")}
+    ${select("payer", "Paid by", people, people[0][0])}
+    ${select("category", "Category", expenseCategories(finance).map(name => [name, name]), "Dining")}
+    <label class="field">Date<input name="date" type="date" value="${defaultDate}" required></label>
+    <details class="wide expense-extra"><summary>Custom split &amp; actual SGD charge</summary><div class="entry-options">
+      <label class="field">${esc(people[0][1])} share (%)<input name="share" type="number" inputmode="numeric" min="0" max="100" step="1" value="50" required></label>
+      <label class="field">Actual SGD charge<input name="bank" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" placeholder="Optional"></label>
+    </div></details>
+    ${feedback}${actions("Save expense")}</form>`;
+}
+
+const views = { overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
+
+// ---- search.js
+
+
+
+const normaliseQuery = value => String(value ?? "").normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+const destination = (route, key) => `${route}/${encodeURIComponent(key)}`;
+
+function searchEntries(view, routes) {
+  const { data } = view;
+  const pages = routes.map(([route, title, glyph]) => ({ route, title, glyph, label: "Page" }));
+  const entries = [...pages];
+  const add = (group, route, label, glyph, detail = row => row.detail) => {
+    for (const row of group) {
+      entries.push({ route: destination(route, row.id), title: row.title, detail: detail(row),
+        text: [row.jp, row.region, row.address, row.notes, row.status].filter(Boolean).join(" "), label, glyph });
+    }
+  };
+  for (const baseDay of data.days) {
+    const { scheduledDay: day } = activeActivities(baseDay, data.contingencies, view.demoPlan);
+    entries.push({ route: `itinerary/${day.date}`, title: day.title, label: "Day", glyph: "calendar",
+      detail: `${niceDate(day.date)} · ${day.place}`,
+      text: [day.date, day.jp, day.stops.map(stop => stop.name + " " + (stop.jp ?? "")).join(" "),
+        day.activities.map(activity => activity.title).join(" ")].join(" ") });
+  }
+  add(data.bookings, "bookings", "Booking", "ticket", row => [row.date, row.detail].filter(Boolean).join(" · "));
+  add(data.transport, "transport", "Transport", "train");
+  add(data.places, "explore", "Place", "pin");
+  add(data.contingencies, "intel", "Alternative", "flag");
+  add(data.advisories, "intel", "Advisory", "flag");
+  add(data.tasks, "tasks", "Task", "check");
+  add([...data.journal, ...(view.demo ? view.journal : [])], "journal", "Journal", "book");
+  add(data.resources, "resources", "Resource", "link");
+  for (const row of data.finance.expenses) {
+    entries.push({ route: destination("wallet", row.id), title: row.merchant, label: "Expense", glyph: "wallet",
+      detail: `${niceDate(row.date)} · ${row.category}${extraItems(row) ? ` · ${row.items}` : ""}` });
+  }
+  return entries;
+}
+
+function bindSearch(getState, routes, navigate) {
+  const dialog = document.querySelector("#trip-search");
+  const input = dialog.querySelector("#trip-query");
+  const results = dialog.querySelector("#search-results");
+  const count = dialog.querySelector("#search-count");
+  let entries = [];
+  let opener;
+
+  function paint() {
+    const words = normaliseQuery(input.value).trim().split(/\s+/).filter(Boolean);
+    const resultsList = words.length ? entries.map(entry => {
+      const title = normaliseQuery(entry.title);
+      const haystack = [title, entry.detail, entry.text, entry.label, entry.route].map(normaliseQuery).join(" ");
+      const matches = words.every(word => haystack.includes(word));
+      return { entry, rank: matches ? words.filter(word => title.includes(word)).length + Number(title.startsWith(words[0])) : -1 };
+    }).filter(result => result.rank >= 0).sort((a, b) => b.rank - a.rank).map(result => result.entry) : entries.filter(entry => entry.label === "Page");
+    count.textContent = `${resultsList.length} search results`;
+    results.innerHTML = resultsList.length ? resultsList.slice(0, 16).map(entry => `
+      <a class="search-result" href="#${esc(entry.route)}"><span class="result-icon">${icon(entry.glyph)}</span>
+      <span><strong>${esc(entry.title)}</strong>${entry.detail ? `<small>${esc(entry.detail)}</small>` : ""}</span>
+      <span class="result-kind">${esc(entry.label)}</span></a>`).join("") : '<p class="empty">No results. Try a place, day, or activity.</p>';
+    results.scrollTop = 0;
+  }
+
+  function open() {
+    const view = getState();
+    if (dialog.open || !view) return;
+    opener = document.activeElement;
+    entries = searchEntries(view, routes);
+    input.value = "";
+    paint();
+    dialog.showModal();
+    input.focus();
+  }
+
+  document.querySelector("#search-open").addEventListener("click", open);
+  dialog.querySelector("#search-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (opener instanceof HTMLElement && dialog.returnValue !== "navigate") opener.focus();
+    dialog.returnValue = "";
+  });
+  input.addEventListener("input", paint);
+  dialog.addEventListener("keydown", event => {
+    if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+    const links = Array.from(results.querySelectorAll("a"));
+    const index = links.indexOf(document.activeElement);
+    if (!links.length || (index === -1 && document.activeElement !== input)) return;
+    if (event.key === "Enter" && index >= 0) return;
+    event.preventDefault();
+    if (event.key === "Enter") links[0].click();
+    else if (event.key === "ArrowUp" && index <= 0) input.focus();
+    else links[Math.max(0, Math.min(links.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)))].focus();
+  });
+  results.addEventListener("click", event => {
+    const result = event.target.closest("a");
+    if (!result) return;
+    event.preventDefault();
+    dialog.close("navigate");
+    navigate(result.getAttribute("href"));
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      open();
+    }
+  });
+}
+
+// ---- source.js
+
+const snapshotEndpoint = window.__SNAPSHOT_URL__;
+const usingLiveSource = Boolean(snapshotEndpoint || (window.google && google.script && google.script.run));
+async function loadSnapshot() {
+  let data;
+  if (snapshotEndpoint) {
+    const response = await fetch(snapshotEndpoint, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) throw new Error("Snapshot request failed");
+    data = await response.json();
+  } else if (usingLiveSource) {
+    const text = await new Promise((resolve, reject) =>
+      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getSnapshotJson());
+    data = JSON.parse(text);
+  } else {
+    data = structuredClone(window.__DEMO_SNAPSHOT__);
+  }
+  if (!validSnapshot(data, usingLiveSource)) throw new Error("Invalid trip snapshot");
+  return { ...data, cachedPreview: false };
+}
+
+// ---- app.js
+
+
+
+
+
+
+
+const main = document.querySelector("#main");
+const sync = document.querySelector("#sync");
+const phaseSelect = document.querySelector("#phase");
+const menu = document.querySelector("#menu");
+const sidebar = document.querySelector("#sidebar");
+const dock = document.querySelector("#mobile-dock");
+const workspace = document.querySelector(".workspace");
+const mobile = matchMedia("(max-width: 780px)");
+const refreshButton = document.querySelector("#refresh");
+const themeButton = document.querySelector("#theme");
+const entryDialog = document.querySelector("#quick-entry");
+const entryBody = document.querySelector("#entry-body");
+const appFeedback = document.querySelector("#app-feedback");
+const storageKey = "japan-os-demo-v1";
+const demo = !usingLiveSource;
+const get = key => {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+};
+const set = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+};
+const local = demo && get(storageKey) || {};
+const localData = { expenses: [], tasks: [], wishlist: [], journal: [], plan: "", ...local };
+function save() { set(storageKey, localData); }
+
+let data, loadedAt, cachedPreview, error, loading, previousRoute, previousDay;
+let weatherPlace, region = "all", placeKind = "Eat";
+let ledgerQuery = "", ledgerDate = "", receiptOnly = false, atlasId;
+let overviewDate, overviewTime, feedbackTimer, entryOpener;
+const filtersByRoute = { tasks: { kind: "open" } };
+const routes = navigation.flatMap(([, entries]) => entries);
+
+function routeParts() {
+  const [route, key, context] = location.hash.slice(1).split("/");
+  return { route, key, context };
+}
+function routeTarget() {
+  const { route, key, context } = routeParts();
+  if (!key || route === "itinerary" || (key === "day" && context)) return "";
+  try { return decodeURIComponent(key); } catch { return ""; }
+}
+
+function selectTarget() {
+  const { route, key, context } = routeParts();
+  const id = routeTarget();
+  if (["bookings", "transport"].includes(route) && (context || key)) {
+    filtersByRoute[route] = {};
+  }
+  if (!id) return;
+  if (route === "weather" && data?.trip.destinations.some(place => place.id === id)) {
+    weatherPlace = id;
+  }
+  if (route === "tasks") filtersByRoute.tasks = { kind: "" };
+  if (route === "journal" || route === "explore") filtersByRoute[route] = {};
+  if (route === "wallet") {
+    ledgerDate = ledgerQuery = "";
+    receiptOnly = false;
+  }
+  if (route !== "explore") return;
+  const place = data?.places.find(row => row.id === id);
+  if (place) {
+    region = place.region;
+    placeKind = place.kind;
+  }
+}
+
+function focusTarget(id) {
+  if (!id) return;
+  const target = Array.from(main.querySelectorAll("[data-item]")).find(item => item.dataset.item === id);
+  if (target) {
+    target.scrollIntoView({ block: "center" });
+    target.focus({ preventScroll: true });
+  }
+}
+
+function jumpTo(element) {
+  if (!element) return;
+  element.scrollIntoView({ block: "start" });
+  element.focus({ preventScroll: true });
+}
+
+function announce(message, hash = "", title = "View entry") {
+  clearTimeout(feedbackTimer);
+  appFeedback.textContent = message;
+  if (hash) {
+    const anchor = document.createElement("a");
+    anchor.href = hash;
+    anchor.textContent = title;
+    anchor.addEventListener("click", () => { appFeedback.textContent = ""; }, { once: true });
+    appFeedback.append(" ", anchor);
+  }
+  feedbackTimer = setTimeout(() => {
+    if (!appFeedback.contains(document.activeElement)) appFeedback.textContent = "";
+  }, 8000);
+}
+
+function navigate(hash) {
+  if (hash === location.hash) {
+    const id = routeTarget();
+    if (id) {
+      selectTarget();
+      render(true);
+      focusTarget(id);
+    } else main.focus({ preventScroll: true });
+  } else {
+    location.hash = hash;
+  }
+}
+
+function tripGlance(snapshot) {
+  const { trip, days = [], weather = [] } = snapshot;
+  const tz = trip.timezone || "Asia/Tokyo";
+  const today = localDate(tz);
+  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+  const index = days.findIndex(day => day.date === today);
+  const countdown = today < trip.start ? `${daysBetween(today, trip.start)} days to go` :
+    index >= 0 ? `Day ${index + 1}/${days.length}` : "おかえり · home";
+  const cityFor = text => {
+    const hits = (trip.destinations || []).map(d => [d, String(text || "").toLowerCase().lastIndexOf(String(d.name).toLowerCase())])
+      .filter(([, at]) => at >= 0).sort((a, b) => b[1] - a[1]);
+    return hits[0]?.[0];
+  };
+  let city;
+  for (let i = Math.max(index, 0); i >= 0 && !city && index >= 0; i--) city = cityFor(days[i].place);
+  city = city || (trip.destinations || [])[0];
+  const w = weather.find(item => item.destination === city?.id) || weather[0];
+  const name = (trip.destinations || []).find(d => d.id === w?.destination)?.name || "";
+  return { clock, countdown, weather: w && Number.isFinite(w.temp) ? `${Math.round(w.temp)}° ${name}` : "" };
+}
+
+function renderSync() {
+  const stale = !demo && data && (!navigator.onLine || error || Date.now() - Math.min(loadedAt, Date.parse(data.updatedAt)) > staleMs);
+  const status = !data ? (error ? "Unavailable" : "Loading") : demo ? (cachedPreview || !navigator.onLine ? "Offline preview" : "Local preview") : stale ? "Cached · stale" : "Live";
+  document.querySelector("#source-caption").textContent = status;
+  refreshButton.disabled = Boolean(loading);
+  refreshButton.setAttribute("aria-busy", Boolean(loading));
+  sync.dataset.tone = error ? "warn" : "";
+  const time = data && new Intl.DateTimeFormat("en-GB", {
+    timeZone: data.trip.timezone, hour: "2-digit", minute: "2-digit",
+  }).format(new Date(loadedAt));
+  sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} JST`}`;
+  const glance = data && !loading && !error ? tripGlance(data) : null;
+  sync.innerHTML = `<span class="source-dot" data-state="${glance && !stale ? "ok" : "wait"}"></span>` + (glance ?
+    `<span class="glance"><strong>${glance.clock}<small> JST</small></strong><span>${esc(glance.weather)}${glance.weather ? " · " : ""}${esc(glance.countdown)}</span></span><span class="sr-only">${status}</span>` :
+    `<strong>${status}</strong><span class="sync-detail">${loading ? "Refreshing…" : error ? "Refresh failed" : "Using saved preview"}</span>`);
+  document.querySelector("#footer").textContent = data ?
+    (demo ? `Itinerary snapshot · ${niceDate(data.updatedAt.slice(0, 10), { day: "numeric", month: "long", year: "numeric" })}` :
+      `Shared data updated ${new Date(data.updatedAt).toLocaleString("en-GB", { timeZone: data.trip.timezone })} JST`) : "";
+}
+
+function viewState() {
+  const now = new Date();
+  const today = localDate(data.trip.timezone, now);
+  const preview = demo ? phaseSelect.value : "auto";
+  const phase = preview === "auto" ? tripPhase(data.trip, today) : preview;
+  const time = preview === "live" ? "08:00" : new Intl.DateTimeFormat("en-GB", { timeZone: data.trip.timezone,
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+  const previewLive = data.days[Math.min(3, data.days.length - 1)].date;
+  const date = preview === "live" ? previewLive : preview === "pre" && tripPhase(data.trip, today) !== "pre"
+    ? data.trip.start : preview === "post" ? data.trip.end : today;
+  const { route, key: datePart, context } = routeParts();
+  const contextDay = (datePart === "day" || route === "weather") ? data.days.find(day => day.date === context) : undefined;
+  const defaultDay = phase === "pre" ? data.days[0] : phase === "post" ? data.days.at(-1) :
+    data.days.find(item => item.date === date) ?? data.days[0];
+  const day = data.days.find(item => route === "itinerary" && item.date === datePart) ?? defaultDay;
+  const financeInput = demo ? { ...data.finance, expenses: [...data.finance.expenses, ...localData.expenses] } : data.finance;
+  const finance = demo ? demoFinance(financeInput, data.trip) : financeInput.summary;
+  const currentPlace = data.trip.destinations.find(place => date >= place.from && date <= place.to);
+  return {
+    route: routes.some(([key]) => route === key) ? route : "overview",
+    date, phase, time, preview: preview !== "auto", day, finance, demo,
+    data: { ...data, finance: financeInput },
+    complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
+    demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
+    journal: localData.journal, wishlist: localData.wishlist,
+    atlasId, ledgerDate, localExpenseCount: localData.expenses.length, target: routeTarget(),
+    contextDay, filters: filtersByRoute[route],
+  };
+}
+
+let atlas;
+function mountAtlas(view) {
+  const slot = main.querySelector(".atlas-map");
+  const L = window.L;
+  if (!slot || !L) return;
+  const places = view.data.trip.destinations.filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+  if (places.length < 2) return;
+  const key = places.map(p => `${p.id}:${p.lat},${p.lon}`).join("|");
+  const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (!atlas || atlas.key !== key || atlas.dark !== dark) {
+    atlas?.map.remove();
+    const node = document.createElement("div");
+    node.className = "atlas-live";
+    slot.append(node);
+    const map = L.map(node, { zoomControl: false, attributionControl: true, scrollWheelZoom: false,
+      dragging: !L.Browser.mobile, tap: false, zoomSnap: 0.25 });
+    const esri = name => `https://server.arcgisonline.com/ArcGIS/rest/services/${name}/MapServer/tile/{z}/{y}/{x}`;
+    const credit = "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, NGA, OSM contributors";
+    if (dark) {
+      L.tileLayer(esri("Canvas/World_Dark_Gray_Base"), { maxZoom: 16, attribution: credit }).addTo(map);
+      L.tileLayer(esri("Canvas/World_Dark_Gray_Reference"), { maxZoom: 16 }).addTo(map);
+    } else {
+      L.tileLayer(esri("World_Topo_Map"), { maxZoom: 18, attribution: credit }).addTo(map);
+    }
+    const pts = places.map(p => [+p.lat, +p.lon]);
+    const arc = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [a, b] = [pts[i], pts[i + 1]];
+      const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const bend = [mid[0] + (b[1] - a[1]) * 0.12, mid[1] - (b[0] - a[0]) * 0.12];
+      for (let t = 0; t <= 1; t += 0.05) arc.push([(1 - t) ** 2 * a[0] + 2 * (1 - t) * t * bend[0] + t * t * b[0],
+        (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * bend[1] + t * t * b[1]]);
+    }
+    L.polyline(arc, { color: "#fff", weight: 6, opacity: dark ? .25 : .9, interactive: false }).addTo(map);
+    L.polyline(arc, { color: "#d9472b", weight: 2.5, dashArray: "6 6", interactive: false }).addTo(map);
+    const markers = places.map((p, i) => L.marker(pts[i], { keyboard: false, icon: L.divIcon({ className: "atlas-marker", iconSize: [30, 30], iconAnchor: [15, 15],
+      html: `<button type="button" data-atlas="${esc(p.id)}" aria-label="Show ${esc(p.name)}"><b>${i + 1}</b><span>${esc(p.name)}<small lang="ja">${esc(p.jp || "")}</small></span></button>` }) }).addTo(map));
+    map.fitBounds(L.latLngBounds(pts), { padding: [46, 46] });
+    atlas = { map, node, key, dark, markers, places };
+    map.on("zoomend moveend resize", placeAtlasLabels);
+  } else {
+    slot.append(atlas.node);
+    atlas.map.invalidateSize();
+  }
+  slot.classList.add("is-live");
+  const selected = slot.dataset.selected;
+  atlas.markers.forEach((m, i) => {
+    const on = atlas.places[i].id === selected;
+    m.getElement()?.classList.toggle("is-selected", on);
+    m.setZIndexOffset(on ? 1000 : 0);
+  });
+  requestAnimationFrame(() => { atlas.map.invalidateSize(); placeAtlasLabels(); });
+}
+
+function placeAtlasLabels() {
+  if (!atlas) return;
+  const { map, markers } = atlas;
+  const size = map.getSize();
+  const pins = markers.map(m => map.latLngToContainerPoint(m.getLatLng()));
+  const boxes = [];
+  const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const order = markers.map((m, i) => i).sort((a, b) => (markers[b].getElement()?.classList.contains("is-selected") ? 1 : 0) -
+    (markers[a].getElement()?.classList.contains("is-selected") ? 1 : 0));
+  for (const i of order) {
+    const label = markers[i].getElement()?.querySelector("span");
+    if (!label) continue;
+    const w = label.offsetWidth || 90, h = label.offsetHeight || 22, { x, y } = pins[i];
+    const sides = {
+      right: { l: x + 19, t: y - h / 2 }, left: { l: x - 19 - w, t: y - h / 2 },
+      top: { l: x - w / 2, t: y - 19 - h }, bottom: { l: x - w / 2, t: y + 19 },
+    };
+    let best, bestScore = Infinity;
+    for (const [side, { l, t }] of Object.entries(sides)) {
+      const box = { l, t, r: l + w, b: t + h };
+      let score = side === "right" ? 0 : 1;
+      score += pins.reduce((sum, p, j) => sum + (j === i ? 0 : overlap(box, { l: p.x - 17, t: p.y - 17, r: p.x + 17, b: p.y + 17 })), 0);
+      score += boxes.reduce((sum, other) => sum + overlap(box, other), 0);
+      score += (Math.max(0, -box.l) + Math.max(0, box.r - size.x) + Math.max(0, -box.t) + Math.max(0, box.b - size.y)) * h * 3;
+      if (score < bestScore) { bestScore = score; best = { side, box }; }
+    }
+    boxes.push(best.box);
+    label.dataset.side = best.side;
+  }
+}
+
+function render(keepFocus = false) {
+  renderSync();
+  if (!data) {
+    main.innerHTML = error ? "<h1>Trip data unavailable</h1><p>Use Refresh to retry the connection.</p>" :
+      '<p class="loading">Loading trip…</p>';
+    return;
+  }
+  if (previousRoute === undefined) selectTarget();
+  const view = viewState();
+  const changed = previousRoute !== view.route;
+  const oldDay = previousDay;
+  const routeChanged = previousRoute !== undefined && changed;
+  overviewDate = view.date;
+  overviewTime = view.time;
+  document.querySelector("#crumb").textContent = routes.find(([key]) => key === view.route)[1];
+  if (changed) {
+    for (const tab of dock.querySelectorAll("a")) {
+      if (tab.dataset.dock === view.route) tab.setAttribute("aria-current", "page");
+      else tab.removeAttribute("aria-current");
+    }
+  }
+  if (changed) document.querySelector("#navigation").innerHTML = navigation.map(([name, entries]) =>
+    `<div class="nav-group"><div class="nav-label">${name}</div>${entries.map(([key, title, glyph]) =>
+      `<a href="#${key}"${key === view.route ? ' aria-current="page"' : ""}>${icon(glyph)}${title}</a>`).join("")}</div>`).join("");
+  main.innerHTML = views[view.route](view);
+  mountAtlas(view);
+  document.title = `${routes.find(([key]) => key === view.route)[1]} · Japan OS`;
+  previousRoute = view.route;
+  previousDay = view.day.date;
+  if (routeChanged && !keepFocus) {
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+  if (view.route === "itinerary" && (changed || oldDay !== previousDay)) {
+    const strip = main.querySelector(".date-strip");
+    const selectedTab = strip?.querySelector("[aria-current]");
+    if (selectedTab) strip.scrollLeft += selectedTab.getBoundingClientRect().left - strip.getBoundingClientRect().left -
+      (strip.clientWidth - selectedTab.offsetWidth) / 2;
+    if (!changed && !keepFocus) main.querySelector(".date-tab[aria-current]")?.focus({ preventScroll: true });
+  }
+  if (view.route === "wallet") filterLedger();
+  filterCollection();
+  if (!keepFocus && view.route === "weather" && !changed) {
+    main.querySelector(".destination-switch [aria-current]")?.focus({ preventScroll: true });
+  }
+  if (view.target && (!keepFocus || changed)) focusTarget(view.target);
+}
+
+async function refresh() {
+  if (loading) return;
+  loading = true;
+  renderSync();
+  let shouldRender = !data;
+  try {
+    const result = await loadSnapshot();
+    const { cachedPreview: cached, ...next } = result.data ?? result;
+    cachedPreview = Boolean(cached || result.cached);
+    shouldRender = shouldRender || JSON.stringify({ ...data, updatedAt: null }) !== JSON.stringify({ ...next, updatedAt: null }) ||
+      overviewDate !== viewState().date ||
+      ((previousRoute === "overview" || previousRoute === "itinerary") && viewState().phase === "live" && overviewTime !== viewState().time);
+    data = next;
+    loadedAt = Date.now();
+    error = false;
+  } catch {
+    error = true;
+  } finally {
+    loading = false;
+    if (shouldRender) render(true);
+    else renderSync();
+  }
+}
+
+function filterLedger() {
+  const field = main.querySelector("#ledger-search");
+  if (!field) return;
+  field.value = ledgerQuery;
+  main.querySelector("#receipt-filter").checked = receiptOnly;
+  const dateFilter = main.querySelector("#ledger-date");
+  if (dateFilter) {
+    dateFilter.value = ledgerDate;
+    if (ledgerDate && !dateFilter.value) {
+      ledgerDate = "";
+      dateFilter.value = "";
+    }
+  }
+  const rows = [...main.querySelectorAll("tbody tr")];
+  const query = ledgerQuery.trim().toLowerCase();
+  for (const row of rows) {
+    row.hidden = !row.textContent.toLowerCase().includes(query) || (receiptOnly && row.dataset.receipt !== "true") ||
+      (ledgerDate && row.dataset.date !== ledgerDate);
+  }
+  const visible = rows.filter(row => !row.hidden).length;
+  main.querySelector("#ledger-empty").hidden = visible > 0;
+  main.querySelector("#ledger-count").textContent = `${visible} of ${rows.length} transactions`;
+  main.querySelector("[data-clear-ledger]").hidden = !ledgerQuery && !receiptOnly && !ledgerDate;
+}
+
+const normalise = value => value.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+function filterCollection() {
+  const field = main.querySelector("[data-collection-query]");
+  if (!field) return;
+  const route = routeParts().route;
+  const kind = main.querySelector('select[name="record-kind"]')?.value ?? "";
+  const words = normalise(field.value).trim().split(/\s+/).filter(Boolean);
+  const rows = Array.from(main.querySelectorAll("[data-collection-record]"));
+  filtersByRoute[route] = { kind, query: field.value };
+  for (const row of rows) {
+    const text = normalise(row.textContent);
+    row.hidden = (kind && row.dataset.collectionRecord !== kind) || !words.every(word => text.includes(word));
+  }
+  const visible = rows.filter(row => !row.hidden).length;
+  main.querySelector("[data-collection-count]").textContent = `${visible} ${visible === 1 ? "result" : "results"}`;
+  main.querySelector("[data-collection-empty]").hidden = visible > 0;
+}
+
+function toggleRecord(array, id) {
+  return array.includes(id) ? array.filter(value => value !== id) : [...array, id];
+}
+
+main.addEventListener("input", event => {
+  const input = event.target;
+  if (input.hasAttribute("data-collection-query")) filterCollection();
+  if (input.id === "ledger-search" || input.id === "receipt-filter") {
+    if (input.id === "ledger-search") ledgerQuery = input.value;
+    else receiptOnly = input.checked;
+    filterLedger();
+  }
+  if (input.form?.id === "fx-form") {
+    const rate = [...data.finance.fx].sort((a, b) => b.date.localeCompare(a.date))[0].rate;
+    const destination = input.form.elements.namedItem(input.name === "sgd" ? "jpy" : "sgd");
+    const amount = input.name === "sgd" ? input.valueAsNumber * rate : input.valueAsNumber / rate;
+    destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" ? 0 : 2) : "";
+  }
+});
+main.addEventListener("change", event => {
+  const input = event.target;
+  if (input.name === "record-kind") filterCollection();
+  if (input.id === "ledger-date") {
+    ledgerDate = input.value;
+    for (const bar of main.querySelectorAll("[data-spending-day]")) {
+      bar.setAttribute("aria-pressed", bar.dataset.spendingDay === ledgerDate);
+    }
+    filterLedger();
+  }
+  if (input.dataset.task && demo) {
+    localData.tasks = toggleRecord(localData.tasks, input.dataset.task);
+    save();
+    const completed = input.checked;
+    const id = input.dataset.task;
+    render(true);
+    const visible = Array.from(main.querySelectorAll(".record:not([hidden]) [data-task]"));
+    (visible.find(task => task.dataset.task === id) ?? visible[0] ??
+      main.querySelector('select[name="record-kind"]'))?.focus({ preventScroll: true });
+    announce(completed ? "Task marked complete." : "Task reopened.");
+  }
+  if (input.name === "kind" || input.name === "region") {
+    if (input.name === "kind") placeKind = input.value;
+    if (input.name === "region") region = input.value;
+    if (routeTarget()) history.replaceState(null, "", "#explore");
+    render(true);
+    main.querySelector(`select[name="${input.name}"]`)?.focus({ preventScroll: true });
+  }
+});
+main.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  if (button.dataset.jump) {
+    jumpTo(document.getElementById(button.dataset.jump));
+    return;
+  }
+  if (button.hasAttribute("data-clear-ledger")) {
+    ledgerDate = ledgerQuery = "";
+    receiptOnly = false;
+    for (const bar of main.querySelectorAll("[data-spending-day]")) bar.setAttribute("aria-pressed", "false");
+    filterLedger();
+    main.querySelector("#ledger-search")?.focus({ preventScroll: true });
+    return;
+  }
+  if (button.dataset.atlas) {
+    atlasId = button.dataset.atlas;
+    const controls = Array.from(main.querySelectorAll("[data-atlas]"));
+    const controlIndex = controls.indexOf(button);
+    render(true);
+    main.querySelectorAll("[data-atlas]")[controlIndex]?.focus({ preventScroll: true });
+  }
+  if (button.dataset.spendingDay) {
+    ledgerDate = ledgerDate === button.dataset.spendingDay ? "" : button.dataset.spendingDay;
+    for (const bar of main.querySelectorAll("[data-spending-day]")) {
+      bar.setAttribute("aria-pressed", bar.dataset.spendingDay === ledgerDate);
+    }
+    filterLedger();
+    main.querySelector("#ledger-date")?.focus({ preventScroll: true });
+    main.querySelector("#ledger-date")?.scrollIntoView({ block: "center" });
+  }
+  if (!demo) return;
+  if (button.dataset.compose) {
+    entryOpener = button.dataset.compose;
+    document.querySelector("#entry-title").textContent = entryOpener === "expense" ? "Add expense" : "Add memory";
+    entryBody.innerHTML = entryForm(viewState(), entryOpener);
+    entryDialog.showModal();
+    entryBody.querySelector("input")?.focus();
+  }
+  if (button.hasAttribute("data-reset-wallet")) {
+    localData.expenses = [];
+    save();
+    render(true);
+    main.querySelector('#wallet-ledger')?.focus();
+    announce("Demo additions cleared.");
+  }
+  if (button.dataset.plan) {
+    localData.plan = localData.plan === button.dataset.plan ? "" : button.dataset.plan;
+    save();
+    if (viewState().route === "itinerary") {
+      const id = button.dataset.plan;
+      render(true);
+      Array.from(main.querySelectorAll("[data-plan]")).find(item => item.dataset.plan === id)?.focus({ preventScroll: true });
+      announce(localData.plan ? "Preview shown in the day timeline." : "Local preview cleared.");
+      return;
+    }
+    for (const candidate of main.querySelectorAll("[data-plan]")) {
+      const active = candidate.dataset.plan === localData.plan;
+      candidate.setAttribute("aria-pressed", active);
+      candidate.textContent = active ? "Clear local preview" : "Preview on this device";
+    }
+  }
+  if (button.dataset.wishlist) {
+    localData.wishlist = toggleRecord(localData.wishlist, button.dataset.wishlist);
+    save();
+    const saved = localData.wishlist.includes(button.dataset.wishlist);
+    button.setAttribute("aria-pressed", saved);
+    button.textContent = saved ? "Saved" : "Save place";
+    if (placeKind === "saved" && !saved) {
+      render(true);
+      main.querySelector("[data-collection-query]")?.focus({ preventScroll: true });
+    }
+    announce(saved ? "Place saved on this device." : "Place removed from Saved.");
+  }
+});
+main.addEventListener("submit", event => event.preventDefault());
+document.querySelector("#entry-close").innerHTML = icon("close");
+document.querySelector("#entry-close").addEventListener("click", () => entryDialog.close());
+entryDialog.addEventListener("click", event => {
+  if (event.target.closest("[data-close-entry]")) entryDialog.close();
+});
+entryDialog.addEventListener("close", () => {
+  main.querySelector(`[data-compose="${entryOpener}"]`)?.focus({ preventScroll: true });
+  entryBody.replaceChildren();
+});
+entryDialog.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!demo) return;
+  const form = event.target;
+  const values = Object.fromEntries(new FormData(form));
+  if (form.id === "journal-form") {
+    if (!values.title.trim() || !values.detail.trim()) {
+      form.querySelector("output").textContent = "Enter a title and a memory.";
+      return;
+    }
+    const row = { id: crypto.randomUUID(), date: values.date, title: values.title.trim(), detail: values.detail.trim() };
+    localData.journal.push(row);
+    save();
+    entryDialog.close();
+    render(true);
+    announce("Memory saved.", "#" + recordRoute("journal", row.id));
+  }
+  if (form.id === "expense-form") {
+    const feedback = form.querySelector("output");
+    const rate = [...data.finance.fx].filter(row => row.date <= values.date).sort((a, b) => b.date.localeCompare(a.date))[0]?.rate;
+    if (!values.merchant.trim() || (values.currency === "JPY" && !Number.isInteger(+values.amount))) {
+      feedback.textContent = "Enter a merchant and use whole yen for JPY.";
+      return;
+    }
+    if (values.currency === "JPY" && !rate && !values.bank) {
+      feedback.textContent = "Enter the SGD charge or choose a date covered by the sample rates.";
+      form.querySelector(".expense-extra").open = true;
+      return;
+    }
+    const row = { id: crypto.randomUUID(), date: values.date, merchant: values.merchant.trim(), category: values.category,
+      currency: values.currency, amount: +values.amount, payer: values.payer, shareA: +values.share / 100,
+      rate, bankSgd: values.bank ? +values.bank : null };
+    const duplicate = [...data.finance.expenses, ...localData.expenses].some(item =>
+      ["date", "merchant", "currency", "amount", "payer"].every(key =>
+        String(item[key]).toLowerCase() === String(row[key]).toLowerCase()));
+    if (duplicate) {
+      feedback.textContent = "A matching demo expense already exists.";
+      return;
+    }
+    localData.expenses.push(row);
+    save();
+    entryDialog.close();
+    render(true);
+    announce(`Saved ${money(row.amount, row.currency)} to the demo wallet.`, "#" + recordRoute("wallet", row.id));
+  }
+});
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.innerHTML = icon(theme === "dark" ? "sun" : "moon");
+  themeButton.setAttribute("aria-pressed", theme === "dark");
+}
+setTheme(get("japan-os-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  set("japan-os-theme", theme);
+  setTheme(theme);
+});
+function setMenu(open) {
+  menu.setAttribute("aria-expanded", open);
+  document.body.classList.toggle("menu-open", open);
+  sidebar.inert = mobile.matches && !open;
+  workspace.inert = mobile.matches && open;
+  if (open) (sidebar.querySelector("nav a[aria-current]") ?? sidebar.querySelector("nav a"))?.focus();
+
+}
+menu.insertAdjacentHTML("afterbegin", icon("menu"));
+for (const tab of dock.querySelectorAll("a")) {
+  tab.insertAdjacentHTML("afterbegin", icon(routes.find(([route]) => route === tab.dataset.dock)[2]));
+}
+document.querySelector("#search-icon").innerHTML = icon("search");
+document.querySelector("#search-close").innerHTML = icon("close");
+document.querySelector(".search-open kbd").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+bindSearch(() => data && viewState(), routes, navigate);
+setMenu(false);
+document.querySelector(".menu-backdrop").addEventListener("click", () => {
+  setMenu(false);
+  menu.focus();
+});
+document.querySelector(".skip").addEventListener("click", event => {
+  event.preventDefault();
+  main.focus();
+});
+const optionsControls = [phaseSelect.parentElement, themeButton, refreshButton];
+const desktopTools = document.querySelector(".topbar .tools");
+const mobileOptions = document.querySelector("#mobile-options");
+function layoutUtilities() {
+  (mobile.matches ? mobileOptions : desktopTools).append(...optionsControls);
+  setMenu(false);
+}
+mobile.addEventListener("change", layoutUtilities);
+layoutUtilities();
+dock.addEventListener("click", event => {
+  if (event.target.closest("a")) setMenu(false);
+});
+menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") === "false"));
+sidebar.addEventListener("click", event => {
+  if (!event.target.closest("a")) return;
+  const wasOpen = document.body.classList.contains("menu-open");
+  setMenu(false);
+  if (wasOpen) main.focus({ preventScroll: true });
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && document.body.classList.contains("menu-open")) {
+    setMenu(false);
+    menu.focus();
+  }
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#main") return;
+  if (location.hash.startsWith("#itinerary/")) atlasId = undefined;
+  setMenu(false);
+  selectTarget();
+  render();
+});
+phaseSelect.parentElement.hidden = !demo;
+phaseSelect.addEventListener("change", () => {
+  weatherPlace = undefined;
+  render(true);
+});
+refreshButton.innerHTML = icon("refresh");
+refreshButton.addEventListener("click", refresh);
+window.addEventListener("online", refresh);
+window.addEventListener("offline", renderSync);
+setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
+setInterval(() => { if (data && !loading) renderSync(); }, 30_000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && (!loadedAt || Date.now() - loadedAt >= refreshMs)) refresh();
+});
+if (demo && "serviceWorker" in navigator) navigator.serviceWorker.register("./offline.js", { updateViaCache: "none" }).catch(() => {});
+refresh();
+
+</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview"><span class="seal fuji-seal"><svg class="fuji-icon" viewBox="0 0 64 64" aria-hidden="true"><defs> <linearGradient id="asky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE6FA"/><stop offset="1" stop-color="#E9F6FD"/></linearGradient> <linearGradient id="amtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E8FD8"/><stop offset="1" stop-color="#4C68B8"/></linearGradient> </defs> <rect width="64" height="64" rx="15" fill="url(#asky)"/> <circle cx="50" cy="15" r="5.5" fill="#FFD66B"/> <path d="M9 21.5a4 4 0 0 1 7.4-1.6 3.2 3.2 0 0 1 4.6 2.6H9.6z" fill="#fff"/> <path d="M4 56 L25 23 Q32 18 39 23 L60 56 Z" fill="url(#amtn)"/> <path d="M25 23 Q32 18 39 23 L44.6 31.8 Q41.5 34.6 38.6 31.6 Q35.4 35.4 32 31.8 Q28.6 35.4 25.4 31.6 Q22.5 34.6 19.4 31.8 Z" fill="#fff"/> <circle cx="27.6" cy="40" r="1.9" fill="#23305A"/> <circle cx="36.4" cy="40" r="1.9" fill="#23305A"/> <circle cx="28.2" cy="39.3" r=".6" fill="#fff"/> <circle cx="37" cy="39.3" r=".6" fill="#fff"/> <ellipse cx="23.6" cy="44" rx="2.6" ry="1.6" fill="#FF9DB5" opacity=".85"/> <ellipse cx="40.4" cy="44" rx="2.6" ry="1.6" fill="#FF9DB5" opacity=".85"/> <path d="M30 43.4 Q32 45.6 34 43.4" fill="none" stroke="#23305A" stroke-width="1.5" stroke-linecap="round"/> <path d="M4 56 h56 v-6 Q32 46 4 50z" fill="#FFFFFF" opacity=".35"/></svg></span><span>Japan <i>OS</i><span class="brand-caption">Winter 2026–27</span></span></a>
+      <nav id="navigation" aria-label="Trip navigation"></nav>
+      <div id="mobile-settings" class="mobile-settings">
+        <h2>Display &amp; data</h2>
+        <div id="mobile-options"></div>
+      </div>
+      <div class="sidebar-foot"><span lang="ja" class="serial">日本の冬</span><span id="source-caption">Connecting…</span></div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs">
+          <a class="mobile-brand" href="#overview" aria-label="Japan OS overview"><svg class="fuji-icon" viewBox="0 0 64 64" aria-hidden="true"><defs> <linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE6FA"/><stop offset="1" stop-color="#E9F6FD"/></linearGradient> <linearGradient id="bmtn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E8FD8"/><stop offset="1" stop-color="#4C68B8"/></linearGradient> </defs> <rect width="64" height="64" rx="15" fill="url(#bsky)"/> <circle cx="50" cy="15" r="5.5" fill="#FFD66B"/> <path d="M9 21.5a4 4 0 0 1 7.4-1.6 3.2 3.2 0 0 1 4.6 2.6H9.6z" fill="#fff"/> <path d="M4 56 L25 23 Q32 18 39 23 L60 56 Z" fill="url(#bmtn)"/> <path d="M25 23 Q32 18 39 23 L44.6 31.8 Q41.5 34.6 38.6 31.6 Q35.4 35.4 32 31.8 Q28.6 35.4 25.4 31.6 Q22.5 34.6 19.4 31.8 Z" fill="#fff"/> <circle cx="27.6" cy="40" r="1.9" fill="#23305A"/> <circle cx="36.4" cy="40" r="1.9" fill="#23305A"/> <circle cx="28.2" cy="39.3" r=".6" fill="#fff"/> <circle cx="37" cy="39.3" r=".6" fill="#fff"/> <ellipse cx="23.6" cy="44" rx="2.6" ry="1.6" fill="#FF9DB5" opacity=".85"/> <ellipse cx="40.4" cy="44" rx="2.6" ry="1.6" fill="#FF9DB5" opacity=".85"/> <path d="M30 43.4 Q32 45.6 34 43.4" fill="none" stroke="#23305A" stroke-width="1.5" stroke-linecap="round"/> <path d="M4 56 h56 v-6 Q32 46 4 50z" fill="#FFFFFF" opacity=".35"/></svg></a>
+          <span class="desktop-crumb">Winter /</span><strong id="crumb">Overview</strong>
+        </div>
+        <div id="sync" class="sync" role="status"></div>
+        <div class="tools">
+          <button class="search-open" id="search-open" aria-label="Find in your trip"><span id="search-icon"></span><span>Find in your trip</span><kbd>⌘ K</kbd></button>
+          <label class="phase-select"><span class="setting-label">Trip phase preview</span><select id="phase"><option value="auto">Auto</option><option value="pre">Pre-trip</option><option value="live">Travel</option><option value="post">Post-trip</option></select></label>
+          <button class="icon-button" id="theme" aria-label="Toggle colour theme"></button>
+          <button class="icon-button" id="refresh" aria-label="Refresh trip data"></button>
+        </div>
+      </header>
+      <main id="main" tabindex="-1"><p class="loading">Loading trip…</p></main>
+      <footer id="footer"></footer>
+    </div>
+  </div>
+  <button class="menu-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+  <nav id="mobile-dock" class="mobile-dock" aria-label="Quick navigation">
+    <a href="#overview" data-dock="overview"><span>Home</span></a>
+    <a href="#itinerary" data-dock="itinerary"><span>Plan</span></a>
+    <a href="#wallet" data-dock="wallet"><span>Wallet</span></a>
+    <a href="#weather" data-dock="weather"><span>Weather</span></a>
+    <button id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation"><span>More</span></button>
+  </nav>
+  <div id="app-feedback" class="app-feedback" role="status" aria-atomic="true"></div>
+  <dialog id="quick-entry" aria-labelledby="entry-title">
+    <header class="search-head"><h2 id="entry-title"></h2><button id="entry-close" class="icon-button" aria-label="Close form"></button></header>
+    <p class="entry-note">Saved to this device in demo mode.</p>
+    <div id="entry-body"></div>
+  </dialog>
+  <dialog id="trip-search" aria-labelledby="search-title">
+    <header class="search-head"><h2 id="search-title">Find in your trip</h2><button id="search-close" class="icon-button" aria-label="Close search"></button></header>
+    <div class="search-field"><label class="sr-only" for="trip-query">Search trip</label><input id="trip-query" type="search" autocomplete="off" placeholder="Try Kyoto, a flight, or a restaurant"></div>
+    <div id="search-results" class="search-results"></div>
+    <p class="sr-only" id="search-count" role="status"></p>
+  </dialog>
+</body>
+</html>
