@@ -829,12 +829,63 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 /* Trip Updates: resolved ones step back */
 .record.resolved { opacity: .55; }
 
+/* Tomo 友 · trip assistant (B-06). Loads after glass.css. Chat tuned for iPhone 17 Pro Max. */
+.desk-jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 500; font-size: .62em; color: var(--color-red); margin-left: .2em; }
+.panel.desk { display: flex; flex-direction: column; height: max(420px, calc(100dvh - 300px)); padding: 0; overflow: hidden; }
+@media (min-width: 900px) { .panel.desk { height: max(480px, calc(100dvh - 220px)); } }
+.desk-thread { flex: 1; min-height: 0; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 8px; overflow-y: auto; }
+.desk-empty p { color: var(--color-muted); line-height: 1.5; margin: 0 0 14px; }
+.desk-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
+.desk-chip {
+  font: 600 .88rem/1.25 var(--font-body); color: var(--color-ink); text-align: left; padding: 10px 14px; border-radius: 18px;
+  background: var(--glass); background-image: var(--glass-sheen); border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-rim), 0 6px 16px -10px rgba(22, 34, 44, .35); cursor: pointer;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.desk-chip:active { transform: scale(.97); }
+.desk-msg { max-width: 88%; padding: 11px 14px; border-radius: 20px; line-height: 1.5; font-size: .95rem; overflow-wrap: anywhere; }
+.desk-msg p { margin: 0; }
+.desk-msg p + p, .desk-msg p + ul, .desk-msg ul + p { margin-top: 8px; }
+.desk-msg ul { margin: 6px 0 0; padding-left: 1.15em; }
+.desk-msg li + li { margin-top: 4px; }
+.desk-user {
+  align-self: flex-end; color: #fff; background-color: var(--color-red); background-image: var(--glass-sheen);
+  border-bottom-right-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 18px -12px var(--color-red);
+}
+:root[data-theme="dark"] .desk-user { color: #2a120c; }
+.desk-answer {
+  align-self: flex-start; color: var(--color-ink); background: var(--glass-strong); border: 1px solid var(--glass-edge);
+  border-bottom-left-radius: 6px; box-shadow: inset 0 1px 0 var(--glass-rim), 0 10px 24px -16px rgba(22, 34, 44, .4);
+}
+.desk-sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-line); font-size: .85rem; }
+.desk-sources summary { cursor: pointer; color: var(--color-muted); font-weight: 600; }
+.desk-sources ul { padding-left: 1.1em; }
+.desk-thinking { display: flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: .88rem; }
+.desk-thinking span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-red); animation: desk-dot 1.2s infinite ease-in-out; }
+.desk-thinking span:nth-child(2) { animation-delay: .15s; }
+.desk-thinking span:nth-child(3) { animation-delay: .3s; margin-right: 6px; }
+@keyframes desk-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .desk-thinking span { animation: none; opacity: .7; } }
+.desk-error { margin: 0; color: var(--color-red); font-weight: 600; font-size: .9rem; }
+.desk-form {
+  flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px;
+  border-top: 1px solid var(--color-line); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.desk-form textarea {
+  flex: 1; min-width: 0; resize: none; max-height: 140px; font: 16px/1.4 var(--font-body); color: var(--color-ink);
+  padding: 11px 14px; border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass-strong);
+}
+.desk-form textarea:focus-visible { outline: 2px solid var(--color-red); outline-offset: 1px; }
+.desk-send { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; flex: none; }
+.desk-send[disabled] { opacity: .45; }
+
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
-window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json";</script>
+window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec";</script>
   <script type="module">
 // ---- icons.js
 const paths = {
+  ask: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   back: '<path d="m14 5-7 7 7 7"/>',
@@ -1075,12 +1126,157 @@ function whereNow(trip, days, now = new Date()) {
   return { ...info, country, place, date: localDate(info.tz, now), clock: clockIn(info.tz, now) };
 }
 
+// ---- desk.js
+// Tomo 友 ("friend, companion"), the trip assistant (B-06): ask questions about the trip. Answers come from Claude through the
+// sheet script (doPost), which reads the trip sheet and uses cited web search. Read-only: it never edits the sheet.
+
+const assistant = { name: "Tomo", jp: "友" };
+const deskStoreKey = "japanOsDesk";
+const deskMaxSaved = 30;
+const deskSuggestions = [
+  "What's the plan today and when should we leave?",
+  "Cheap, good dinner near tonight's stay",
+  "Rainy-day backup for tomorrow",
+  "Anything disrupted on our next move day?",
+];
+
+const deskState = { messages: deskLoad(), draft: "", busy: false, error: "" };
+
+function deskLoad() {
+  try { return (JSON.parse(localStorage.getItem(deskStoreKey)) ?? []).slice(-maxSaved); } catch { return []; }
+}
+function deskSave() {
+  try { localStorage.setItem(deskStoreKey, JSON.stringify(deskState.messages.slice(-maxSaved))); } catch {}
+}
+
+const deskEndpoint = () => (typeof window !== "undefined" && window.__DESK_URL__) || "";
+
+const deskEsc = value => String(value ?? "").replace(/[&<>"']/g,
+  char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+// Minimal, safe rendering for answers: paragraphs, "- " bullets, **bold** and https links. Everything is escaped first.
+function deskMarkup(text) {
+  const inline = line => deskEsc(line)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/&lt;(https:\/\/[^\s&]+)&gt;/g, "$1")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a class="text-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/(^|[\s(])(https:\/\/[^\s<)]+[^\s<).,;:])/g, (match, lead, url) =>
+      `${lead}<a class="text-link" href="${url}" target="_blank" rel="noopener noreferrer">${url.replace(/^https:\/\/(www\.)?/, "").split("/")[0]}</a>`);
+  const blocks = [];
+  let list = null;
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trim();
+    const bullet = line.match(/^[-*•]\s+(.*)$/) || line.match(/^\d+[.)]\s+(.*)$/);
+    if (bullet) { (list ??= []).push(`<li>${inline(bullet[1])}</li>`); continue; }
+    if (list) { blocks.push(`<ul>${list.join("")}</ul>`); list = null; }
+    if (line) blocks.push(`<p>${inline(line.replace(/^#+\s*/, ""))}</p>`);
+  }
+  if (list) blocks.push(`<ul>${list.join("")}</ul>`);
+  return blocks.join("");
+}
+
+// Where and when the travellers are; the server reads everything else from the sheet itself.
+function deskNow(view) {
+  const place = view.here?.place;
+  return { today: view.date, localTime: view.time, phase: view.phase, timezone: view.here?.tz ?? view.data.trip.timezone,
+    place: typeof place === "object" ? place?.name ?? place?.id ?? "" : place ?? "" };
+}
+
+function deskThread() {
+  if (!deskState.messages.length) return `<div class="desk-empty"><p>Ask about today's plan, food nearby, a backup for rain, or whether a train is running. Answers use your trip sheet and cite web sources.</p>
+    <div class="desk-suggestions">${deskSuggestions.map(text => `<button type="button" class="desk-chip" data-desk-prompt="${deskEsc(text)}">${deskEsc(text)}</button>`).join("")}</div></div>`;
+  return deskState.messages.map(message => message.role === "user"
+    ? `<div class="desk-msg desk-user"><p>${deskEsc(message.content)}</p></div>`
+    : `<div class="desk-msg desk-answer">${deskMarkup(message.content)}${message.sources?.length ? `<details class="desk-sources"><summary>${message.sources.length} source${message.sources.length === 1 ? "" : "s"}</summary><ul>${message.sources.map(source =>
+      `<li><a class="text-link" href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer">${deskEsc(source.title)}</a></li>`).join("")}</ul></details>` : ""}</div>`).join("")
+    + (deskState.busy ? `<div class="desk-msg desk-answer desk-thinking" role="status"><span></span><span></span><span></span> Checking the sheet and the web…</div>` : "")
+    + (deskState.error ? `<p class="desk-error" role="alert">${deskEsc(deskState.error)}</p>` : "");
+}
+
+function deskView() {
+  const connected = Boolean(deskEndpoint());
+  return `<div class="page-heading route-heading"><div><h1>${assistant.name} <span class="desk-jp" lang="ja">${assistant.jp}</span></h1><p>Ask anything about the trip. Answers use your sheet and cited sources.</p></div>
+    ${deskState.messages.length ? `<button type="button" class="button nav-button" data-desk-clear>${icon("refresh")}New chat</button>` : ""}</div>
+    <section class="panel desk">${connected ? `<div id="desk-thread" class="desk-thread" aria-live="polite">${deskThread()}</div>
+      <form id="desk-form" class="desk-form"><label class="sr-only" for="desk-input">Question</label>
+      <textarea id="desk-input" name="question" rows="2" maxlength="2000" placeholder="Ask ${assistant.name}…" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+      <button class="button desk-send" ${deskState.busy ? "disabled" : ""} aria-label="Send">${icon("next")}</button></form>`
+      : `<p class="empty">${assistant.name} isn't connected in this preview. It works in the live app once its script is deployed.</p>`}</section>`;
+}
+
+function deskPaint(root) {
+  const box = root.querySelector("#desk-thread");
+  if (!box) return;
+  box.innerHTML = deskThread();
+  root.querySelector(".desk-send")?.toggleAttribute("disabled", deskState.busy);
+  const clear = root.querySelector("[data-desk-clear]");
+  if (!clear && deskState.messages.length) root.querySelector(".route-heading")?.insertAdjacentHTML("beforeend",
+    `<button type="button" class="button nav-button" data-desk-clear>${icon("refresh")}New chat</button>`);
+  box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+}
+
+async function deskAsk(root, view, question) {
+  question = question.trim();
+  if (!question || deskState.busy) return;
+  deskState.messages.push({ role: "user", content: question });
+  deskState.draft = ""; deskState.busy = true; deskState.error = "";
+  const input = root.querySelector("#desk-input");
+  if (input) input.value = "";
+  deskSave(); deskPaint(root);
+  try {
+    const response = await fetch(deskEndpoint(), {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: AbortSignal.timeout(120_000),
+      body: JSON.stringify({ key: localStorage.getItem("japanOsKey") || "", now: deskNow(view),
+        messages: deskState.messages.map(({ role, content }) => ({ role, content })) }),
+    });
+    const result = await response.json();
+    if (result.error) throw new Error(({ locked: `Open your personal Japan OS link to unlock ${assistant.name}.`,
+      daily_limit: `Today's ${assistant.name} limit is used up. Ask Muse instead, or try again tomorrow.`,
+      not_configured: `${assistant.name} is deployed but its key isn't set yet.` })[result.error] ?? `${assistant.name} couldn't answer. Try again.`);
+    deskState.messages.push({ role: "assistant", content: result.text + (result.truncated ? "\n\n(Answer cut short. Ask me to continue.)" : ""), sources: result.sources ?? [] });
+  } catch (error) {
+    deskState.messages.pop();
+    deskState.draft = question;
+    deskState.error = error.name === "TimeoutError" || error.name === "TypeError"
+      ? `No connection to ${assistant.name}. Check your signal and try again.` : error.message;
+    if (input) input.value = question;
+  } finally {
+    deskState.busy = false;
+    deskSave(); deskPaint(root);
+  }
+}
+
+// Wire the assistant page once per render of the route.
+function mountDesk(root, view) {
+  const form = root.querySelector("#desk-form");
+  const box = root.querySelector("#desk-thread");
+  if (box) box.scrollTop = box.scrollHeight;
+  if (!form) return;
+  const input = form.querySelector("#desk-input");
+  input.addEventListener("input", () => { deskState.draft = input.value; });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); deskAsk(root, view, input.value); }
+  });
+  form.addEventListener("submit", event => { event.preventDefault(); deskAsk(root, view, input.value); });
+  root.querySelector(".desk")?.addEventListener("click", event => {
+    const chip = event.target.closest("[data-desk-prompt]");
+    if (chip) deskAsk(root, view, chip.dataset.deskPrompt);
+  });
+  root.querySelector(".route-heading")?.addEventListener("click", event => {
+    if (!event.target.closest("[data-desk-clear]") || deskState.busy) return;
+    deskState.messages = []; deskState.error = ""; deskSave();
+    event.target.closest("[data-desk-clear]").remove();
+    deskPaint(root);
+  });
+}
+
 // ---- views.js
 
 
 
+
 const navigation = [
-  ["Journey", [["overview", "Overview", "home"], ["itinerary", "Itinerary", "calendar"],
+  ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
   ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
     ["explore", "Explore", "compass"], ["intel", "Travel intelligence", "flag"],
@@ -1546,7 +1742,7 @@ function entryForm(view, type) {
     ${feedback}${actions("Save expense")}</form>`;
 }
 
-const views = { overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
+const views = { desk: deskView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
 
 // ---- search.js
 
@@ -1691,6 +1887,7 @@ async function loadSnapshot() {
 }
 
 // ---- app.js
+
 
 
 
@@ -2005,6 +2202,7 @@ function render(keepFocus = false) {
       (strip.clientWidth - selectedTab.offsetWidth) / 2;
     if (!changed && !keepFocus) main.querySelector(".date-tab[aria-current]")?.focus({ preventScroll: true });
   }
+  if (view.route === "desk") mountDesk(main, view);
   if (view.route === "wallet") filterLedger();
   filterCollection();
   if (!keepFocus && view.route === "weather" && !changed) {
@@ -2385,7 +2583,7 @@ refresh();
     <a href="#overview" data-dock="overview"><span>Home</span></a>
     <a href="#itinerary" data-dock="itinerary"><span>Plan</span></a>
     <a href="#wallet" data-dock="wallet"><span>Wallet</span></a>
-    <a href="#weather" data-dock="weather"><span>Weather</span></a>
+    <a href="#desk" data-dock="desk"><span>Tomo</span></a>
     <button id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation"><span>More</span></button>
   </nav>
   <div id="app-feedback" class="app-feedback" role="status" aria-atomic="true"></div>
