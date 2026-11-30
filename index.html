@@ -875,7 +875,7 @@ const dayMs = 86_400_000;
 const offset = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / dayMs);
 const sum = (rows, value) => rows.reduce((total, row) => total + value(row), 0);
 const money = (amount, currency = "SGD") => new Intl.NumberFormat("en-SG", {
-  style: "currency", currency, currencyDisplay: "narrowSymbol",
+  style: "currency", currency, currencyDisplay: currency === "CNY" ? "symbol" : "narrowSymbol",
 }).format(amount).replace(/^(-?)\$/, "$1S$$");
 
 function localDate(timezone, now = new Date()) {
@@ -899,9 +899,15 @@ function lastJapanDate(trip) {
 const extraItems = row => Boolean(row.items) && String(row.items).trim().toLowerCase() !== String(row.merchant ?? "").trim().toLowerCase();
 // Current SGD→JPY rate: latest FX Rates row, else the snapshot's liveRate (if the feed sends one),
 // else the rate on the latest JPY expense. Returns null when nothing usable exists.
-function currentRate(finance) {
+// For CNY (China days): the snapshot's liveRateCny, else the rate on the latest CNY expense.
+function currentRate(finance, currency = "JPY") {
   const valid = rate => Number.isFinite(rate) && rate > 0;
   const latest = rows => [...rows].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  if (currency === "CNY") {
+    if (valid(Number(finance.liveRateCny))) return { rate: Number(finance.liveRateCny), date: null, source: "live" };
+    const paid = latest((finance.expenses ?? []).filter(row => row.currency === "CNY" && valid(row.rate)));
+    return paid ? { rate: paid.rate, date: paid.date, source: "expense" } : null;
+  }
   const fx = latest((finance.fx ?? []).filter(row => valid(row.rate)));
   if (fx) return { rate: fx.rate, date: fx.date, source: "fx" };
   if (valid(Number(finance.liveRate))) return { rate: Number(finance.liveRate), date: null, source: "live" };
@@ -961,7 +967,7 @@ function validSnapshot(data, live) {
       trip.japanStart > trip.end || !rows(trip.travellers, row => row?.id && row?.name) ||
       trip.travellers.length !== 2 || trip.travellers[0].id === trip.travellers[1].id ||
       !rows(trip.destinations, row => row?.id && row?.name && iso(row.from) && iso(row.to) &&
-        [row.x, row.y].every(value => Number.isFinite(value) && value >= 0 && value <= 100)) || !trip.destinations.length) return false;
+        (row.country === "CN" || [row.x, row.y].every(value => Number.isFinite(value) && value >= 0 && value <= 100))) || !trip.destinations.length) return false;
   if (typeof trip.timezone !== "string" || !trip.timezone) return false;
   try { localDate(trip.timezone); } catch { return false; }
   if (!rows(data.days, row => row && iso(row.date) && activities(row.activities) && rows(row.stops)) ||
@@ -975,7 +981,7 @@ function validSnapshot(data, live) {
         (row.forecast === undefined || rows(row.forecast))) ||
       !Number.isFinite(finance.budgetSgd) || finance.budgetSgd < 0 ||
       !rows(finance.expenses, row => row && iso(row.date) && Number.isFinite(row.amount) &&
-        ["SGD", "JPY"].includes(row.currency) && (row.currency === "SGD" ||
+        ["SGD", "JPY", "CNY"].includes(row.currency) && (row.currency === "SGD" ||
         (Number.isFinite(row.rate) && row.rate > 0) || Number.isFinite(row.bankSgd)) &&
         (row.bankSgd == null || Number.isFinite(row.bankSgd)) &&
         trip.travellers.some(person => person.id === row.payer) && Number.isFinite(row.shareA) &&
@@ -992,6 +998,7 @@ function validSnapshot(data, live) {
 }
 
 // ---- trip-context.js
+
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const displayDate = date => dayLabel.format(new Date(date + "T12:00:00Z"));
@@ -1022,6 +1029,50 @@ function chooseNextActivity(activities, time) {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(item.time) || item.time < time) return next;
     return next < 0 || item.time < activities[next].time ? index : next;
   }, -1);
+}
+
+// Countries on this trip. Each destination row says its country (Destinations.country); missing means Japan.
+const COUNTRIES = {
+  JP: { tz: "Asia/Tokyo", zone: "JST", currency: "JPY", symbol: "¥", word: "日本" },
+  CN: { tz: "Asia/Shanghai", zone: "CST", currency: "CNY", symbol: "CN¥", word: "中国" },
+};
+const countryOf = place => COUNTRIES[place?.country] ? place.country : "JP";
+const clockIn = (tz, now) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+
+// The landing time written in a move day's plan: "…, landing 13:40" or a "Land at …" row. Local time of arrival.
+function landingTime(day) {
+  for (const item of day.activities ?? []) {
+    const found = `${item.title ?? ""} ${item.detail ?? ""}`.match(/\blanding (\d{2}:\d{2})/i);
+    if (found) return found[1];
+    if (/^land\b/i.test(item.title ?? "") && /^\d{2}:\d{2}$/.test(item.time ?? "")) return item.time;
+  }
+  return "";
+}
+
+// Where the travellers are now, worked out from the itinerary (nothing to switch by hand).
+// The day's place names the city; on a move day between countries ("Shanghai → Tokyo")
+// it changes at the landing time in the plan, read in the arrival city's time.
+function whereNow(trip, days, now = new Date()) {
+  const places = trip.destinations ?? [];
+  const named = text => places.map(place => [place, String(text ?? "").toLowerCase().indexOf(String(place.name).toLowerCase())])
+    .filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([place]) => place);
+  const inRange = date => places.find(place => date >= place.from && date <= place.to);
+  const at = date => {
+    const day = days.find(item => item.date === date);
+    const list = day ? named(day.place) : [];
+    if (!list.length) return inRange(date);
+    const from = list[0], to = list.at(-1);
+    if (countryOf(from) === countryOf(to)) return to;
+    const landing = landingTime(day);
+    return landing && clockIn(COUNTRIES[countryOf(to)].tz, now) < landing ? from : to;
+  };
+  const first = localDate(trip.timezone || COUNTRIES.JP.tz, now);
+  let place = at(first);
+  const second = localDate(COUNTRIES[countryOf(place)].tz, now);
+  if (second !== first) place = at(second) ?? place;
+  const country = countryOf(place);
+  const info = COUNTRIES[country];
+  return { ...info, country, place, date: localDate(info.tz, now), clock: clockIn(info.tz, now) };
 }
 
 // ---- views.js
@@ -1077,7 +1128,7 @@ function onMap(place) {
 }
 
 function journeyAtlas(view) {
-  const { destinations } = view.data.trip;
+  const destinations = view.data.trip.destinations.filter(place => countryOf(place) === "JP");
   const current = destinations.find(place => view.day.date >= place.from && view.day.date <= place.to);
   const selected = destinations.find(place => place.id === view.atlasId) ?? current ?? destinations[0];
   const points = destinations.map(onMap).map(({x, y}) => `${x},${y}`).join(" ");
@@ -1121,7 +1172,7 @@ function overview(view) {
   const japanEnd = lastJapanDate(trip);
   const japanDeparture = phase === "live" && date === japanEnd && japanEnd < trip.end;
   const stay = phase === "live"
-    ? trip.destinations.find(place => date >= place.from && date <= place.to && !japanDeparture)
+    ? (view.here?.date === date && view.here.place) || trip.destinations.find(place => date >= place.from && date <= place.to && !japanDeparture)
     : trip.destinations[0];
   const weather = data.weather.find(row => row.destination === stay?.id);
   const nextBooking = data.bookings.find(row => row.date === trip.start && row.type === "Flight");
@@ -1320,7 +1371,8 @@ function spendingChart(view) {
 function wallet(view) {
   const { data, finance, demo, date } = view;
   const { expenses, fx, budgetSgd } = data.finance;
-  const rate = currentRate(data.finance);
+  const local = COUNTRIES[view.here?.country] ?? COUNTRIES.JP;
+  const rate = currentRate(data.finance, local.currency);
   const people = data.trip.travellers.map(person => [person.id, person.name]);
   const personName = id => people.find(([value]) => value === id)?.[1] ?? id;
   const daily = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
@@ -1339,9 +1391,9 @@ function wallet(view) {
         <td role="cell" class="ledger-sgd">${money(row.amountSgd ?? inSgd(row))}</td><td role="cell" class="ledger-receipt">${receipt || "—"}</td></tr>`;
     }).join("")}</tbody></table></div><p id="ledger-empty" class="empty" ${expenses.length ? "hidden" : ""}>No matching transactions.</p>`;
   const fxPanel = rate ? `<form id="fx-form" class="form-grid fx-form"><label class="field">SGD<input name="sgd" type="number" min="0" step="any" value="100"></label>
-    <label class="field">JPY<input name="jpy" type="number" min="0" step="any" value="${(100 * rate.rate).toFixed(0)}"></label></form>
-    <div class="facts"><p>S$1 = ¥${rate.rate.toFixed(2)} <small>(${[rate.source === "live" ? "Live rate" : rate.source === "expense" ? "From latest yen expense" : "", rate.date ? niceDate(rate.date) : "", demo ? "Sample" : ""].filter(Boolean).join(" · ")})</small></p>
-    ${fx.length ? `<details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details>` : ""}</div>` : empty("Exchange rates are unavailable.");
+    <label class="field">${local.currency}<input name="local" type="number" min="0" step="any" value="${(100 * rate.rate).toFixed(local.currency === "JPY" ? 0 : 2)}"></label></form>
+    <div class="facts"><p>S$1 = ${local.symbol}${rate.rate.toFixed(2)} <small>(${[rate.source === "live" ? "Live rate" : rate.source === "expense" ? `From latest ${local.currency === "CNY" ? "yuan" : "yen"} expense` : "", rate.date ? niceDate(rate.date) : "", demo ? "Sample" : ""].filter(Boolean).join(" · ")})</small></p>
+    ${fx.length && local.currency === "JPY" ? `<details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details>` : ""}</div>` : empty("Exchange rates are unavailable.");
   const categorySummary = [...finance.categories].sort((a,b) => b.amountSgd - a.amountSgd)
     .map(row => `<div class="value-row"><span>${esc(row.category)}</span><strong>${money(row.amountSgd)}</strong></div>`).join("")
     || empty("No spending recorded.");
@@ -1375,7 +1427,8 @@ function weather(view) {
   const validTemp = value => Number.isFinite(value) ? `${value}°` : "—";
   const forecast = weather?.forecast ?? [];
   const readingTime = weather?.observedAt && Number.isFinite(Date.parse(weather.observedAt))
-    ? new Intl.DateTimeFormat("en-GB", { timeZone: view.data.trip.timezone, dateStyle: "medium", timeStyle: "short" }).format(new Date(weather.observedAt)) : "";
+    ? new Intl.DateTimeFormat("en-GB", { timeZone: COUNTRIES[countryOf(view.data.trip.destinations.find(place => place.id === location[0]))].tz,
+      dateStyle: "medium", timeStyle: "short" }).format(new Date(weather.observedAt)) : "";
   return heading("Weather", "Conditions along your route") +
     `<nav class="destination-switch" aria-label="Weather destinations">${choices.map(([id, name]) => `<a href="#${recordRoute("weather", id)}"
       ${id === location[0] ? 'aria-current="page"' : ""}>${esc(name)}</a>`).join("")}</nav>` +
@@ -1482,7 +1535,7 @@ function entryForm(view, type) {
   return `<form id="expense-form" class="form-grid">
     <label class="field wide">Merchant<input name="merchant" maxlength="90" required></label>
     <label class="field">Amount<input name="amount" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" required></label>
-    ${select("currency", "Currency", [["JPY", "JPY"], ["SGD", "SGD"]], "JPY")}
+    ${select("currency", "Currency", [["JPY", "JPY"], ["CNY", "CNY"], ["SGD", "SGD"]], view.here?.currency ?? "JPY")}
     ${select("payer", "Paid by", people, people[0][0])}
     ${select("category", "Category", expenseCategories(finance).map(name => [name, name]), "Dining")}
     <label class="field">Date<input name="date" type="date" value="${defaultDate}" required></label>
@@ -1756,9 +1809,8 @@ function navigate(hash) {
 
 function tripGlance(snapshot) {
   const { trip, days = [], weather = [] } = snapshot;
-  const tz = trip.timezone || "Asia/Tokyo";
-  const today = localDate(tz);
-  const clock = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const here = whereNow(trip, days);
+  const { date: today, clock, zone } = here;
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
   const index = days.findIndex(day => day.date === today);
   const countdown = today < trip.start ? `${daysBetween(today, trip.start)} days to go` :
@@ -1768,12 +1820,12 @@ function tripGlance(snapshot) {
       .filter(([, at]) => at >= 0).sort((a, b) => b[1] - a[1]);
     return hits[0]?.[0];
   };
-  let city;
+  let city = index >= 0 ? here.place : undefined;
   for (let i = Math.max(index, 0); i >= 0 && !city && index >= 0; i--) city = cityFor(days[i].place);
   city = city || (trip.destinations || [])[0];
-  const w = weather.find(item => item.destination === city?.id) || weather[0];
-  const name = (trip.destinations || []).find(d => d.id === w?.destination)?.name || "";
-  return { clock, countdown, weather: w && Number.isFinite(w.temp) ? `${Math.round(w.temp)}° ${name}` : "" };
+  const w = weather.find(item => item.destination === city?.id) || (city ? null : weather[0]);
+  const name = (trip.destinations || []).find(d => d.id === (w?.destination ?? city?.id))?.name || "";
+  return { clock, zone, countdown, weather: w && Number.isFinite(w.temp) ? `${Math.round(w.temp)}° ${name}` : name };
 }
 
 function renderSync() {
@@ -1783,25 +1835,27 @@ function renderSync() {
   refreshButton.disabled = Boolean(loading);
   refreshButton.setAttribute("aria-busy", Boolean(loading));
   sync.dataset.tone = error ? "warn" : "";
+  const here = data && whereNow(data.trip, data.days);
   const time = data && new Intl.DateTimeFormat("en-GB", {
-    timeZone: data.trip.timezone, hour: "2-digit", minute: "2-digit",
+    timeZone: here.tz, hour: "2-digit", minute: "2-digit",
   }).format(new Date(loadedAt));
-  sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} JST`}`;
+  sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} ${here.zone}`}`;
   const glance = data && !loading && !error ? tripGlance(data) : null;
   sync.innerHTML = `<span class="source-dot" data-state="${glance && !stale ? "ok" : "wait"}"></span>` + (glance ?
-    `<span class="glance"><strong>${glance.clock}<small> JST</small></strong><span>${esc(glance.weather)}${glance.weather ? " · " : ""}${esc(glance.countdown)}</span></span><span class="sr-only">${status}</span>` :
+    `<span class="glance"><strong>${glance.clock}<small> ${glance.zone}</small></strong><span>${esc(glance.weather)}${glance.weather ? " · " : ""}${esc(glance.countdown)}</span></span><span class="sr-only">${status}</span>` :
     `<strong>${status}</strong><span class="sync-detail">${loading ? "Refreshing…" : error ? "Refresh failed" : "Using saved preview"}</span>`);
   document.querySelector("#footer").textContent = data ?
     (demo ? `Itinerary snapshot · ${niceDate(data.updatedAt.slice(0, 10), { day: "numeric", month: "long", year: "numeric" })}` :
-      `Shared data updated ${new Date(data.updatedAt).toLocaleString("en-GB", { timeZone: data.trip.timezone })} JST`) : "";
+      `Shared data updated ${new Date(data.updatedAt).toLocaleString("en-GB", { timeZone: here.tz })} ${here.zone}`) : "";
 }
 
 function viewState() {
   const now = new Date();
-  const today = localDate(data.trip.timezone, now);
+  const here = whereNow(data.trip, data.days, now);
+  const today = here.date;
   const preview = demo ? phaseSelect.value : "auto";
   const phase = preview === "auto" ? tripPhase(data.trip, today) : preview;
-  const time = preview === "live" ? "08:00" : new Intl.DateTimeFormat("en-GB", { timeZone: data.trip.timezone,
+  const time = preview === "live" ? "08:00" : new Intl.DateTimeFormat("en-GB", { timeZone: here.tz,
     hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
   const previewLive = data.days[Math.min(3, data.days.length - 1)].date;
   const date = preview === "live" ? previewLive : preview === "pre" && tripPhase(data.trip, today) !== "pre"
@@ -1816,7 +1870,7 @@ function viewState() {
   const currentPlace = data.trip.destinations.find(place => date >= place.from && date <= place.to);
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
-    date, phase, time, preview: preview !== "auto", day, finance, demo,
+    date, phase, time, preview: preview !== "auto", day, finance, demo, here,
     data: { ...data, finance: financeInput },
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
@@ -1831,7 +1885,7 @@ function mountAtlas(view) {
   const slot = main.querySelector(".atlas-map");
   const L = window.L;
   if (!slot || !L) return;
-  const places = view.data.trip.destinations.filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+  const places = view.data.trip.destinations.filter(p => countryOf(p) === "JP" && Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
   if (places.length < 2) return;
   const key = places.map(p => `${p.id}:${p.lat},${p.lon}`).join("|");
   const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -2039,11 +2093,12 @@ main.addEventListener("input", event => {
     filterLedger();
   }
   if (input.form?.id === "fx-form") {
-    const rate = currentRate(data.finance)?.rate;
+    const { currency } = whereNow(data.trip, data.days);
+    const rate = currentRate(data.finance, currency)?.rate;
     if (!rate) return;
-    const destination = input.form.elements.namedItem(input.name === "sgd" ? "jpy" : "sgd");
+    const destination = input.form.elements.namedItem(input.name === "sgd" ? "local" : "sgd");
     const amount = input.name === "sgd" ? input.valueAsNumber * rate : input.valueAsNumber / rate;
-    destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" ? 0 : 2) : "";
+    destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" && currency === "JPY" ? 0 : 2) : "";
   }
 });
 main.addEventListener("change", event => {
@@ -2179,12 +2234,13 @@ entryDialog.addEventListener("submit", event => {
   }
   if (form.id === "expense-form") {
     const feedback = form.querySelector("output");
-    const rate = [...data.finance.fx].filter(row => row.date <= values.date).sort((a, b) => b.date.localeCompare(a.date))[0]?.rate;
+    const rate = values.currency === "CNY" ? currentRate(data.finance, "CNY")?.rate :
+      [...data.finance.fx].filter(row => row.date <= values.date).sort((a, b) => b.date.localeCompare(a.date))[0]?.rate;
     if (!values.merchant.trim() || (values.currency === "JPY" && !Number.isInteger(+values.amount))) {
       feedback.textContent = "Enter a merchant and use whole yen for JPY.";
       return;
     }
-    if (values.currency === "JPY" && !rate && !values.bank) {
+    if (values.currency !== "SGD" && !rate && !values.bank) {
       feedback.textContent = "Enter the SGD charge or choose a date covered by the sample rates.";
       form.querySelector(".expense-extra").open = true;
       return;
