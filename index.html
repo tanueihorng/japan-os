@@ -827,7 +827,8 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .ledger-items { display: block; margin-top: 2px; color: var(--color-muted); font-size: .78rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 
 </style>
-  <script>window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json";</script>
+  <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
+window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json";</script>
   <script type="module">
 // ---- icons.js
 const paths = {
@@ -1591,9 +1592,20 @@ const usingLiveSource = Boolean(snapshotEndpoint || (window.google && google.scr
 async function loadSnapshot() {
   let data;
   if (snapshotEndpoint) {
-    const response = await fetch(snapshotEndpoint, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-    if (!response.ok) throw new Error("Snapshot request failed");
-    data = await response.json();
+    const get = async () => {
+      const key = localStorage.getItem("japanOsKey") || "";
+      const response = await fetch(`${snapshotEndpoint}&key=${encodeURIComponent(key)}`,
+        { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+      if (!response.ok) throw new Error("Snapshot request failed");
+      return response.json();
+    };
+    data = await get();
+    if (data?.error === "locked" && !sessionStorage.getItem("japanOsAsked")) {
+      sessionStorage.setItem("japanOsAsked", "1");
+      const typed = (prompt("Japan OS passcode") || "").trim();
+      if (typed) { localStorage.setItem("japanOsKey", typed); data = await get(); }
+    }
+    if (data?.error === "locked") throw new Error("Open your personal Japan OS link to unlock");
   } else if (usingLiveSource) {
     const text = await new Promise((resolve, reject) =>
       google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getSnapshotJson());
