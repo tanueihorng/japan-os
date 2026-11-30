@@ -1,0 +1,47 @@
+// Offline shell for the GitHub Pages app (B-09). Network first, so a new release shows as soon as the phone has
+// signal; the cached copy is used only when the network fails or takes longer than 4 s. Trip data is not cached
+// here: the app keeps the last snapshot itself, and the Apps Script feed and Tomo always go to the network.
+const CACHE = "japan-os-shell-v1";
+const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org"];
+
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", event => event.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("japan-os-shell-") && key !== CACHE).map(key => caches.delete(key))))
+    .then(() => self.clients.claim()),
+));
+
+function fromNetwork(request, key) {
+  return fetch(request).then(response => {
+    if (response.ok || response.type === "opaque") {
+      const copy = response.clone();
+      caches.open(CACHE).then(cache => cache.put(key, copy)).catch(() => {});
+    }
+    return response;
+  });
+}
+
+self.addEventListener("fetch", event => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  const shell = url.origin === self.location.origin;
+  if (!shell && !STATIC_HOSTS.includes(url.hostname)) return;
+  url.hash = "";
+  if (shell && request.mode === "navigate") url.search = "";
+  const key = url.href;
+  if (!shell) {
+    // Libraries, fonts and the hero photo: cached copy first, refreshed in the background.
+    event.respondWith(caches.match(key).then(hit => {
+      const update = fromNetwork(request, key).catch(() => hit);
+      return hit || update;
+    }));
+    return;
+  }
+  event.respondWith(new Promise(resolve => {
+    let done = false;
+    const fallback = () => caches.match(key).then(hit => { if (hit && !done) { done = true; resolve(hit); } });
+    const timer = setTimeout(fallback, 4000);
+    fromNetwork(request, key).then(response => { clearTimeout(timer); if (!done) { done = true; resolve(response); } })
+      .catch(() => { clearTimeout(timer); caches.match(key).then(hit => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
+  }));
+});

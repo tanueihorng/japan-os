@@ -881,7 +881,7 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
-window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec";</script>
+window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
   <script type="module">
 // ---- icons.js
 const paths = {
@@ -1920,7 +1920,7 @@ const local = demo && get(storageKey) || {};
 const localData = { expenses: [], tasks: [], wishlist: [], journal: [], plan: "", ...local };
 function save() { set(storageKey, localData); }
 
-let data, loadedAt, cachedPreview, error, loading, previousRoute, previousDay;
+let data, loadedAt, cachedPreview, error, loading, previousRoute, previousDay, fresh = false;
 let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", receiptOnly = false, atlasId;
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
@@ -2026,8 +2026,8 @@ function tripGlance(snapshot) {
 }
 
 function renderSync() {
-  const stale = !demo && data && (!navigator.onLine || error || Date.now() - Math.min(loadedAt, Date.parse(data.updatedAt)) > staleMs);
-  const status = !data ? (error ? "Unavailable" : "Loading") : demo ? (cachedPreview || !navigator.onLine ? "Offline preview" : "Local preview") : stale ? "Cached · stale" : "Live";
+  const stale = !demo && data && (!fresh || !navigator.onLine || error || Date.now() - Math.min(loadedAt, Date.parse(data.updatedAt)) > staleMs);
+  const status = !data ? (error ? "Unavailable" : "Loading") : demo ? (cachedPreview || !navigator.onLine ? "Offline preview" : "Local preview") : !fresh ? "Saved copy" : stale ? "Cached · stale" : "Live";
   document.querySelector("#source-caption").textContent = status;
   refreshButton.disabled = Boolean(loading);
   refreshButton.setAttribute("aria-busy", Boolean(loading));
@@ -2211,6 +2211,25 @@ function render(keepFocus = false) {
   if (view.target && (!keepFocus || changed)) focusTarget(view.target);
 }
 
+// Fast open (B-09): the live app keeps the last trip data on the phone and shows it at once, then refreshes.
+const savedKey = "japanOsSnapshot";
+function saveSnapshot(snapshot) {
+  try { localStorage.setItem(savedKey, JSON.stringify({ savedAt: Date.now(), data: snapshot })); } catch {}
+}
+function forgetSnapshot() {
+  try { localStorage.removeItem(savedKey); } catch {}
+}
+function restoreSnapshot() {
+  if (demo) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem(savedKey));
+    if (saved?.data && Number.isFinite(saved.savedAt) && validSnapshot(saved.data, true)) {
+      data = saved.data;
+      loadedAt = saved.savedAt;
+    }
+  } catch {}
+}
+
 async function refresh() {
   if (loading) return;
   loading = true;
@@ -2226,8 +2245,12 @@ async function refresh() {
     data = next;
     loadedAt = Date.now();
     error = false;
-  } catch {
+    fresh = true;
+    if (!demo) saveSnapshot(next);
+  } catch (failure) {
     error = true;
+    // A locked feed means the passcode changed or was removed: forget the saved trip data on this phone.
+    if (!demo && /unlock/i.test(failure?.message ?? "")) { forgetSnapshot(); data = undefined; shouldRender = true; }
   } finally {
     loading = false;
     if (shouldRender) render(true);
@@ -2544,6 +2567,9 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && (!loadedAt || Date.now() - loadedAt >= refreshMs)) refresh();
 });
 if (demo && "serviceWorker" in navigator) navigator.serviceWorker.register("./offline.js", { updateViaCache: "none" }).catch(() => {});
+if (!demo && window.__OFFLINE_SW__ && "serviceWorker" in navigator) navigator.serviceWorker.register(window.__OFFLINE_SW__, { updateViaCache: "none" }).catch(() => {});
+restoreSnapshot();
+if (data) render();
 refresh();
 
 </script>
