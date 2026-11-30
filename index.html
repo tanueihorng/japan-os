@@ -826,6 +826,9 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 /* Expense items: what was eaten or bought, written by Muse */
 .ledger-items { display: block; margin-top: 2px; color: var(--color-muted); font-size: .78rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 
+/* Trip Updates: resolved ones step back */
+.record.resolved { opacity: .55; }
+
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json";</script>
@@ -894,6 +897,17 @@ function lastJapanDate(trip) {
 
 // Show an expense's items only when they add something beyond the merchant name.
 const extraItems = row => Boolean(row.items) && String(row.items).trim().toLowerCase() !== String(row.merchant ?? "").trim().toLowerCase();
+// Current SGD→JPY rate: latest FX Rates row, else the snapshot's liveRate (if the feed sends one),
+// else the rate on the latest JPY expense. Returns null when nothing usable exists.
+function currentRate(finance) {
+  const valid = rate => Number.isFinite(rate) && rate > 0;
+  const latest = rows => [...rows].sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+  const fx = latest((finance.fx ?? []).filter(row => valid(row.rate)));
+  if (fx) return { rate: fx.rate, date: fx.date, source: "fx" };
+  if (valid(Number(finance.liveRate))) return { rate: Number(finance.liveRate), date: null, source: "live" };
+  const spent = latest((finance.expenses ?? []).filter(row => row.currency === "JPY" && valid(row.rate)));
+  return spent ? { rate: spent.rate, date: spent.date, source: "expense" } : null;
+}
 const inSgd = row => row.bankSgd ?? (row.currency === "SGD" ? row.amount : row.amount / row.rate);
 const cents = amount => Math.round((amount + Number.EPSILON) * 100);
 
@@ -1148,7 +1162,7 @@ function overview(view) {
     <div><h3>${timelineTitle}</h3><p>${planTitle === day.title ? niceDate(day.date, {weekday: "long"}) : esc(day.place)}</p></div>${badge(statusForPlan(view, plan.active))}</div>
     ${timeline(plan.activities, nextItem)}${plan.activities.length ? "" : empty("No activities on this date.")}</div>`, link(planRoute, "Full day plan"));
   const briefing = section("Trip briefing", `<div class="brief"><div class="brief-icon">${icon("flag")}</div>
-    <div><strong>${data.advisories.length ? `${data.advisories.length} advisory records` : "Contingency plans"}</strong>
+    <div><strong>${activeUpdates(data).length ? `${activeUpdates(data).length} Trip Update${activeUpdates(data).length === 1 ? "" : "s"}` : "Contingency plans"}</strong>
     <p>${data.contingencies.length} alternatives available to review</p></div>${link("intel", "Review")}</div>
     <div class="brief"><div class="brief-icon">${icon(phase === "post" ? "book" : "ticket")}</div>
     <div><strong>${phase === "post" ? "Trip journal" : "Trip bookings"}</strong>
@@ -1306,7 +1320,7 @@ function spendingChart(view) {
 function wallet(view) {
   const { data, finance, demo, date } = view;
   const { expenses, fx, budgetSgd } = data.finance;
-  const rate = [...fx].sort((first, second) => second.date.localeCompare(first.date))[0];
+  const rate = currentRate(data.finance);
   const people = data.trip.travellers.map(person => [person.id, person.name]);
   const personName = id => people.find(([value]) => value === id)?.[1] ?? id;
   const daily = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
@@ -1326,8 +1340,8 @@ function wallet(view) {
     }).join("")}</tbody></table></div><p id="ledger-empty" class="empty" ${expenses.length ? "hidden" : ""}>No matching transactions.</p>`;
   const fxPanel = rate ? `<form id="fx-form" class="form-grid fx-form"><label class="field">SGD<input name="sgd" type="number" min="0" step="any" value="100"></label>
     <label class="field">JPY<input name="jpy" type="number" min="0" step="any" value="${(100 * rate.rate).toFixed(0)}"></label></form>
-    <div class="facts"><p>S$1 = ¥${rate.rate.toFixed(2)} <small>(${niceDate(rate.date)}${demo ? " · Sample" : ""})</small></p>
-    <details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details></div>` : empty("Exchange rates are unavailable.");
+    <div class="facts"><p>S$1 = ¥${rate.rate.toFixed(2)} <small>(${[rate.source === "live" ? "Live rate" : rate.source === "expense" ? "From latest yen expense" : "", rate.date ? niceDate(rate.date) : "", demo ? "Sample" : ""].filter(Boolean).join(" · ")})</small></p>
+    ${fx.length ? `<details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details>` : ""}</div>` : empty("Exchange rates are unavailable.");
   const categorySummary = [...finance.categories].sort((a,b) => b.amountSgd - a.amountSgd)
     .map(row => `<div class="value-row"><span>${esc(row.category)}</span><strong>${money(row.amountSgd)}</strong></div>`).join("")
     || empty("No spending recorded.");
@@ -1396,18 +1410,24 @@ function explore(view) {
       emptyCollection(view.placeKind === "saved" ? "No saved places match. Save a place from another category to find it here." : "No places match your filters."));
 }
 
+const activeUpdates = data => data.advisories.filter(row => row.status !== "Resolved");
+const tripUpdates = data => [...data.advisories].sort((a, b) =>
+  (a.status === "Resolved") - (b.status === "Resolved") || String(b.date).localeCompare(String(a.date)));
+
 function intel(view) {
   const { data } = view;
-  return heading("Travel intelligence", "Advisories, alternative plans and shared decisions") +
-    `<div class="main-grid"><div class="grid-side">
+  return heading("Travel intelligence", "Trip Updates, alternative plans and shared decisions") +
+    `<div class="main-grid"><div class="grid-side">${section("Trip Updates", data.advisories.length ? tripUpdates(data).map(row =>
+      record(row, external(row.url, "Source"), niceDate(row.date))
+        .replace('class="record"', `class="record${row.status === "Resolved" ? " resolved" : ""}"`)).join("") :
+      empty("No Trip Updates yet. Muse posts briefs and alerts here."))}</div><div class="grid-side">
     ${section("Contingency plans", data.contingencies.length ? data.contingencies.map(row => record(row,
       `<details><summary>Alternative timeline</summary>${timeline(row.activities)}</details>
       <div class="record-actions">${link(`itinerary/${row.date}`, "View day")}
       ${view.demo ? `<button class="text-button" data-plan="${esc(row.id)}" aria-pressed="${view.demoPlan === row.id}">
       ${view.demoPlan === row.id ? "Clear local preview" : "Preview on this device"}</button>` : ""}</div>`, niceDate(row.date))).join("") : empty("No alternative plans yet."))}
     ${section("Shared decisions", data.decisions.length ? data.decisions.map(row => record(row)).join("") : empty("No shared decisions recorded."))}
-    </div><div class="grid-side">${section("Advisories", data.advisories.length ? data.advisories.map(row =>
-      record(row, external(row.url, "Advisory source"), row.date)).join("") : empty("No advisories loaded."))}</div></div>`;
+    </div></div>`;
 }
 
 function tasks(view) {
@@ -1503,7 +1523,7 @@ function searchEntries(view, routes) {
   add(data.transport, "transport", "Transport", "train");
   add(data.places, "explore", "Place", "pin");
   add(data.contingencies, "intel", "Alternative", "flag");
-  add(data.advisories, "intel", "Advisory", "flag");
+  add(data.advisories, "intel", "Trip Update", "flag");
   add(data.tasks, "tasks", "Task", "check");
   add([...data.journal, ...(view.demo ? view.journal : [])], "journal", "Journal", "book");
   add(data.resources, "resources", "Resource", "link");
@@ -2019,7 +2039,8 @@ main.addEventListener("input", event => {
     filterLedger();
   }
   if (input.form?.id === "fx-form") {
-    const rate = [...data.finance.fx].sort((a, b) => b.date.localeCompare(a.date))[0].rate;
+    const rate = currentRate(data.finance)?.rate;
+    if (!rate) return;
     const destination = input.form.elements.namedItem(input.name === "sgd" ? "jpy" : "sgd");
     const amount = input.name === "sgd" ? input.valueAsNumber * rate : input.valueAsNumber / rate;
     destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" ? 0 : 2) : "";
