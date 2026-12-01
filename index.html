@@ -1076,6 +1076,89 @@ a.widget:active, .widget summary:active, .act:active, .now:active { transform: s
 :root[data-palette="sumi"] { --color-sidebar: oklch(18% .005 260); --color-rail-active: oklch(27% .01 260); --color-rail-line: oklch(32% .01 260); --color-rail-muted: oklch(76% .01 80); --color-rail-accent: oklch(78% .11 82); }
 :root[data-palette="yozakura"] { --color-sidebar: oklch(22% .05 295); --color-rail-active: oklch(30% .06 300); --color-rail-line: oklch(35% .05 300); --color-rail-muted: oklch(78% .03 320); --color-rail-accent: oklch(80% .1 355); }
 
+/* v1.13 · Home layout switch (Postcard / Widgets) */
+.home-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); border: 1px solid var(--hair); }
+.home-switch button { border: 0; background: none; color: var(--color-muted); font: 650 .74rem/1 var(--font-body); padding: 7px 12px; border-radius: 999px; cursor: pointer; }
+.home-switch button[aria-pressed="true"] { background: var(--color-panel, #fff); color: var(--color-ink); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+:root[data-theme="dark"] .home-switch button[aria-pressed="true"] { background: rgba(255,255,255,.14); }
+main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; }
+.mast-right { display: inline-flex; align-items: center; gap: 10px; }
+
+/* Richer widget contents */
+.wl-jp { font-weight: 600; opacity: .6; }
+.w-tip { display: flex; gap: 6px; align-items: flex-start; font-size: .76rem; line-height: 1.35; color: var(--color-muted); padding-top: 8px; border-top: 1px solid var(--hair); }
+.w-tip svg { flex: 0 0 14px; width: 14px; height: 14px; margin-top: 1px; color: var(--c2); }
+.w-next { display: grid; gap: 2px; font: 650 .84rem/1.3 var(--font-body); color: var(--color-ink); padding-top: 8px; border-top: 1px solid var(--hair);
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.w-next small { display: block; font: 700 .66rem/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.cat-bar { display: flex; gap: 2px; height: 8px; border-radius: 99px; overflow: hidden; }
+.cat-bar i { min-width: 4px; }
+.cat-key { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .72rem; color: var(--color-muted); }
+.cat-key span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.cat-key i { width: 7px; height: 7px; border-radius: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; background: color-mix(in srgb, var(--c1) 14%, transparent); color: var(--color-ink); font-size: .8rem; }
+.chip svg { width: 14px; height: 14px; color: var(--c1); }
+.chip b { font-weight: 750; }
+
+/* The route atlas map inside a widget */
+.atlas-w { padding: 0; overflow: hidden; }
+.atlas-w .panel { border: 0; background: none; box-shadow: none; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.atlas-w .panel::before { display: none; }
+.atlas-w .atlas-map { height: 260px; }
+
+/* Light mode, wide screens: the menu rail is light glass, so its text and icons use dark ink (fixes v1.11 contrast). */
+@media (min-width: 781px) {
+  :root:not([data-theme="dark"]) .sidebar {
+    --color-rail-ink: var(--color-ink);
+    --color-rail-muted: color-mix(in srgb, var(--color-ink) 68%, transparent);
+    --color-rail-line: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    --color-rail-accent: var(--accent);
+  }
+  :root:not([data-theme="dark"]) .sidebar nav a:hover { background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+  :root:not([data-theme="dark"]) .sidebar nav a[aria-current] { background: var(--color-sidebar); color: #fff; }
+  :root:not([data-theme="dark"]) .sidebar nav a[aria-current] svg { color: oklch(82% .1 75); }
+  :root:not([data-theme="dark"]) .sidebar .pal { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+}
+
+/* Postcard: city photos crossfading behind the hero text */
+.hero { background: var(--color-hero-overlay); }
+.hero-slides { position: absolute; inset: 0; z-index: -2; }
+.hero-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.4s ease, transform 8s ease-out; }
+.hero-slide.is-on { opacity: 1; transform: scale(1); }
+.hero::before { background: linear-gradient(15deg, rgba(8, 14, 28, .78), rgba(8, 14, 28, .25) 55%, transparent 80%); }
+.hero-credits { position: absolute; right: 14px; bottom: 14px; left: 14px; display: grid; justify-items: end; pointer-events: none; }
+.hero-credits .hero-credit { position: static; grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 5px 10px; border-radius: 999px;
+  color: #fff; text-decoration: none; background: rgba(0, 0, 0, .38); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity .8s ease; font-size: .7rem; white-space: nowrap; overflow: hidden; }
+.hero-credits .hero-credit.is-on { opacity: 1; pointer-events: auto; }
+.hero-credit b { font-weight: 700; }
+.hero-credit .hc-what { opacity: .75; overflow: hidden; text-overflow: ellipsis; }
+.feature-grid + .widgets { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .hero-slide { transition: none; transform: none; } }
+
+/* iPhone (17 Pro Max is 440 pt wide): postcard layout */
+.widgets > .w-wide { grid-column: 1 / -1; min-height: 0; }
+@media (max-width: 780px) {
+  .overview-mast { flex-wrap: wrap; row-gap: 10px; }
+  .overview-mast .date-label { font-size: .7rem; }
+  .overview-tools { display: flex; gap: 8px; }
+  .overview-tools .nav-button { flex: 1 1 0; flex-direction: row; min-height: 46px; padding: 0 14px; gap: 8px; font-size: .9rem; }
+  .feature-grid:not([data-phase="live"]) .hero { min-height: min(500px, 118vw); padding: 22px 20px 64px; align-items: flex-end; }
+  .hero h1 { font-size: clamp(3.2rem, 15vw, 4.2rem); }
+  .hero-destinations { font-size: .86rem; line-height: 1.45; }
+  .hero-credits { right: 12px; left: 12px; bottom: 12px; justify-items: start; }
+  .hero-credits .hero-credit { font-size: .68rem; }
+  .departure-board { border-radius: 28px; }
+}
+
+/* Legibility over busy photos (city lights): a deeper scrim where the text sits, plus a soft text shadow */
+.hero::before { background:
+  linear-gradient(0deg, rgba(6, 10, 22, .9) 0%, rgba(6, 10, 22, .62) 38%, rgba(6, 10, 22, .12) 72%, transparent 100%),
+  linear-gradient(90deg, rgba(6, 10, 22, .45), transparent 70%); }
+.hero-content { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 4px 22px rgba(0, 0, 0, .45); }
+.hero-content .button { text-shadow: none; }
+
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
@@ -1520,6 +1603,30 @@ function onMap(place) {
   return x >= 3 && x <= 97 && y >= 4 && y <= 96 ? { x, y } : place;
 }
 
+
+// Postcard photos, one per stop, from Wikimedia Commons (1920 px). The postcard crossfades through them.
+const COMMONS = path => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/1920px-${path.split("/").pop()}`;
+const CITY_PHOTOS = {
+  tokyo: ["6/6d/Tokyo_Tower%2C_Minato_City.jpg", "Tokyo Tower", "David Kernan", "CC BY 4.0", "Tokyo_Tower,_Minato_City.jpg"],
+  fuji: ["5/53/Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg", "Chureito Pagoda and Mount Fuji", "Stjepko Krehula", "CC BY 4.0", "Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg"],
+  hakone: ["b/bb/A_view_of_Lake_Ashi_with_Peace_Torii_gate%2C_Hakone%2C_Japan1.jpg", "Lake Ashi and the Peace Torii", "Joli Rumi", "CC BY-SA 4.0", "A_view_of_Lake_Ashi_with_Peace_Torii_gate,_Hakone,_Japan1.jpg"],
+  kyoto: ["e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg", "Yasaka Pagoda at dawn", "Basile Morin", "CC BY-SA 4.0", "Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg"],
+  osaka: ["9/90/Glico_Man_sign%2C_Dotonbori.JPG", "Dotonbori", "Schellack", "CC BY-SA 3.0", "Glico_Man_sign,_Dotonbori.JPG"],
+  shanghai: ["8/83/Bund_at_night_Shanghai.jpg", "The Bund at night", "Ernest Jourdier", "CC BY 4.0", "Bund_at_night_Shanghai.jpg"],
+  beijing: ["9/9a/Temple_of_Heaven%2C_Beijing_-_February_2024.jpg", "Temple of Heaven", "Lloyd Tudor", "CC BY-SA 4.0", "Temple_of_Heaven,_Beijing_-_February_2024.jpg"],
+};
+function heroSlides(view) {
+  const stops = [...view.data.trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from))).filter(p => CITY_PHOTOS[p.id] && countryOf(p) === "JP");
+  const here = stops.findIndex(p => view.date >= p.from && view.date <= p.to);
+  // Japan stops only, in trip order from Tokyo; on the trip, start with where you are.
+  const start = Math.max(0, here);
+  const order = [...stops.slice(start), ...stops.slice(0, start)];
+  if (!order.length) return "";
+  return `<div class="hero-slides" aria-hidden="true">${order.map((p, i) => `<img class="hero-slide${i ? "" : " is-on"}" src="${COMMONS(CITY_PHOTOS[p.id][0])}" alt="" ${i ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'} decoding="async">`).join("")}</div>
+    <div class="hero-credits">${order.map((p, i) => { const [, what, who, licence, file] = CITY_PHOTOS[p.id];
+      return `<a class="hero-credit${i ? "" : " is-on"}" href="https://commons.wikimedia.org/wiki/File:${encodeURI(file)}" target="_blank" rel="noopener noreferrer">${icon("pin")}<b>${esc(p.name)}${p.jp ? ` <span lang="ja">${esc(p.jp)}</span>` : ""}</b><span class="hc-what">· ${esc(what)} · ${esc(who)}, ${licence}</span></a>`; }).join("")}</div>`;
+}
+
 function journeyAtlas(view) {
   const destinations = view.data.trip.destinations.filter(place => countryOf(place) === "JP");
   const current = destinations.find(place => view.day.date >= place.from && view.day.date <= place.to);
@@ -1585,7 +1692,7 @@ function updatesWidget(view, wide = false) {
   const unread = rows.filter(row => !(view.seenUpdates ?? []).includes(row.id)).length;
   const top = rows[0];
   const kind = top ? updateKind(top) : "";
-  return `<a class="widget w-updates${wide ? " w-wide" : ""}${kind === "Alert" ? " has-alert" : ""}" href="#intel">
+  return `<a class="widget glass w-updates${wide ? " w-wide" : ""}${kind === "Alert" ? " has-alert" : ""}" href="#intel">
     <div class="w-head">${icon("flag")}<span>Trip Updates</span>${unread ? `<b class="count" aria-label="${unread} new">${unread}</b>` : ""}</div>
     ${top ? `<span class="w-kicker">${esc(kind)}${top.date ? ` · ${top.date === date ? "Today" : esc(niceDate(top.date))}` : ""}</span>
       <strong class="w-title">${esc(updateTitle(top))}</strong>
@@ -1652,7 +1759,6 @@ function liveDashboard(view) {
   // Money
   const spent = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
   const perDay = data.finance.budgetSgd ? data.finance.budgetSgd / data.days.length : 0;
-  const whole = amount => money(Math.round(amount)).replace(/\.00$/, "");
 
   // Weather curve through the day, with a dot at "now"
   const hourly = (weather?.hourly ?? []).filter(h => Number.isFinite(h.temp));
@@ -1686,16 +1792,12 @@ function liveDashboard(view) {
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
       : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates for today. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
-      <a class="widget glass" href="#${place ? recordRoute("weather", place.id) : "weather"}">
-        <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}</span>
-        ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${Number.isFinite(weather.low) ? `${Math.round(weather.low)}°/${Math.round(weather.high)}°` : ""}</small></span>
-          ${hourly.length > 1 ? sparkline(hourly.map(h => h.temp), mark) : Number.isFinite(weather.low) && weather.high > weather.low
-            ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}<span class="ws">${esc(weather.condition)}${demo ? " · sample" : ""}</span>` : `<span class="wv">—</span><span class="ws">No forecast yet</span>`}</a>
+      ${weatherWidget(view, place)}
       <a class="widget glass" href="#wallet">
         <span class="wl">${gi("wallet", 2, "sm")}Spent today</span>
         <span class="w-split"><span class="ringwrap sm">${ringSvg(perDay ? spent / perDay : 0, 62, 8, spent > perDay ? "var(--c3)" : "var(--c1)")}<b>${perDay ? Math.round(spent / perDay * 100) : 0}%</b></span>
           <span><span class="wv md">${whole(spent)}</span><span class="ws">of ${whole(perDay)}/day</span></span></span>
-        <span class="ws">${esc(settlementText(view))}</span></a>
+        ${categoryBar(view) || `<span class="ws">${esc(settlementText(view))}</span>`}</a>
       <a class="widget glass" href="#${dayPath(day.date)}">
         <span class="wl">${gi("calendar", 3, "sm")}Today’s plan</span>
         <span class="wv">${done}<small> / ${timed.length} stops</small></span>
@@ -1706,9 +1808,7 @@ function liveDashboard(view) {
         <span class="wv">${dayIndex + 1}<small> / ${data.days.length} days</small></span>
         <span class="days">${data.days.map(d => `<i class="${d.date < date ? "past" : d.date === date ? "today" : ""}"></i>`).join("")}</span>
         <span class="ws">${data.days.length - dayIndex - 1} days to go</span></a>
-      <section class="widget glass wide" aria-label="Your route">
-        <span class="wl">${gi("compass", 1, "sm")}Your route</span>
-        <ol class="stepper">${stops.map(p => `<li class="${date > p.to ? "is-past" : date >= p.from ? "is-now" : ""}"><i></i><span lang="ja">${esc(p.jp ?? "")}</span><small>${esc(p.name)}</small></li>`).join("")}</ol></section>
+      ${atlasWidget(view)}
       ${next ? `<a class="widget glass wide" href="#${dayPath(next.date)}">
         <span class="wl">${gi("calendar", 4, "sm")}Tomorrow · ${niceDate(next.date, { weekday: "short", day: "numeric", month: "short" })}</span>
         <span class="w-title">${esc(next.place)}${next.jp ? ` <span lang="ja">${esc(next.jp)}</span>` : ""}</span>
@@ -1738,6 +1838,65 @@ function syncLine(view) {
     <button type="button" class="text-button" data-refresh-now>Get latest</button></p>`;
 }
 
+
+// Home layout: Postcard (hero + countdown) or Widgets. Auto = Postcard before and after the trip, Widgets during it.
+const homeLayout = view => ["postcard", "widgets"].includes(view.homeMode) ? view.homeMode : view.phase === "live" ? "widgets" : "postcard";
+const homeSwitch = mode => `<div class="home-switch" role="group" aria-label="Home layout">${[["postcard", "Postcard"], ["widgets", "Widgets"]]
+  .map(([key, label]) => `<button type="button" data-home-mode="${key}" aria-pressed="${key === mode}">${label}</button>`).join("")}</div>`;
+
+function weatherWidget(view, place) {
+  const weather = view.data.weather.find(row => row.destination === place?.id);
+  const hourly = (weather?.hourly ?? []).filter(h => Number.isFinite(h.temp));
+  const span = hourly.length > 1 ? [minutes(hourly[0].time), minutes(hourly.at(-1).time)] : null;
+  const mark = span && view.phase === "live" ? Math.max(0, Math.min(1, (minutes(view.time) - span[0]) / Math.max(1, span[1] - span[0]))) : null;
+  const range = weather && Number.isFinite(weather.low) && weather.high > weather.low;
+  return `<a class="widget glass w-weather" href="#${place ? recordRoute("weather", place.id) : "weather"}">
+    <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}${place?.jp ? ` <span lang="ja" class="wl-jp">${esc(place.jp)}</span>` : ""}</span>
+    ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${range ? `${Math.round(weather.low)}° / ${Math.round(weather.high)}°` : ""}</small></span>
+      ${hourly.length > 1 ? sparkline(hourly.map(h => h.temp), mark) : range
+        ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}
+      <span class="ws">${esc(weather.condition)}${view.demo ? " · sample" : ""}</span>
+      ${weather.clothing ? `<span class="w-tip">${icon("layers")}${esc(weather.clothing)}</span>` : ""}` : `<span class="wv">—</span><span class="ws">No forecast yet</span>`}</a>`;
+}
+const whole = amount => money(Math.round(amount)).replace(/\.00$/, "");
+
+// Spending split by category, as one stacked bar with a small legend.
+function categoryBar(view) {
+  const rows = (view.finance.categories ?? []).filter(row => row?.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd);
+  const total = rows.reduce((sum, row) => sum + row.amountSgd, 0);
+  if (!total) return "";
+  const top = rows.slice(0, 3), rest = total - top.reduce((sum, row) => sum + row.amountSgd, 0);
+  const parts = [...top.map((row, i) => [row.category, row.amountSgd, `var(--c${i + 1})`]), ...(rest > 0 ? [["Other", rest, "var(--hair)"]] : [])];
+  return `<span class="cat-bar">${parts.map(([, amount, color]) => `<i style="flex:${amount};background:${color}"></i>`).join("")}</span>
+    <span class="cat-key">${parts.slice(0, 3).map(([name, amount, color]) => `<span><i style="background:${color}"></i>${esc(name)} ${Math.round(amount / total * 100)}%</span>`).join("")}</span>`;
+}
+
+function checklistWidget(view) {
+  const { tasks } = view.data;
+  const done = tasks.filter(view.complete).length;
+  const open = tasks.filter(row => !view.complete(row));
+  const next = open.find(row => /^\s*book\b/i.test(row.title)) ?? open[0];
+  return `<a class="widget glass" href="#tasks">
+    <span class="wl">${gi("check", 1, "sm")}Checklist</span>
+    <span class="w-split"><span class="ringwrap sm">${ringSvg(tasks.length ? done / tasks.length : 0, 62, 8, "var(--c1)")}<b>${done}/${tasks.length}</b></span>
+      <span><span class="wv md">${open.length}</span><span class="ws">${open.length === 1 ? "thing" : "things"} left</span></span></span>
+    ${next ? `<span class="w-next"><small>Next up</small>${esc(next.title.replace(/^\s*book:\s*/i, "Book "))}</span>` : `<span class="ws">All set for the trip</span>`}</a>`;
+}
+
+function bookingsWidget(view) {
+  const { bookings, days } = view.data;
+  const kinds = [["Flight", "plane"], ["Stay", "home"], ["Train", "train"], ["Activity", "ticket"]]
+    .map(([type, ic]) => [type, ic, bookings.filter(row => row.type === type).length]).filter(([, , n]) => n);
+  const upcoming = [...bookings].filter(row => row.date >= view.date).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  const nights = days.filter(d => bookings.some(b => b.type === "Stay" && b.date <= d.date && d.date < (b.end ?? b.checkout ?? b.date))).length;
+  return `<a class="widget glass" href="#bookings">
+    <span class="wl">${gi("ticket", 1, "sm")}Bookings</span>
+    <span class="chips">${kinds.map(([type, ic, n]) => `<span class="chip" title="${type}">${icon(ic)}<b>${n}</b></span>`).join("")}</span>
+    <span class="days">${days.map(d => `<i class="${bookings.some(b => b.date === d.date) ? "past" : ""}"></i>`).join("")}</span>
+    ${upcoming ? `<span class="w-next"><small>Next · ${esc(niceDate(upcoming.date, { day: "numeric", month: "short" }))}</small>${esc(upcoming.title)}</span>` : `<span class="ws">${nights ? `${nights} nights covered` : "Bars = days with a booking"}</span>`}</a>`;
+}
+const atlasWidget = view => `<div class="widget glass wide atlas-w">${journeyAtlas(view)}</div>`;
+
 // Before the trip: the same widget dashboard, pointed at departure.
 function preDashboard(view) {
   const { data, date, time, finance, demo } = view;
@@ -1755,10 +1914,7 @@ function preDashboard(view) {
   const stops = [...trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from)));
   const firstPlace = stops.find(p => data.weather.some(row => row.destination === p.id)) ?? stops[0];
   const weather = data.weather.find(row => row.destination === firstPlace?.id);
-  const tasksDone = data.tasks.filter(view.complete).length;
   const budget = data.finance.budgetSgd;
-  const whole = amount => money(Math.round(amount)).replace(/\.00$/, "");
-  const booked = data.bookings.length;
   const action = (href, ic, tone, label, extra = "") => `<a class="act glass" href="${href}">${gi(ic, tone, "sm")}${label}${extra}</a>`;
 
   return `<section class="greet" aria-label="Today">
@@ -1781,29 +1937,15 @@ function preDashboard(view) {
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
       : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates yet. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
-      <a class="widget glass" href="#${firstPlace ? recordRoute("weather", firstPlace.id) : "weather"}">
-        <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(firstPlace?.name ?? "Weather")} now</span>
-        ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${Number.isFinite(weather.low) ? `${Math.round(weather.low)}°/${Math.round(weather.high)}°` : ""}</small></span>
-          ${Number.isFinite(weather.low) && weather.high > weather.low ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}
-          <span class="ws">${esc(weather.condition)}${demo ? " · sample" : ""}</span>` : `<span class="wv">—</span><span class="ws">No forecast yet</span>`}</a>
-      <a class="widget glass" href="#tasks">
-        <span class="wl">${gi("check", 1, "sm")}Checklist</span>
-        <span class="wv">${tasksDone}<small> / ${data.tasks.length} done</small></span>
-        <span class="bar"><i style="width:${data.tasks.length ? Math.round(tasksDone / data.tasks.length * 100) : 0}%"></i></span>
-        <span class="ws">${data.tasks.length - tasksDone ? `${data.tasks.length - tasksDone} to sort before you go` : "All set"}</span></a>
+      ${weatherWidget(view, firstPlace)}
+      ${checklistWidget(view)}
       <a class="widget glass" href="#wallet">
         <span class="wl">${gi("wallet", 2, "sm")}Budget</span>
         <span class="w-split"><span class="ringwrap sm">${ringSvg(budget ? finance.totalSgd / budget : 0, 62, 8, budget && finance.totalSgd > budget ? "var(--c3)" : "var(--c1)")}<b>${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%</b></span>
           <span><span class="wv md">${whole(finance.totalSgd)}</span><span class="ws">${budget ? `of ${whole(budget)}` : "spent so far"}</span></span></span>
-        <span class="ws">${budget ? `${whole(budget / data.days.length)}/day on the trip` : esc(settlementText(view))}</span></a>
-      <a class="widget glass" href="#bookings">
-        <span class="wl">${gi("ticket", 1, "sm")}Bookings</span>
-        <span class="wv">${booked}<small> booked</small></span>
-        <span class="days">${data.days.map(d => `<i class="${data.bookings.some(b => b.date === d.date) ? "past" : ""}"></i>`).join("")}</span>
-        <span class="ws">Bars = days with a booking</span></a>
-      <section class="widget glass wide" aria-label="Your route">
-        <span class="wl">${gi("compass", 1, "sm")}Your route</span>
-        <ol class="stepper">${stops.map(p => `<li><i></i><span lang="ja">${esc(p.jp ?? "")}</span><small>${esc(p.name)}</small></li>`).join("")}</ol></section>
+        ${categoryBar(view) || `<span class="ws">${budget ? `${whole(budget / data.days.length)}/day on the trip` : esc(settlementText(view))}</span>`}</a>
+      ${bookingsWidget(view)}
+      ${atlasWidget(view)}
       <a class="widget glass wide" href="#${dayPath(first.date)}">
         <span class="wl">${gi("calendar", 4, "sm")}Day 1 · ${niceDate(first.date, { weekday: "short", day: "numeric", month: "short" })}</span>
         <span class="w-title">${esc(first.title || first.place)}</span>
@@ -1815,8 +1957,9 @@ function preDashboard(view) {
 }
 
 function overview(view) {
-  if (view.phase === "live") return liveDashboard(view);
-  if (view.phase === "pre") return preDashboard(view);
+  const mode = homeLayout(view);
+  if (mode === "widgets" && view.phase === "live") return homeSwitch(mode) + liveDashboard(view);
+  if (mode === "widgets" && view.phase === "pre") return homeSwitch(mode) + preDashboard(view);
   const { data, date, phase, day: originalDay, demo, finance, preview, time } = view;
   const plan = activeActivities(originalDay, data.contingencies, view.demoPlan);
   const { scheduledDay: day } = plan;
@@ -1850,7 +1993,7 @@ function overview(view) {
   const dailyBudget = 0, doneCount = 0;
   const headline = phase === "pre" ? "Japan <em>awaits.</em>" : phase === "post" ? "Until <em>next time.</em>"
     : returnTransit || japanDeparture ? "On the way <em>home.</em>" : outbound ? "On the way <em>to Japan.</em>" : "Good day, <em>Japan.</em>";
-  const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.map(place => esc(place.name)).join(" · ");
+  const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.filter(place => countryOf(place) === "JP").map(place => esc(place.name)).join(" · ");
   const leadLabel = phase === "pre" ? "First departure" : phase === "post" ? "Trip spending" : nextItem >= 0 ? "Next activity" : "On today’s plan";
   const leadTitle = phase === "pre" ? nextBooking?.title ?? day.place
     : phase === "post" ? money(finance.totalSgd) : (plan.activities[nextItem]?.title ?? day.title);
@@ -1871,7 +2014,7 @@ function overview(view) {
     <strong>${money(finance.remainingSgd)}</strong><progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
     <div class="wallet-caption"><p>${esc(settlementText(view))}</p>${budget ? `<span>${usage}% used</span>` : ""}</div></div>`, link("wallet", "Open wallet"));
   return `<div class="overview-mast"><span class="date-label">${dateLong(date)}${preview ? " · Phase preview" : ""}</span>
-    ${badge(phaseLabel, "phase-badge")}</div>
+    <span class="mast-right">${view.phase === "post" ? "" : homeSwitch("postcard")}${badge(phaseLabel, "phase-badge")}</span></div>
     <div class="overview-tools" aria-label="Trip actions">
       ${phase === "live" ? navButton(planRoute, "Today’s plan", "calendar") : ""}
       ${phase === "post" ? navButton("wallet", "Settle expenses", "wallet") : navButton(dayRoute("bookings", day.date), "Bookings", "ticket")}
@@ -1881,7 +2024,7 @@ function overview(view) {
     ${`<div class="feature-grid" data-phase="${phase}"><section class="hero">
       <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em>/g, "")}">${headline}</h1>
       <p class="hero-destinations">${heroDetail}</p>${phase === "pre" ? navButton(planRoute, "Open itinerary", "calendar") : ""}</div>
-      <span class="hero-credit">${icon("pin")} Lake Kawaguchiko · Illustration</span>
+      ${heroSlides(view)}
     </section>
     <section class="departure-board" aria-label="Trip status">
       <header class="board-head"><span>${phase === "pre" ? "Departure countdown" : phase === "post" ? "Journey complete" : "On the journey"}</span>${icon(phase === "pre" ? "plane" : phase === "post" ? "book" : "pin")}</header>
@@ -2545,7 +2688,7 @@ function viewState() {
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
     atlasId, ledgerDate, localExpenseCount: localData.expenses.length, target: routeTarget(),
-    contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: seenUpdates(),
+    contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: seenUpdates(), homeMode: get("japan-os-home"),
   };
 }
 
@@ -2661,6 +2804,7 @@ function render(keepFocus = false) {
       `<a href="#${key}"${key === view.route ? ' aria-current="page"' : ""}>${icon(glyph)}${title}</a>`).join("")}</div>`).join("");
   main.innerHTML = views[view.route](view);
   mountAtlas(view);
+  showHeroSlide();
   document.title = `${routes.find(([key]) => key === view.route)[1]} · Japan OS`;
   previousRoute = view.route;
   previousDay = view.day.date;
@@ -2828,6 +2972,13 @@ main.addEventListener("change", event => {
 main.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.dataset.homeMode) {
+    // Picking the layout the date would choose anyway goes back to automatic, so the 22 Dec switch still happens.
+    const auto = homeLayout({ phase: viewState().phase });
+    set("japan-os-home", button.dataset.homeMode === auto ? "auto" : button.dataset.homeMode);
+    render(true);
+    return;
+  }
   if (button.hasAttribute("data-refresh-now")) {
     refresh(true);
     return;
@@ -2968,6 +3119,24 @@ function setTheme(theme) {
   themeButton.setAttribute("aria-pressed", theme === "dark");
 }
 setTheme(get("japan-os-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+// Postcard: crossfade through the trip's city photos every 7 s, keeping the place across re-renders.
+let heroIndex = 0;
+function showHeroSlide() {
+  const slides = main.querySelectorAll(".hero-slide"), credits = main.querySelectorAll(".hero-credit");
+  if (!slides.length) return;
+  heroIndex %= slides.length;
+  slides.forEach((slide, i) => slide.classList.toggle("is-on", i === heroIndex));
+  credits.forEach((credit, i) => credit.classList.toggle("is-on", i === heroIndex));
+  const next = slides[(heroIndex + 1) % slides.length];
+  if (next.loading === "lazy") next.loading = "eager";
+}
+const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
+setInterval(() => {
+  if (document.hidden || calmMotion.matches || !main.querySelector(".hero-slide")) return;
+  heroIndex += 1;
+  showHeroSlide();
+}, 7000);
+
 // Colour theme (palette), chosen in More → Display & data and kept on this phone.
 const PALETTES = [["ai", "藍", "Indigo", ["#2E4A8C", "#4F86B8", "#C2A25A", "#D9472B"]],
   ["sumi", "墨金", "Ink & gold", ["#23252B", "#5A5E68", "#B8913A", "#C0392B"]],
