@@ -515,6 +515,8 @@ td small { display: block; color: var(--color-muted); }
 
 /* Trip workflows */
 .mobile-settings { display: none; }
+.refresh-text { display: none; }
+.data-note { margin: 8px 0 0; color: var(--color-rail-muted); font-size: .74rem; line-height: 1.4; }
 .topbar .setting-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .overview-tools, .day-actions, .wallet-jumps, .destination-switch {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);
@@ -597,6 +599,8 @@ td small { display: block; color: var(--color-muted); }
   #mobile-options .phase-select select, #mobile-options .icon-button { min-height: 44px; color: var(--color-rail-ink); background: var(--color-rail-active); border-color: var(--color-rail-line); }
   #mobile-options .phase-select select { max-width: none; padding-inline: 8px; }
   #mobile-options .icon-button { width: 44px; flex-basis: 44px; }
+  #mobile-options #refresh { width: auto; flex-basis: auto; display: inline-flex; align-items: center; gap: 6px; padding-inline: 12px; }
+  #mobile-options #refresh .refresh-text { display: inline; font-weight: 600; font-size: .86rem; }
   .feature-grid[data-phase="live"] .departure-board { grid-row: 1; }
   .feature-grid[data-phase="live"] .hero { min-height: min(240px, 62vw); }
   .overview-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1858,12 +1862,12 @@ function bindSearch(getState, routes, navigate) {
 
 const snapshotEndpoint = window.__SNAPSHOT_URL__;
 const usingLiveSource = Boolean(snapshotEndpoint || (window.google && google.script && google.script.run));
-async function loadSnapshot() {
+async function loadSnapshot(fresh = false) {
   let data;
   if (snapshotEndpoint) {
     const get = async () => {
       const key = localStorage.getItem("japanOsKey") || "";
-      const response = await fetch(`${snapshotEndpoint}&key=${encodeURIComponent(key)}`,
+      const response = await fetch(`${snapshotEndpoint}&key=${encodeURIComponent(key)}${fresh ? "&fresh=1" : ""}`,
         { cache: "no-store", signal: AbortSignal.timeout(20_000) });
       if (!response.ok) throw new Error("Snapshot request failed");
       return response.json();
@@ -2031,12 +2035,17 @@ function renderSync() {
   document.querySelector("#source-caption").textContent = status;
   refreshButton.disabled = Boolean(loading);
   refreshButton.setAttribute("aria-busy", Boolean(loading));
+  const refreshText = refreshButton.querySelector(".refresh-text");
+  if (refreshText) refreshText.textContent = loading ? "Getting latest…" : "Get latest";
   sync.dataset.tone = error ? "warn" : "";
   const here = data && whereNow(data.trip, data.days);
   const time = data && new Intl.DateTimeFormat("en-GB", {
     timeZone: here.tz, hour: "2-digit", minute: "2-digit",
   }).format(new Date(loadedAt));
   sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} ${here.zone}`}`;
+  const dataNote = document.querySelector("#data-note");
+  if (dataNote) dataNote.textContent = !data ? "" : demo ? "Sample data" :
+    `${status} · fetched ${time} ${here.zone}${error ? " · last refresh failed" : ""}. Muse changes show within about 2 minutes, or tap Get latest.`;
   const glance = data && !loading && !error ? tripGlance(data) : null;
   sync.innerHTML = `<span class="source-dot" data-state="${glance && !stale ? "ok" : "wait"}"></span>` + (glance ?
     `<span class="glance"><strong>${glance.clock}<small> ${glance.zone}</small></strong><span>${esc(glance.weather)}${glance.weather ? " · " : ""}${esc(glance.countdown)}</span></span><span class="sr-only">${status}</span>` :
@@ -2230,13 +2239,14 @@ function restoreSnapshot() {
   } catch {}
 }
 
-async function refresh() {
+// force = the "Get latest" button: skip the script's 60 s copy and read the sheet now (slower, ~10 s).
+async function refresh(force) {
   if (loading) return;
   loading = true;
   renderSync();
   let shouldRender = !data;
   try {
-    const result = await loadSnapshot();
+    const result = await loadSnapshot(force === true);
     const { cachedPreview: cached, ...next } = result.data ?? result;
     cachedPreview = Boolean(cached || result.cached);
     shouldRender = shouldRender || JSON.stringify({ ...data, updatedAt: null }) !== JSON.stringify({ ...next, updatedAt: null }) ||
@@ -2557,8 +2567,8 @@ phaseSelect.addEventListener("change", () => {
   weatherPlace = undefined;
   render(true);
 });
-refreshButton.innerHTML = icon("refresh");
-refreshButton.addEventListener("click", refresh);
+refreshButton.innerHTML = `${icon("refresh")}<span class="refresh-text">Get latest</span>`;
+refreshButton.addEventListener("click", () => refresh(true));
 window.addEventListener("online", refresh);
 window.addEventListener("offline", renderSync);
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
@@ -2583,6 +2593,7 @@ refresh();
       <div id="mobile-settings" class="mobile-settings">
         <h2>Display &amp; data</h2>
         <div id="mobile-options"></div>
+        <p id="data-note" class="data-note"></p>
       </div>
       <div class="sidebar-foot"><span lang="ja" class="serial">日本の冬</span><span id="source-caption">Connecting…</span></div>
     </aside>
@@ -2597,7 +2608,7 @@ refresh();
           <button class="search-open" id="search-open" aria-label="Find in your trip"><span id="search-icon"></span><span>Find in your trip</span><kbd>⌘ K</kbd></button>
           <label class="phase-select"><span class="setting-label">Trip phase preview</span><select id="phase"><option value="auto">Auto</option><option value="pre">Pre-trip</option><option value="live">Travel</option><option value="post">Post-trip</option></select></label>
           <button class="icon-button" id="theme" aria-label="Toggle colour theme"></button>
-          <button class="icon-button" id="refresh" aria-label="Refresh trip data"></button>
+          <button class="icon-button" id="refresh" aria-label="Get latest trip data from the sheet"></button>
         </div>
       </header>
       <main id="main" tabindex="-1"><p class="loading">Loading trip…</p></main>
