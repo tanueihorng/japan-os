@@ -1861,7 +1861,7 @@ function bindSearch(getState, routes, navigate) {
 // ---- source.js
 
 const snapshotEndpoint = window.__SNAPSHOT_URL__;
-const usingLiveSource = Boolean(snapshotEndpoint || (window.google && google.script && google.script.run));
+const usingLiveSource = Boolean(snapshotEndpoint);
 async function loadSnapshot(fresh = false) {
   let data;
   if (snapshotEndpoint) {
@@ -1879,10 +1879,6 @@ async function loadSnapshot(fresh = false) {
       if (typed) { localStorage.setItem("japanOsKey", typed); data = await get(); }
     }
     if (data?.error === "locked") throw new Error("Open your personal Japan OS link to unlock");
-  } else if (usingLiveSource) {
-    const text = await new Promise((resolve, reject) =>
-      google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getSnapshotJson());
-    data = JSON.parse(text);
   } else {
     data = structuredClone(window.__DEMO_SNAPSHOT__);
   }
