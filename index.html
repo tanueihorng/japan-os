@@ -1738,8 +1738,85 @@ function syncLine(view) {
     <button type="button" class="text-button" data-refresh-now>Get latest</button></p>`;
 }
 
+// Before the trip: the same widget dashboard, pointed at departure.
+function preDashboard(view) {
+  const { data, date, time, finance, demo } = view;
+  const { trip } = data;
+  const first = data.days[0];
+  const hour = minutes(time) / 60;
+  const [hello, helloJa] = hour < 5 || hour >= 18 ? ["Good evening", "こんばんは"] : hour < 12 ? ["Good morning", "おはよう"] : ["Good afternoon", "こんにちは"];
+  const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
+  const daysLeft = Math.max(0, offset(trip.start, date));
+  const updates = currentUpdates(data, date, "pre");
+  const seen = view.seenUpdates ?? [];
+  const unread = updates.filter(row => !seen.includes(row.id)).length;
+  const flight = data.bookings.find(row => row.date === trip.start && row.type === "Flight");
+  const flightTime = flight?.detail?.match(/\b\d{2}:\d{2}\b/)?.[0] ?? "";
+  const stops = [...trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from)));
+  const firstPlace = stops.find(p => data.weather.some(row => row.destination === p.id)) ?? stops[0];
+  const weather = data.weather.find(row => row.destination === firstPlace?.id);
+  const tasksDone = data.tasks.filter(view.complete).length;
+  const budget = data.finance.budgetSgd;
+  const whole = amount => money(Math.round(amount)).replace(/\.00$/, "");
+  const booked = data.bookings.length;
+  const action = (href, ic, tone, label, extra = "") => `<a class="act glass" href="${href}">${gi(ic, tone, "sm")}${label}${extra}</a>`;
+
+  return `<section class="greet" aria-label="Today">
+      <p class="greet-hello"><span lang="ja">${helloJa}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
+      <h1>${daysLeft ? `<em>${daysLeft} ${daysLeft === 1 ? "day" : "days"}</em> to Japan` : `Departing <em>today</em>`} <span lang="ja">日本</span></h1>
+      <p class="greet-tag">${esc(niceDate(trip.start, { day: "numeric", month: "short" }))} – ${esc(niceDate(trip.end, { day: "numeric", month: "short" }))} · ${data.days.length} days · ${stops.map(p => esc(p.name)).join(" · ")}</p>
+    </section>
+    ${flight ? `<a class="now glass" href="#${recordRoute("bookings", flight.id)}">
+      <span class="ringwrap">${ringSvg(1 - Math.min(1, daysLeft / 60), 60, 5, "var(--accent)")}${gi("plane", 1, "sm")}</span>
+      <span class="now-main"><span class="k">First departure${flightTime ? ` · ${esc(flightTime)}` : ""}</span><span class="t">${esc(flight.title)}</span></span>
+      <span class="cd">${daysLeft}<small>${daysLeft === 1 ? "day" : "days"}</small></span></a>` : ""}
+    <div class="actions" aria-label="Trip actions">
+      ${action("#intel", "flag", 3, "Trip Updates", unread ? `<b class="count">${unread}</b>` : "")}
+      ${action(`#${dayPath(first.date)}`, "calendar", 3, "Itinerary")}
+      ${action("#bookings", "ticket", 1, "Bookings")}
+      ${action("#tasks", "check", 4, "Checklist")}
+      ${action("#wallet", "wallet", 2, "Wallet")}
+    </div>
+    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><b>M</b>Muse</span>${link("intel", "All")}</span></div>
+      <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
+      : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates yet. Muse posts briefs and alerts here.</small></span></p>`}
+    <div class="widgets">
+      <a class="widget glass" href="#${firstPlace ? recordRoute("weather", firstPlace.id) : "weather"}">
+        <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(firstPlace?.name ?? "Weather")} now</span>
+        ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${Number.isFinite(weather.low) ? `${Math.round(weather.low)}°/${Math.round(weather.high)}°` : ""}</small></span>
+          ${Number.isFinite(weather.low) && weather.high > weather.low ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}
+          <span class="ws">${esc(weather.condition)}${demo ? " · sample" : ""}</span>` : `<span class="wv">—</span><span class="ws">No forecast yet</span>`}</a>
+      <a class="widget glass" href="#tasks">
+        <span class="wl">${gi("check", 1, "sm")}Checklist</span>
+        <span class="wv">${tasksDone}<small> / ${data.tasks.length} done</small></span>
+        <span class="bar"><i style="width:${data.tasks.length ? Math.round(tasksDone / data.tasks.length * 100) : 0}%"></i></span>
+        <span class="ws">${data.tasks.length - tasksDone ? `${data.tasks.length - tasksDone} to sort before you go` : "All set"}</span></a>
+      <a class="widget glass" href="#wallet">
+        <span class="wl">${gi("wallet", 2, "sm")}Budget</span>
+        <span class="w-split"><span class="ringwrap sm">${ringSvg(budget ? finance.totalSgd / budget : 0, 62, 8, budget && finance.totalSgd > budget ? "var(--c3)" : "var(--c1)")}<b>${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%</b></span>
+          <span><span class="wv md">${whole(finance.totalSgd)}</span><span class="ws">${budget ? `of ${whole(budget)}` : "spent so far"}</span></span></span>
+        <span class="ws">${budget ? `${whole(budget / data.days.length)}/day on the trip` : esc(settlementText(view))}</span></a>
+      <a class="widget glass" href="#bookings">
+        <span class="wl">${gi("ticket", 1, "sm")}Bookings</span>
+        <span class="wv">${booked}<small> booked</small></span>
+        <span class="days">${data.days.map(d => `<i class="${data.bookings.some(b => b.date === d.date) ? "past" : ""}"></i>`).join("")}</span>
+        <span class="ws">Bars = days with a booking</span></a>
+      <section class="widget glass wide" aria-label="Your route">
+        <span class="wl">${gi("compass", 1, "sm")}Your route</span>
+        <ol class="stepper">${stops.map(p => `<li><i></i><span lang="ja">${esc(p.jp ?? "")}</span><small>${esc(p.name)}</small></li>`).join("")}</ol></section>
+      <a class="widget glass wide" href="#${dayPath(first.date)}">
+        <span class="wl">${gi("calendar", 4, "sm")}Day 1 · ${niceDate(first.date, { weekday: "short", day: "numeric", month: "short" })}</span>
+        <span class="w-title">${esc(first.title || first.place)}</span>
+        <span class="ws">${(first.activities ?? []).filter(a => /^\d{2}:\d{2}$/.test(a.time)).slice(0, 3).map(a => `<b>${esc(a.time)}</b> ${esc(String(a.title).split(/[.(,]/)[0].trim())}`).join(" · ")}</span></a>
+      <a class="widget glass wide" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友</span>
+        <span class="w-title">Ask anything about the plan</span><span class="ws">Answers with sources</span></a>
+    </div>
+    ${syncLine(view)}`;
+}
+
 function overview(view) {
   if (view.phase === "live") return liveDashboard(view);
+  if (view.phase === "pre") return preDashboard(view);
   const { data, date, phase, day: originalDay, demo, finance, preview, time } = view;
   const plan = activeActivities(originalDay, data.contingencies, view.demoPlan);
   const { scheduledDay: day } = plan;
