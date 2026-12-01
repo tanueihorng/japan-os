@@ -879,6 +879,46 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .desk-send { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; flex: none; }
 .desk-send[disabled] { opacity: .45; }
 
+/* v1.15 preview · shadcn-style chat parts */
+.desk-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 .95rem/1 "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color: #fff; background: var(--accent, var(--color-red)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--color-red)) 20%, transparent); }
+.desk-hello { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+.desk-hello .desk-avatar { width: 40px; height: 40px; font-size: 1.15rem; }
+.desk-hello h2 { margin: 0 0 4px; font: 650 1.05rem/1.2 var(--font-body); letter-spacing: -.01em; }
+.desk-hello p { margin: 0; font-size: .88rem; }
+.desk-suggestions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.desk-chip { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 14px; font-weight: 550; }
+.desk-chip svg { flex: none; width: 17px; height: 17px; color: var(--color-muted); }
+.desk-turn { display: flex; gap: 10px; align-items: flex-start; max-width: 94%; }
+.desk-body { display: grid; gap: 6px; min-width: 0; }
+.desk-name { font: 600 .76rem/1.2 var(--font-body); color: var(--color-muted); }
+.desk-turn .desk-answer { max-width: none; border-radius: 4px 16px 16px 16px; }
+.desk-sources { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.desk-source { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; font: 600 .74rem/1.4 var(--font-body);
+  color: var(--color-ink); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); background: var(--glass); }
+.desk-source b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .66rem; color: var(--color-panel, #fff); background: var(--color-ink); }
+.desk-actions { display: flex; gap: 4px; }
+.desk-ghost { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--color-muted); font: 600 .76rem/1 var(--font-body); cursor: pointer; }
+.desk-ghost:hover { background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); }
+.desk-ghost svg { width: 14px; height: 14px; }
+.desk-skeleton { display: grid; gap: 8px; width: min(260px, 62vw); padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: var(--glass-strong); border: 1px solid var(--glass-edge); }
+.desk-skeleton i { height: 10px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 8%, transparent) 25%, color-mix(in srgb, var(--color-ink) 16%, transparent) 50%, color-mix(in srgb, var(--color-ink) 8%, transparent) 75%);
+  background-size: 200% 100%; animation: desk-shimmer 1.4s linear infinite; }
+.desk-skeleton i:nth-child(2) { width: 85%; } .desk-skeleton i:nth-child(3) { width: 60%; }
+@keyframes desk-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .desk-skeleton i { animation: none; } }
+.desk-form { display: block; }
+.desk-group { display: grid; border-radius: 18px; border: 1px solid var(--glass-edge); background: var(--glass-strong); overflow: hidden; }
+.desk-group:focus-within { border-color: var(--accent, var(--color-red)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--color-red)) 18%, transparent); }
+.desk-form .desk-group textarea { border: 0; border-radius: 0; background: none; padding: 12px 14px 4px; outline: none; }
+.desk-form .desk-group textarea:focus-visible { outline: none; }
+.desk-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 6px 12px; }
+.desk-hint { display: inline-flex; align-items: center; gap: 5px; font: 600 .72rem/1 var(--font-body); color: var(--color-muted); }
+.desk-hint svg { width: 13px; height: 13px; }
+.desk-send { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; background: var(--color-ink); cursor: pointer; }
+:root[data-theme="dark"] .desk-send { color: #111; }
+.desk-send svg { width: 17px; height: 17px; }
+
 /* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
  * Loads last. Three palettes (More → Display & data): each sets an accent and four related hues
  * c1 transit · c2 food, weather, money · c3 sights and alerts · c4 everything else. */
@@ -1155,6 +1195,67 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .hero-content { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 4px 22px rgba(0, 0, 0, .45); }
 .hero-content .button { text-shadow: none; }
 
+/* shadcn-style layer (v1.15 preview). Loads last.
+ * Badge: the pill in a widget's corner, shown in every style.
+ * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
+ * [data-widgets="c"]: shadcn on glass — the glass stays; shadcn type scale, plain icons, thin progress bars. */
+:root { --sc-card: #fff; --sc-fg: oklch(14.5% 0 0); --sc-muted: oklch(55.6% 0 0); --sc-border: oklch(92.2% 0 0); --sc-subtle: oklch(97% 0 0); }
+:root[data-theme="dark"] { --sc-card: oklch(20.5% 0 0); --sc-fg: oklch(98.5% 0 0); --sc-muted: oklch(70.8% 0 0); --sc-border: oklch(100% 0 0 / 12%); --sc-subtle: oklch(26.9% 0 0); }
+
+.w-badge { margin-left: auto; flex: none; padding: 2px 8px; border-radius: 999px; font: 600 .7rem/1.4 var(--font-body); color: var(--color-ink);
+  border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent); font-feature-settings: "tnum"; white-space: nowrap; }
+.wl em + .w-badge { margin-left: 8px; }
+
+/* ---------- B · shadcn stat cards ---------- */
+:root[data-widgets="b"] :is(.widget, .now, .act, .upd, .all-clear, .glass.wide) {
+  background: var(--sc-card); color: var(--sc-fg); border: 1px solid var(--sc-border); border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-widgets="b"] :is(.widget, .now, .act, .upd, .all-clear)::before { display: none; }
+:root[data-widgets="b"] .act { border-radius: 10px; }
+:root[data-widgets="b"] .widget { padding: 16px; gap: 6px; min-height: 0; }
+:root[data-widgets="b"] .wl { font: 500 .86rem/1.2 var(--font-body); color: var(--sc-muted); }
+:root[data-widgets="b"] .wl .gi { display: none; }
+:root[data-widgets="b"] .wv { font: 600 1.9rem/1.1 var(--font-body); letter-spacing: -.03em; color: var(--sc-fg); }
+:root[data-widgets="b"] .wv small, :root[data-widgets="b"] :is(.ws, .w-tip, .cat-key) { color: var(--sc-muted); }
+:root[data-widgets="b"] .w-badge { color: var(--sc-fg); border-color: var(--sc-border); background: var(--sc-card); }
+:root[data-widgets="b"] .spark path:last-of-type { stroke: var(--sc-fg); }
+:root[data-widgets="b"] .spark stop { stop-color: var(--sc-fg); }
+:root[data-widgets="b"] .spark circle { fill: var(--sc-fg); stroke: var(--sc-card); }
+:root[data-widgets="b"] :is(.bar, .temp-range) { height: 8px; border-radius: 99px; background: var(--sc-subtle); opacity: 1; }
+:root[data-widgets="b"] :is(.bar i) { background: var(--sc-fg); border-radius: 99px; }
+:root[data-widgets="b"] .temp-range i { background: var(--sc-card); box-shadow: 0 0 0 2px var(--sc-fg); }
+:root[data-widgets="b"] .days i { background: var(--sc-subtle); } :root[data-widgets="b"] .days i.past { background: color-mix(in srgb, var(--sc-fg) 45%, transparent); }
+:root[data-widgets="b"] .days i.today { background: var(--sc-fg); }
+:root[data-widgets="b"] .ringwrap circle:last-child { stroke: var(--sc-fg); } :root[data-widgets="b"] .ringwrap circle:first-child { stroke: var(--sc-subtle); }
+:root[data-widgets="b"] .chip { background: var(--sc-subtle); } :root[data-widgets="b"] .chip svg { color: var(--sc-fg); }
+:root[data-widgets="b"] .gi { border-radius: 8px; background: var(--sc-subtle); color: var(--sc-fg); }
+:root[data-widgets="b"] .atlas-w { padding: 0; }
+:root[data-widgets="b"] .w-next small { color: var(--sc-muted); }
+:root[data-widgets="b"] .tag { border-radius: 6px; }
+
+/* ---------- C · shadcn on glass ---------- */
+:root[data-widgets="c"] .widget { border-radius: 18px; padding: 16px; gap: 6px; min-height: 0; }
+:root[data-widgets="c"] .wl { font: 500 .86rem/1.2 var(--font-body); gap: 7px; }
+:root[data-widgets="c"] .wl .gi { width: auto; height: auto; background: none; border-radius: 0; color: var(--color-muted); }
+:root[data-widgets="c"] .wl .gi svg { width: 16px; height: 16px; }
+:root[data-widgets="c"] .wv { font: 600 1.9rem/1.1 var(--font-body); letter-spacing: -.03em; }
+:root[data-widgets="c"] .w-badge { background: color-mix(in srgb, var(--color-ink) 6%, transparent); border-color: transparent; }
+:root[data-widgets="c"] :is(.bar, .temp-range) { height: 6px; border-radius: 99px; margin: 8px 0 4px; }
+:root[data-widgets="c"] .bar { background: color-mix(in srgb, var(--color-ink) 10%, transparent); }
+:root[data-widgets="c"] .temp-range i { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--color-ink); }
+:root[data-widgets="c"] :is(.act .gi, .now .gi) { background: none; }
+:root[data-widgets="c"] .act { font-weight: 600; }
+:root[data-widgets="c"] .atlas-w { padding: 0; }
+
+/* Muse's mascot wherever an update comes from Muse (replaces the "M" badge). It bobs gently, once in a while. */
+.muse-face { flex: none; display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #efe7dc url("data:image/webp;base64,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") center / cover;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-ink) 12%, transparent), 0 2px 6px -2px rgba(0, 0, 0, .3); animation: muse-bob 6s ease-in-out infinite; }
+.ch-meta .muse-face { width: 26px; height: 26px; }
+.muse { gap: 7px; }
+@keyframes muse-bob { 0%, 84%, 100% { transform: translateY(0) rotate(0); } 88% { transform: translateY(-3px) rotate(-8deg); } 92% { transform: translateY(0) rotate(6deg); } 96% { transform: translateY(-1px) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .muse-face { animation: none; } }
+.upd-by { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
@@ -1188,6 +1289,9 @@ const paths = {
   east: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
   yen: '<path d="M12 12v8"/><path d="m6 4 6 8 6-8"/><path d="M8 13h8"/><path d="M8 17h8"/>',
+  up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
@@ -1411,19 +1515,21 @@ const assistant = { name: "Tomo", jp: "友" };
 const deskStoreKey = "japanOsDesk";
 const deskMaxSaved = 30;
 const deskSuggestions = [
-  "What's the plan today and when should we leave?",
-  "Cheap, good dinner near tonight's stay",
-  "Rainy-day backup for tomorrow",
-  "Anything disrupted on our next move day?",
+  ["calendar", "What's the plan today and when should we leave?"],
+  ["pin", "Cheap, good dinner near tonight's stay"],
+  ["cloud", "Rainy-day backup for tomorrow"],
+  ["train", "Anything disrupted on our next move day?"],
 ];
+const deskHost = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "source"; } };
+const deskAvatar = `<span class="desk-avatar" aria-hidden="true" lang="ja">友</span>`;
 
 const deskState = { messages: deskLoad(), draft: "", busy: false, error: "" };
 
 function deskLoad() {
-  try { return (JSON.parse(localStorage.getItem(deskStoreKey)) ?? []).slice(-maxSaved); } catch { return []; }
+  try { return (JSON.parse(localStorage.getItem(deskStoreKey)) ?? []).slice(-deskMaxSaved); } catch { return []; }
 }
 function deskSave() {
-  try { localStorage.setItem(deskStoreKey, JSON.stringify(deskState.messages.slice(-maxSaved))); } catch {}
+  try { localStorage.setItem(deskStoreKey, JSON.stringify(deskState.messages.slice(-deskMaxSaved))); } catch {}
 }
 
 const deskEndpoint = () => (typeof window !== "undefined" && window.__DESK_URL__) || "";
@@ -1459,14 +1565,20 @@ function deskNow(view) {
     place: typeof place === "object" ? place?.name ?? place?.id ?? "" : place ?? "" };
 }
 
+// shadcn-style chat: avatar + name on answers, source badges, copy action, skeleton while thinking, suggestion buttons.
 function deskThread() {
-  if (!deskState.messages.length) return `<div class="desk-empty"><p>Ask about today's plan, food nearby, a backup for rain, or whether a train is running. Answers use your trip sheet and cite web sources.</p>
-    <div class="desk-suggestions">${deskSuggestions.map(text => `<button type="button" class="desk-chip" data-desk-prompt="${deskEsc(text)}">${deskEsc(text)}</button>`).join("")}</div></div>`;
-  return deskState.messages.map(message => message.role === "user"
+  if (!deskState.messages.length) return `<div class="desk-empty">
+    <div class="desk-hello">${deskAvatar}<div><h2>Ask ${assistant.name}</h2><p>Your trip sheet plus cited web sources. Read-only, so it never changes the plan.</p></div></div>
+    <div class="desk-suggestions">${deskSuggestions.map(([glyph, text]) => `<button type="button" class="desk-chip" data-desk-prompt="${deskEsc(text)}">${icon(glyph)}<span>${deskEsc(text)}</span></button>`).join("")}</div></div>`;
+  return deskState.messages.map((message, index) => message.role === "user"
     ? `<div class="desk-msg desk-user"><p>${deskEsc(message.content)}</p></div>`
-    : `<div class="desk-msg desk-answer">${deskMarkup(message.content)}${message.sources?.length ? `<details class="desk-sources"><summary>${message.sources.length} source${message.sources.length === 1 ? "" : "s"}</summary><ul>${message.sources.map(source =>
-      `<li><a class="text-link" href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer">${deskEsc(source.title)}</a></li>`).join("")}</ul></details>` : ""}</div>`).join("")
-    + (deskState.busy ? `<div class="desk-msg desk-answer desk-thinking" role="status"><span></span><span></span><span></span> Checking the sheet and the web…</div>` : "")
+    : `<div class="desk-turn">${deskAvatar}<div class="desk-body"><span class="desk-name">${assistant.name}</span>
+        <div class="desk-msg desk-answer">${deskMarkup(message.content)}</div>
+        ${message.sources?.length ? `<div class="desk-sources" aria-label="Sources">${message.sources.map((source, n) =>
+          `<a class="desk-source" href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer" title="${deskEsc(source.title)}"><b>${n + 1}</b>${deskEsc(deskHost(source.url))}</a>`).join("")}</div>` : ""}
+        <div class="desk-actions"><button type="button" class="desk-ghost" data-desk-copy="${index}" aria-label="Copy answer">${icon("copy")}<span>Copy</span></button></div></div></div>`).join("")
+    + (deskState.busy ? `<div class="desk-turn" role="status">${deskAvatar}<div class="desk-body"><span class="desk-name">${assistant.name} · checking the sheet and the web…</span>
+        <div class="desk-skeleton"><i></i><i></i><i></i></div></div></div>` : "")
     + (deskState.error ? `<p class="desk-error" role="alert">${deskEsc(deskState.error)}</p>` : "");
 }
 
@@ -1476,8 +1588,9 @@ function deskView() {
     ${deskState.messages.length ? `<button type="button" class="button nav-button" data-desk-clear>${icon("refresh")}New chat</button>` : ""}</div>
     <section class="panel desk">${connected ? `<div id="desk-thread" class="desk-thread" aria-live="polite">${deskThread()}</div>
       <form id="desk-form" class="desk-form"><label class="sr-only" for="desk-input">Question</label>
-      <textarea id="desk-input" name="question" rows="2" maxlength="2000" placeholder="Ask ${assistant.name}…" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
-      <button class="button desk-send" ${deskState.busy ? "disabled" : ""} aria-label="Send">${icon("next")}</button></form>`
+      <div class="desk-group"><textarea id="desk-input" name="question" rows="2" maxlength="2000" placeholder="Ask ${assistant.name} about the trip…" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+        <div class="desk-tools"><span class="desk-hint">${icon("sparkle")}Sheet + web · Sonnet</span>
+        <button class="desk-send" ${deskState.busy ? "disabled" : ""} aria-label="Send">${icon("up")}</button></div></div></form>`
       : `<p class="empty">${assistant.name} isn't connected in this preview. It works in the live app once its script is deployed.</p>`}</section>`;
 }
 
@@ -1538,6 +1651,13 @@ function mountDesk(root, view) {
   root.querySelector(".desk")?.addEventListener("click", event => {
     const chip = event.target.closest("[data-desk-prompt]");
     if (chip) deskAsk(root, view, chip.dataset.deskPrompt);
+    const copy = event.target.closest("[data-desk-copy]");
+    if (copy) {
+      navigator.clipboard?.writeText(deskState.messages[+copy.dataset.deskCopy]?.content ?? "").then(() => {
+        copy.querySelector("span").textContent = "Copied";
+        setTimeout(() => { copy.querySelector("span").textContent = "Copy"; }, 1600);
+      }).catch(() => {});
+    }
   });
   root.querySelector(".route-heading")?.addEventListener("click", event => {
     if (!event.target.closest("[data-desk-clear]") || deskState.busy) return;
@@ -1693,7 +1813,7 @@ function updatesWidget(view, wide = false) {
     <div class="w-head">${icon("flag")}<span>Trip Updates</span>${unread ? `<b class="count" aria-label="${unread} new">${unread}</b>` : ""}</div>
     ${top ? `<span class="w-kicker">${esc(kind)}${top.date ? ` · ${top.date === date ? "Today" : esc(niceDate(top.date))}` : ""}</span>
       <strong class="w-title">${esc(updateTitle(top))}</strong>
-      <small class="w-foot">${rows.length > 1 ? `+${rows.length - 1} more` : (checkedAt(top) ? `Muse checked ${esc(checkedAt(top)[1])}` : "From Muse")}</small>`
+      <small class="w-foot">${rows.length > 1 ? `+${rows.length - 1} more` : `<span class="muse"><i class="muse-face" aria-hidden="true"></i>${checkedAt(top) ? `Muse checked ${esc(checkedAt(top)[1])}` : "From Muse"}</span>`}</small>`
     : `<strong class="w-title quiet">All clear</strong><small class="w-foot">Muse posts briefs and alerts here</small>`}</a>`;
 }
 
@@ -1715,6 +1835,8 @@ function sparkline(points, mark) {
 }
 // A small tinted squircle icon. tone: 1 transit, 2 food/weather/money, 3 sights/alerts, 4 everything else.
 const gi = (name, tone = 4, size = "") => `<span class="gi ${size}" style="--b:var(--c${tone})">${icon(name)}</span>`;
+// Small pill in a widget's top-right corner (shadcn Badge).
+const wb = text => `<b class="w-badge">${text}</b>`;
 const UPDATE_LOOK = { Brief: ["sun", 2, "Brief"], Alert: ["flag", 3, "Alert"], Info: ["compass", 1, "Info"] };
 
 function updateCard(row, view, unread) {
@@ -1723,7 +1845,7 @@ function updateCard(row, view, unread) {
   return `<article class="upd glass${kind === "Alert" ? " is-alert" : ""}">
     <div class="upd-h">${gi(ic, tone, "sm")}<span class="tag" style="--b:var(--c${tone})">${kind}</span>${unread ? `<span class="new">New</span>` : ""}<span class="when">${esc(when)}</span></div>
     <h3>${esc(updateTitle(row))}</h3><p>${esc(row.detail)}</p>
-    <div class="upd-f"><span class="muse"><b>M</b>From Muse</span>${external(row.url, "Source", "link")}</div></article>`;
+    <div class="upd-f"><span class="muse"><i class="muse-face" aria-hidden="true"></i>From Muse</span>${external(row.url, "Source", "link")}</div></article>`;
 }
 
 function liveDashboard(view) {
@@ -1785,23 +1907,23 @@ function liveDashboard(view) {
       ${action(`#${dayRoute("bookings", day.date)}`, "ticket", 1, "Bookings")}
       ${demo ? `<button type="button" class="act glass" data-compose="expense">${gi("plus", 2, "sm")}Log expense</button>` : action("#wallet", "wallet", 2, "Wallet")}
     </div>
-    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><b>M</b>Muse</span>${link("intel", "All")}</span></div>
+    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
       : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates for today. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
       ${weatherWidget(view, place)}
       <a class="widget glass" href="#wallet">
-        <span class="wl">${gi("wallet", 2, "sm")}Spent today</span>
+        <span class="wl">${gi("wallet", 2, "sm")}Spent today${wb(`${perDay ? Math.round(spent / perDay * 100) : 0}%`)}</span>
         <span class="w-split"><span class="ringwrap sm">${ringSvg(perDay ? spent / perDay : 0, 62, 8, spent > perDay ? "var(--c3)" : "var(--c1)")}<b>${perDay ? Math.round(spent / perDay * 100) : 0}%</b></span>
           <span><span class="wv md">${whole(spent)}</span><span class="ws">of ${whole(perDay)}/day</span></span></span>
         ${categoryBar(view) || `<span class="ws">${esc(settlementText(view))}</span>`}</a>
       <a class="widget glass" href="#${dayPath(day.date)}">
-        <span class="wl">${gi("calendar", 3, "sm")}Today’s plan</span>
+        <span class="wl">${gi("calendar", 3, "sm")}Today’s plan${wb(`${timed.length - done} left`)}</span>
         <span class="wv">${done}<small> / ${timed.length} stops</small></span>
         <span class="bar"><i style="width:${timed.length ? Math.round(done / timed.length * 100) : 0}%"></i></span>
         <span class="ws">${item ? `Next at ${esc(item.time)}` : "All done today"}</span></a>
       <a class="widget glass" href="#itinerary">
-        <span class="wl">${gi("pin", 4, "sm")}Trip</span>
+        <span class="wl">${gi("pin", 4, "sm")}Trip${wb(`Day ${dayIndex + 1}`)}</span>
         <span class="wv">${dayIndex + 1}<small> / ${data.days.length} days</small></span>
         <span class="days">${data.days.map(d => `<i class="${d.date < date ? "past" : d.date === date ? "today" : ""}"></i>`).join("")}</span>
         <span class="ws">${data.days.length - dayIndex - 1} days to go</span></a>
@@ -1816,7 +1938,7 @@ function liveDashboard(view) {
       <details class="widget glass sos"><summary><span class="wl">${gi("flag", 3, "sm")}Emergency</span>
         <span class="wv sos-n">${EMERGENCY[country][0][1]}</span><span class="ws">${country === "CN" ? "China" : "Japan"} · tap for all</span></summary>
         <div class="emergency">${EMERGENCY[country].map(([label, number]) => `<a href="tel:${number}"><b>${number}</b><span>${label}</span></a>`).join("")}</div></details>
-      <a class="widget glass" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友</span>
+      <a class="widget glass" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友${wb("AI")}</span>
         <span class="w-title">Ask anything about today</span><span class="ws">Answers with sources</span></a>
     </div>
     ${section("Today’s journey", `<div class="journey-body">${timeline(plan.activities, index)}${plan.activities.length ? "" : empty("No activities on this date.")}</div>`, link(dayPath(day.date), "Full day plan"))}
@@ -1848,7 +1970,7 @@ function weatherWidget(view, place) {
   const mark = span && view.phase === "live" ? Math.max(0, Math.min(1, (minutes(view.time) - span[0]) / Math.max(1, span[1] - span[0]))) : null;
   const range = weather && Number.isFinite(weather.low) && weather.high > weather.low;
   return `<a class="widget glass w-weather" href="#${place ? recordRoute("weather", place.id) : "weather"}">
-    <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}${place?.jp ? ` <span lang="ja" class="wl-jp">${esc(place.jp)}</span>` : ""}</span>
+    <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}${place?.jp ? ` <span lang="ja" class="wl-jp">${esc(place.jp)}</span>` : ""}${weather && Number.isFinite(weather.high) ? wb(`H ${Math.round(weather.high)}°`) : ""}</span>
     ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${range ? `${Math.round(weather.low)}° / ${Math.round(weather.high)}°` : ""}</small></span>
       ${hourly.length > 1 ? sparkline(hourly.map(h => h.temp), mark) : range
         ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}
@@ -1874,7 +1996,7 @@ function checklistWidget(view) {
   const open = tasks.filter(row => !view.complete(row));
   const next = open.find(row => /^\s*book\b/i.test(row.title)) ?? open[0];
   return `<a class="widget glass" href="#tasks">
-    <span class="wl">${gi("check", 1, "sm")}Checklist</span>
+    <span class="wl">${gi("check", 1, "sm")}Checklist${wb(`${open.length} left`)}</span>
     <span class="w-split"><span class="ringwrap sm">${ringSvg(tasks.length ? done / tasks.length : 0, 62, 8, "var(--c1)")}<b>${done}/${tasks.length}</b></span>
       <span><span class="wv md">${open.length}</span><span class="ws">${open.length === 1 ? "thing" : "things"} left</span></span></span>
     ${next ? `<span class="w-next"><small>Next up</small>${esc(next.title.replace(/^\s*book:\s*/i, "Book "))}</span>` : `<span class="ws">All set for the trip</span>`}</a>`;
@@ -1887,7 +2009,7 @@ function bookingsWidget(view) {
   const upcoming = [...bookings].filter(row => row.date >= view.date).sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
   const nights = days.filter(d => bookings.some(b => b.type === "Stay" && b.date <= d.date && d.date < (b.end ?? b.checkout ?? b.date))).length;
   return `<a class="widget glass" href="#bookings">
-    <span class="wl">${gi("ticket", 1, "sm")}Bookings</span>
+    <span class="wl">${gi("ticket", 1, "sm")}Bookings${wb(`${bookings.length} booked`)}</span>
     <span class="chips">${kinds.map(([type, ic, n]) => `<span class="chip" title="${type}">${icon(ic)}<b>${n}</b></span>`).join("")}</span>
     <span class="days">${days.map(d => `<i class="${bookings.some(b => b.date === d.date) ? "past" : ""}"></i>`).join("")}</span>
     ${upcoming ? `<span class="w-next"><small>Next · ${esc(niceDate(upcoming.date, { day: "numeric", month: "short" }))}</small>${esc(upcoming.title)}</span>` : `<span class="ws">${nights ? `${nights} nights covered` : "Bars = days with a booking"}</span>`}</a>`;
@@ -1930,14 +2052,14 @@ function preDashboard(view) {
       ${action("#tasks", "check", 4, "Checklist")}
       ${action("#wallet", "wallet", 2, "Wallet")}
     </div>
-    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><b>M</b>Muse</span>${link("intel", "All")}</span></div>
+    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
       : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates yet. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
       ${weatherWidget(view, firstPlace)}
       ${checklistWidget(view)}
       <a class="widget glass" href="#wallet">
-        <span class="wl">${gi("wallet", 2, "sm")}Budget</span>
+        <span class="wl">${gi("wallet", 2, "sm")}Budget${wb(`${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%`)}</span>
         <span class="w-split"><span class="ringwrap sm">${ringSvg(budget ? finance.totalSgd / budget : 0, 62, 8, budget && finance.totalSgd > budget ? "var(--c3)" : "var(--c1)")}<b>${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%</b></span>
           <span><span class="wv md">${whole(finance.totalSgd)}</span><span class="ws">${budget ? `of ${whole(budget)}` : "spent so far"}</span></span></span>
         ${categoryBar(view) || `<span class="ws">${budget ? `${whole(budget / data.days.length)}/day on the trip` : esc(settlementText(view))}</span>`}</a>
@@ -1947,7 +2069,7 @@ function preDashboard(view) {
         <span class="wl">${gi("calendar", 4, "sm")}Day 1 · ${niceDate(first.date, { weekday: "short", day: "numeric", month: "short" })}</span>
         <span class="w-title">${esc(first.title || first.place)}</span>
         <span class="ws">${(first.activities ?? []).filter(a => /^\d{2}:\d{2}$/.test(a.time)).slice(0, 3).map(a => `<b>${esc(a.time)}</b> ${esc(String(a.title).split(/[.(,]/)[0].trim())}`).join(" · ")}</span></a>
-      <a class="widget glass wide" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友</span>
+      <a class="widget glass wide" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友${wb("AI")}</span>
         <span class="w-title">Ask anything about the plan</span><span class="ws">Answers with sources</span></a>
     </div>
     ${syncLine(view)}`;
@@ -2262,7 +2384,7 @@ function intel(view) {
   const { data } = view;
   return heading("Trip Updates", "From Muse, plus alternative plans and shared decisions") +
     `<div class="main-grid"><div class="grid-side">${section("Trip Updates", data.advisories.length ? tripUpdates(data).map(row =>
-      record(row, external(row.url, "Source"), niceDate(row.date))
+      record(row, `<span class="upd-by"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${external(row.url, "Source")}</span>`, niceDate(row.date))
         .replace('class="record"', `class="record${row.status === "Resolved" ? " resolved" : ""}"`)).join("") :
       empty("No Trip Updates yet. Muse posts briefs and alerts here."))}</div><div class="grid-side">
     ${section("Contingency plans", data.contingencies.length ? data.contingencies.map(row => record(row,
@@ -3146,6 +3268,14 @@ function setPalette(name) {
     `<button type="button" class="pal" data-palette="${key}" aria-pressed="${key === pick}"><span class="dots">${dots.map(c => `<i style="background:${c}"></i>`).join("")}</span><span lang="ja" class="pal-jp">${jp}</span><span>${label}</span></button>`).join("");
 }
 setPalette(get("japan-os-palette"));
+// Widget style: "c" = shadcn on glass (default), "b" = shadcn stat cards, "glass" = the v1.13 look.
+// Try another on this phone with ?widgets=b, ?widgets=glass, or ?widgets=c.
+{
+  const asked = new URLSearchParams(location.search).get("widgets");
+  if (asked) set("japan-os-widgets", asked === "off" ? "" : asked);
+  const style = get("japan-os-widgets") || "c"; // C (shadcn on glass) is the default since v1.15.0
+  if (["b", "c"].includes(style)) document.documentElement.dataset.widgets = style;
+}
 palettePicker?.addEventListener("click", event => {
   const button = event.target.closest("[data-palette]");
   if (!button) return;
