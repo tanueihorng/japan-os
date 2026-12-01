@@ -1484,11 +1484,20 @@ function landingTime(day) {
 // Where the travellers are now, worked out from the itinerary (nothing to switch by hand).
 // The day's place names the city; on a move day between countries ("Shanghai → Tokyo")
 // it changes at the landing time in the plan, read in the arrival city's time.
+// The stop for a date. Day trips (Kobe inside the Osaka stay) win over the longer stay around them.
+function placeOn(places, date, keep = () => true) {
+  return (places ?? []).filter(place => date >= place.from && date <= place.to && keep(place))
+    .sort((a, b) => String(b.from).localeCompare(String(a.from)))[0];
+}
+
+// Days with the selected (Active) plan applied, so a day trip's place counts.
+const plannedDays = data => (data.days ?? []).map(day => activeActivities(day, data.contingencies ?? []).scheduledDay);
+
 function whereNow(trip, days, now = new Date()) {
   const places = trip.destinations ?? [];
   const named = text => places.map(place => [place, String(text ?? "").toLowerCase().indexOf(String(place.name).toLowerCase())])
     .filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]).map(([place]) => place);
-  const inRange = date => places.find(place => date >= place.from && date <= place.to);
+  const inRange = date => placeOn(places, date);
   const at = date => {
     const day = days.find(item => item.date === date);
     const list = day ? named(day.place) : [];
@@ -1729,12 +1738,13 @@ const CITY_PHOTOS = {
   hakone: ["b/bb/A_view_of_Lake_Ashi_with_Peace_Torii_gate%2C_Hakone%2C_Japan1.jpg", "Lake Ashi and the Peace Torii", "Joli Rumi", "CC BY-SA 4.0", "A_view_of_Lake_Ashi_with_Peace_Torii_gate,_Hakone,_Japan1.jpg"],
   kyoto: ["e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg", "Yasaka Pagoda at dawn", "Basile Morin", "CC BY-SA 4.0", "Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg"],
   osaka: ["9/90/Glico_Man_sign%2C_Dotonbori.JPG", "Dotonbori", "Schellack", "CC BY-SA 3.0", "Glico_Man_sign,_Dotonbori.JPG"],
+  kobe: ["c/ca/Meriken_Park_at_night.jpg", "Meriken Park and Port Tower", "Kakidai", "CC BY-SA 4.0", "Meriken_Park_at_night.jpg"],
   shanghai: ["8/83/Bund_at_night_Shanghai.jpg", "The Bund at night", "Ernest Jourdier", "CC BY 4.0", "Bund_at_night_Shanghai.jpg"],
   beijing: ["9/9a/Temple_of_Heaven%2C_Beijing_-_February_2024.jpg", "Temple of Heaven", "Lloyd Tudor", "CC BY-SA 4.0", "Temple_of_Heaven,_Beijing_-_February_2024.jpg"],
 };
 function heroSlides(view) {
   const stops = [...view.data.trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from))).filter(p => CITY_PHOTOS[p.id] && countryOf(p) === "JP");
-  const here = stops.findIndex(p => view.date >= p.from && view.date <= p.to);
+  const here = stops.indexOf(placeOn(stops, view.date));
   // Japan stops only, in trip order from Tokyo; on the trip, start with where you are.
   const start = Math.max(0, here);
   const order = [...stops.slice(start), ...stops.slice(0, start)];
@@ -1746,7 +1756,7 @@ function heroSlides(view) {
 
 function journeyAtlas(view) {
   const destinations = view.data.trip.destinations.filter(place => countryOf(place) === "JP");
-  const current = destinations.find(place => view.day.date >= place.from && view.day.date <= place.to);
+  const current = placeOn(destinations, view.day.date);
   const selected = destinations.find(place => place.id === view.atlasId) ?? current ?? destinations[0];
   const points = destinations.map(onMap).map(({x, y}) => `${x},${y}`).join(" ");
   const dayCount = offset(selected.to, selected.from) + 1;
@@ -1853,7 +1863,7 @@ function liveDashboard(view) {
   const plan = activeActivities(view.day, data.contingencies, view.demoPlan);
   const { scheduledDay: day } = plan;
   const { trip } = data;
-  const place = view.here?.place ?? trip.destinations.find(p => date >= p.from && date <= p.to);
+  const place = view.here?.place ?? placeOn(trip.destinations, date);
   const weather = data.weather.find(row => row.destination === place?.id);
   const dayIndex = data.days.findIndex(d => d.date === date);
   const hour = minutes(time) / 60;
@@ -2086,7 +2096,7 @@ function overview(view) {
   const japanEnd = lastJapanDate(trip);
   const japanDeparture = phase === "live" && date === japanEnd && japanEnd < trip.end;
   const stay = phase === "live"
-    ? (view.here?.date === date && view.here.place) || trip.destinations.find(place => date >= place.from && date <= place.to && !japanDeparture)
+    ? (view.here?.date === date && view.here.place) || placeOn(trip.destinations, date, () => !japanDeparture)
     : trip.destinations[0];
   const weather = data.weather.find(row => row.destination === stay?.id);
   const nextBooking = data.bookings.find(row => row.date === trip.start && row.type === "Flight");
@@ -2172,7 +2182,7 @@ function itinerary(view) {
   const nextActivity = phase === "live" && date === day.date && date >= data.trip.japanStart && date < lastJapanDate(data.trip)
     ? chooseNextActivity(activities, time) : -1;
   const currentDay = data.days.find(item => item.date === date);
-  const destination = data.trip.destinations.find(place => day.date >= place.from && day.date <= place.to);
+  const destination = placeOn(data.trip.destinations, day.date);
   const alternatives = data.contingencies.filter(plan => plan.date === day.date && plan.status !== "Active");
   const decision = data.decisions.find(row => row.date === day.date && alternatives.some(plan => plan.decisionId === row.id));
   const alternativesTitle = decision ? esc(decision.title) : "Backup plans";
@@ -2719,7 +2729,7 @@ function navigate(hash) {
 
 function tripGlance(snapshot) {
   const { trip, days = [], weather = [] } = snapshot;
-  const here = whereNow(trip, days);
+  const here = whereNow(trip, plannedDays(snapshot));
   const { date: today, clock, zone } = here;
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
   const index = days.findIndex(day => day.date === today);
@@ -2747,7 +2757,7 @@ function renderSync() {
   const refreshText = refreshButton.querySelector(".refresh-text");
   if (refreshText) refreshText.textContent = loading ? "Getting latest…" : "Get latest";
   sync.dataset.tone = error ? "warn" : "";
-  const here = data && whereNow(data.trip, data.days);
+  const here = data && whereNow(data.trip, plannedDays(data));
   const time = data && new Intl.DateTimeFormat("en-GB", {
     timeZone: here.tz, hour: "2-digit", minute: "2-digit",
   }).format(new Date(loadedAt));
@@ -2782,7 +2792,7 @@ function syncUpdateBadge(view) {
 
 function viewState() {
   const now = new Date();
-  const here = whereNow(data.trip, data.days, now);
+  const here = whereNow(data.trip, plannedDays(data), now);
   const today = here.date;
   const preview = demo ? phaseSelect.value : "auto";
   const phase = preview === "auto" ? tripPhase(data.trip, today) : preview;
@@ -2798,7 +2808,7 @@ function viewState() {
   const day = data.days.find(item => route === "itinerary" && item.date === datePart) ?? defaultDay;
   const financeInput = demo ? { ...data.finance, expenses: [...data.finance.expenses, ...localData.expenses] } : data.finance;
   const finance = demo ? demoFinance(financeInput, data.trip) : financeInput.summary;
-  const currentPlace = data.trip.destinations.find(place => date >= place.from && date <= place.to);
+  const currentPlace = placeOn(data.trip.destinations, date);
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
     date, phase, time, preview: preview !== "auto", day, finance, demo, here,
@@ -3051,7 +3061,7 @@ main.addEventListener("input", event => {
     filterLedger();
   }
   if (input.form?.id === "fx-form") {
-    const { currency } = whereNow(data.trip, data.days);
+    const { currency } = whereNow(data.trip, plannedDays(data));
     const rate = currentRate(data.finance, currency)?.rate;
     if (!rate) return;
     const destination = input.form.elements.namedItem(input.name === "sgd" ? "local" : "sgd");
