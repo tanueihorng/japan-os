@@ -954,7 +954,7 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .now .t { display: -webkit-box; margin-top: 6px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 650 1rem/1.32 var(--font-body); }
 .now .cd { text-align: right; font: 700 1.55rem/1 var(--font-body); letter-spacing: -.03em; font-feature-settings: "tnum"; }
 .now .cd small { display: block; margin: 4px 0; font: 600 .7rem/1.2 var(--font-body); letter-spacing: .02em; color: var(--color-muted); }
-.now .cd small:first-child { margin-top: 0; color: var(--color-alert); text-transform: uppercase; letter-spacing: .08em; }
+.now .cd .leave-label { margin-top: 0; color: var(--color-alert); text-transform: uppercase; letter-spacing: .08em; }
 
 /* Action capsules (scroll sideways) */
 .actions { display: flex; gap: 8px; margin: 0 -14px 18px; padding: 2px 14px 4px; overflow-x: auto; scrollbar-width: none; }
@@ -1674,7 +1674,7 @@ function liveDashboard(view) {
     ${item ? `<a class="now glass" href="#${dayPath(day.date)}">
       <span class="ringwrap">${ringSvg(progress, 60, 5, "var(--accent)")}${gi("train", 1, "sm")}</span>
       <span class="now-main"><span class="k">Up next · ${esc(item.time)}</span><span class="t">${esc(item.title)}</span></span>
-      ${leave && leave >= time ? `<span class="cd"><small>Leave by</small>${esc(leave)}</span>` : `<span class="cd">${esc(inTime(time, item.time).replace(/^in /, ""))}<small>to go</small></span>`}</a>` : ""}
+      ${leave && leave >= time ? `<span class="cd"><small class="leave-label">Leave by</small>${esc(leave)}</span>` : `<span class="cd">${esc(inTime(time, item.time).replace(/^in /, ""))}<small>to go</small></span>`}</a>` : ""}
     <div class="actions" aria-label="Trip actions">
       ${action(`#intel`, "flag", 3, "Trip Updates", unread ? `<b class="count">${unread}</b>` : "")}
       ${route ? action(route, "train", 1, `Route to ${esc(stop.name)}`) : ""}
