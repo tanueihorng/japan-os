@@ -2879,7 +2879,24 @@ function placeAtlasLabels() {
   if (!atlas) return;
   const { map, markers } = atlas;
   const size = map.getSize();
-  const pins = markers.map(m => map.latLngToContainerPoint(m.getLatLng()));
+  // Stops close together (Osaka and Kobe are 30 km apart) would cover each other's pin at this zoom,
+  // so push any pair closer than one pin apart away from each other, then label the moved pins.
+  const pins = markers.map(m => { const { x, y } = map.latLngToContainerPoint(m.getLatLng()); return { x, y, x0: x, y0: y }; });
+  const gap = 40;
+  for (let round = 0; round < 8; round++) {
+    for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) {
+      const a = pins[i], b = pins[j];
+      let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      if (d < 0.5) { dx = 1; dy = 0; d = 1; }
+      const push = (gap - d) / 2;
+      a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push;
+    }
+  }
+  markers.forEach((m, i) => {
+    const button = m.getElement()?.querySelector("button");
+    if (button) button.style.translate = `${Math.round(pins[i].x - pins[i].x0)}px ${Math.round(pins[i].y - pins[i].y0)}px`;
+  });
   const boxes = [];
   const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
   const order = markers.map((m, i) => i).sort((a, b) => (markers[b].getElement()?.classList.contains("is-selected") ? 1 : 0) -
