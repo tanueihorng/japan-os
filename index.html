@@ -883,6 +883,199 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .desk-send { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; flex: none; }
 .desk-send[disabled] { opacity: .45; }
 
+/* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
+ * Loads last. Three palettes (More → Display & data): each sets an accent and four related hues
+ * c1 transit · c2 food, weather, money · c3 sights and alerts · c4 everything else. */
+
+:root, :root[data-palette="ai"] {
+  --accent: oklch(42% .13 262); --c1: oklch(52% .11 245); --c2: oklch(66% .1 80); --c3: oklch(55% .17 32); --c4: oklch(50% .03 262);
+  --color-ink: oklch(22% .03 262); --color-muted: oklch(46% .025 262); --hair: rgb(16 18 24 / .09);
+  --paper: 238 241 247;
+}
+:root[data-palette="sumi"] {
+  --accent: oklch(25% .01 260); --c1: oklch(42% .02 260); --c2: oklch(64% .11 78); --c3: oklch(50% .16 28); --c4: oklch(55% .015 80);
+  --color-ink: oklch(19% .006 260); --color-muted: oklch(45% .012 80); --paper: 243 241 236;
+}
+:root[data-palette="yozakura"] {
+  --accent: oklch(55% .16 355); --c1: oklch(42% .11 290); --c2: oklch(66% .12 20); --c3: oklch(52% .17 5); --c4: oklch(52% .04 320);
+  --color-ink: oklch(23% .04 290); --color-muted: oklch(47% .035 300); --paper: 246 238 243;
+}
+:root[data-theme="dark"], :root[data-palette="ai"][data-theme="dark"] {
+  --accent: oklch(76% .11 262); --c1: oklch(76% .1 240); --c2: oklch(82% .1 82); --c3: oklch(74% .14 32); --c4: oklch(76% .03 262);
+  --color-ink: oklch(96% .008 262); --color-muted: oklch(76% .02 262); --hair: rgb(255 255 255 / .1); --paper: 8 11 24;
+}
+:root[data-palette="sumi"][data-theme="dark"] {
+  --accent: oklch(90% .01 260); --c1: oklch(80% .02 260); --c2: oklch(82% .11 82); --c3: oklch(74% .14 30); --c4: oklch(72% .015 80);
+  --color-ink: oklch(95% .006 80); --color-muted: oklch(75% .01 80); --paper: 9 9 10;
+}
+:root[data-palette="yozakura"][data-theme="dark"] {
+  --accent: oklch(78% .12 355); --c1: oklch(76% .1 290); --c2: oklch(82% .09 25); --c3: oklch(74% .15 5); --c4: oklch(76% .04 320);
+  --color-ink: oklch(96% .01 330); --color-muted: oklch(77% .025 320); --paper: 16 9 20;
+}
+/* Map the palette onto the app's existing tokens so every screen follows it */
+:root, :root[data-theme="dark"] { --color-red: var(--accent); --color-red-soft: color-mix(in oklch, var(--accent) 13%, transparent);
+  --color-green: var(--c1); --color-green-soft: color-mix(in oklch, var(--c1) 13%, transparent);
+  --color-alert: var(--c3); --color-alert-soft: color-mix(in oklch, var(--c3) 14%, transparent);
+  --accent-soft: color-mix(in oklch, var(--accent) 13%, transparent);
+  --scene: linear-gradient(180deg, rgb(var(--paper) / .3) 0%, rgb(var(--paper) / .8) 34%, rgb(var(--paper) / .94) 70%);
+  --glass-d: color-mix(in srgb, rgb(var(--paper)) 30%, rgb(255 255 255 / .74)); --glass-2: rgb(16 18 24 / .045); --glass-3: rgb(255 255 255 / .92);
+  --rim-a: rgb(255 255 255 / .75); --rim-b: rgb(255 255 255 / .3); --shadow-d: 0 8px 24px -14px rgb(20 26 40 / .25); --on-accent: #fff; }
+:root[data-theme="dark"] { --scene: linear-gradient(180deg, rgb(var(--paper) / .3) 0%, rgb(var(--paper) / .78) 34%, rgb(var(--paper) / .92) 70%);
+  --glass-d: color-mix(in srgb, rgb(var(--paper)) 40%, rgb(28 30 37 / .78)); --glass-2: rgb(255 255 255 / .06); --glass-3: rgb(255 255 255 / .14);
+  --rim-a: rgb(255 255 255 / .16); --rim-b: rgb(255 255 255 / .05); --shadow-d: 0 8px 24px -14px rgb(0 0 0 / .6); --on-accent: #111; }
+:root[data-palette="sumi"]:not([data-theme="dark"]) { --on-accent: #fff; }
+.button:not(.nav-button), [data-compose].button { color: var(--on-accent); }
+
+/* Glass with a lit rim */
+.glass { position: relative; background: var(--glass-d); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); box-shadow: var(--shadow-d); isolation: isolate; color: var(--color-ink); }
+.glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; z-index: 2;
+  background: linear-gradient(180deg, var(--rim-a), var(--rim-b));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.gi { --b: var(--c4); width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--b); background: color-mix(in srgb, var(--b) 13%, transparent); }
+.gi svg { width: 21px; height: 21px; }
+.gi.sm { width: 32px; height: 32px; border-radius: 10px; } .gi.sm svg { width: 17px; height: 17px; }
+
+/* Greeting */
+.greet { padding: 6px 4px 14px; }
+.greet-hello { margin: 0; font: 600 .84rem/1.3 var(--font-body); letter-spacing: .01em; color: var(--color-muted); }
+.greet-hello span { color: var(--accent); }
+.greet h1 { margin: 8px 0 0; font: 400 2.6rem/1 var(--font-display); letter-spacing: -.025em; color: var(--color-ink); }
+.greet h1 em { font-style: italic; color: var(--accent); }
+.greet h1 span { font: 700 1.05rem/1 var(--font-body); color: var(--color-muted); letter-spacing: .06em; vertical-align: .55em; }
+.greet-tag { margin: 10px 0 0; font-size: .95rem; color: var(--color-muted); }
+
+/* Up next */
+.now { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 0 0 12px; padding: 14px 16px 14px 14px; border-radius: 28px; text-decoration: none; }
+.ringwrap { position: relative; width: 60px; height: 60px; display: grid; place-items: center; flex: none; }
+.ringwrap > svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ringwrap.sm { width: 62px; height: 62px; }
+.ringwrap b { font: 700 .82rem/1 var(--font-body); font-feature-settings: "tnum"; }
+.now .k { display: block; font: 700 .7rem/1 var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.now .t { display: -webkit-box; margin-top: 6px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 650 1rem/1.32 var(--font-body); }
+.now .cd { text-align: right; font: 700 1.55rem/1 var(--font-body); letter-spacing: -.03em; font-feature-settings: "tnum"; }
+.now .cd small { display: block; margin: 4px 0; font: 600 .7rem/1.2 var(--font-body); letter-spacing: .02em; color: var(--color-muted); }
+.now .cd small:first-child { margin-top: 0; color: var(--color-alert); text-transform: uppercase; letter-spacing: .08em; }
+
+/* Action capsules (scroll sideways) */
+.actions { display: flex; gap: 8px; margin: 0 -14px 18px; padding: 2px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+.actions::-webkit-scrollbar { display: none; }
+.act { display: inline-flex; flex: none; align-items: center; gap: 9px; height: 50px; padding: 0 16px 0 9px; border: 0; border-radius: 25px; font: 650 .9rem/1 var(--font-body); color: var(--color-ink); white-space: nowrap; text-decoration: none; cursor: pointer; }
+.count { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; font: 700 .72rem/1 var(--font-body); color: #fff; background: var(--c3); font-feature-settings: "tnum"; }
+
+/* Section headings on the dashboard */
+.dash-sec { margin: 0 0 16px; }
+.ch { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; }
+.ch h2 { margin: 0; font: 400 1.65rem/1.05 var(--font-display); letter-spacing: -.01em; }
+.ch-meta { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; font-size: .86rem; font-weight: 650; }
+.muse { display: inline-flex; align-items: center; gap: 6px; font: 650 .78rem/1 var(--font-body); color: var(--color-muted); }
+.muse b { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; background: var(--color-muted); color: rgb(var(--paper)); font: 800 .62rem/1 var(--font-body); }
+
+/* Trip Updates carousel */
+.updates { display: flex; gap: 12px; margin: 0 -14px; padding: 2px 14px 6px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
+.updates::-webkit-scrollbar { display: none; }
+.upd { flex: 0 0 min(86%, 380px); scroll-snap-align: start; display: grid; gap: 8px; align-content: start; padding: 16px; border-radius: 24px; }
+.upd-h { display: flex; align-items: center; gap: 8px; }
+.tag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 13px; font: 700 .76rem/1 var(--font-body); color: var(--b); background: color-mix(in srgb, var(--b) 14%, transparent); }
+.new { font: 700 .66rem/1 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--c3); }
+.new::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--c3); vertical-align: 1px; }
+.upd .when { margin-left: auto; font-size: .8rem; color: var(--color-muted); }
+.upd h3 { margin: 2px 0 0; font: 700 1.05rem/1.28 var(--font-body); letter-spacing: -.01em; }
+.upd p { display: -webkit-box; margin: 0; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: .9rem; line-height: 1.45; color: var(--color-muted); }
+.upd-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.upd-f .text-link { display: inline-flex; align-items: center; gap: 4px; font-size: .84rem; font-weight: 650; }
+.upd-f .text-link svg { width: 14px; height: 14px; }
+.upd.is-alert { background: color-mix(in srgb, var(--c3) 9%, var(--glass-d)); }
+.all-clear { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 24px; }
+.all-clear span { display: grid; gap: 2px; } .all-clear small { font-size: .8rem; color: var(--color-muted); }
+
+/* Widgets */
+.widgets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+.widget { display: grid; gap: 8px; align-content: start; min-width: 0; min-height: 164px; padding: 14px; border-radius: 24px; text-decoration: none; }
+.widget.wide { grid-column: 1 / -1; min-height: 0; }
+.widget summary { display: grid; gap: 8px; list-style: none; cursor: pointer; }
+.widget summary::-webkit-details-marker { display: none; }
+a.widget:active, .widget summary:active, .act:active, .now:active { transform: scale(.98); }
+.wl { display: flex; align-items: center; gap: 8px; min-width: 0; font: 650 .84rem/1.15 var(--font-body); color: var(--color-muted); }
+.wl em { margin-left: auto; font-style: normal; font-size: .8rem; color: var(--accent); }
+.wv { font: 700 1.85rem/1 var(--font-body); letter-spacing: -.035em; font-feature-settings: "tnum"; }
+.wv small { font-size: .9rem; font-weight: 600; letter-spacing: 0; color: var(--color-muted); }
+.wv.md { display: block; font-size: 1.35rem; }
+.ws { font-size: .8rem; line-height: 1.35; color: var(--color-muted); }
+.ws b { margin-right: 4px; color: var(--color-ink); font-feature-settings: "tnum"; }
+.w-title { font: 700 1rem/1.3 var(--font-body); letter-spacing: -.01em; }
+.w-title span { margin-left: 4px; font-weight: 600; color: var(--color-muted); }
+.w-split { display: flex; align-items: center; gap: 10px; }
+.spark { display: block; width: 100%; height: 50px; overflow: visible; }
+.temp-range { position: relative; height: 8px; margin: 14px 0 8px; border-radius: 4px; background: linear-gradient(90deg, var(--c1), var(--c2)); opacity: .9; }
+.temp-range i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--color-ink); }
+.bar { height: 10px; margin: 6px 0 2px; border-radius: 5px; background: var(--hair); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.days { display: grid; grid-template-columns: repeat(18, 1fr); gap: 3px; height: 28px; margin: 4px 0 2px; align-items: end; }
+.days i { height: 100%; border-radius: 4px; background: var(--hair); }
+.days i.past { background: var(--color-muted); opacity: .5; }
+.days i.today { height: 135%; background: var(--accent); }
+
+/* Route stepper */
+.stepper { display: flex; margin: 6px 0 0; padding: 0; list-style: none; }
+.stepper li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; text-align: center; }
+.stepper li::before { content: ""; position: absolute; top: 6px; left: -50%; right: 50%; height: 2px; background: var(--hair); }
+.stepper li:first-child::before { display: none; }
+.stepper li.is-past::before, .stepper li.is-now::before { background: var(--accent); }
+.stepper i { position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%; background: var(--glass-3); box-shadow: inset 0 0 0 2px var(--hair); }
+.stepper .is-past i { background: var(--accent); box-shadow: none; }
+.stepper .is-now i { background: var(--glass-3); box-shadow: inset 0 0 0 4px var(--accent), 0 0 0 4px var(--accent-soft); }
+.stepper span { font: 700 .9rem/1.2 var(--font-body); color: var(--color-muted); }
+.stepper .is-now span, .stepper .is-past span { color: var(--color-ink); }
+.stepper .is-now span { color: var(--accent); }
+.stepper small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .62rem; color: var(--color-muted); }
+
+/* Stay, emergency */
+.staff-text { margin-top: 6px; padding: 14px; border-radius: 16px; background: var(--glass-2); }
+.staff-text p { margin: 0 0 10px; font-size: 1.2rem; line-height: 1.45; overflow-wrap: anywhere; }
+.staff-text .text-link { display: inline-flex; align-items: center; gap: 4px; font-size: .84rem; font-weight: 650; }
+.staff-text .text-link svg { width: 14px; height: 14px; }
+.sos-n { font-size: 2.3rem; color: var(--c3); }
+.widget.sos[open] { grid-column: 1 / -1; }
+.emergency { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 8px; }
+.emergency a { display: grid; justify-items: center; gap: 2px; padding: 12px 8px; border-radius: 16px; color: var(--color-ink); text-decoration: none; background: color-mix(in srgb, var(--c3) 12%, transparent); }
+.emergency b { font: 700 1.5rem/1.1 var(--font-body); color: var(--c3); font-feature-settings: "tnum"; }
+.emergency span { font-size: .74rem; color: var(--color-muted); }
+
+.sync-line { margin: 24px 0 0; font-size: .78rem; color: var(--color-muted); text-align: center; }
+.sync-line .text-button { margin-left: 8px; font-weight: 700; }
+
+/* Palette picker (More → Display & data) */
+.pals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.pal { display: grid; justify-items: start; gap: 6px; padding: 10px; border: 0; border-radius: 16px; text-align: left; font: 600 .74rem/1.1 var(--font-body); color: var(--color-rail-muted); background: var(--color-rail-active); box-shadow: inset 0 0 0 1.5px transparent; cursor: pointer; }
+.pal .dots { display: flex; } .pal .dots i { width: 18px; height: 18px; margin-right: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-rail-active); }
+.pal-jp { font: 700 1rem/1 var(--font-body); color: var(--color-rail-ink); }
+.pal[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-rail-accent); }
+
+/* Pre-trip: the compact updates widget from before */
+.w-head { display: flex; align-items: center; gap: 6px; font: 700 .7rem/1.2 var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--color-muted); }
+.w-head svg { width: 15px; height: 15px; color: var(--accent); }
+.w-head .count { margin-left: auto; }
+.w-updates { background: var(--glass-d); }
+.w-kicker { font-size: .72rem; font-weight: 700; color: var(--c1); }
+.w-foot { font-size: .76rem; color: var(--color-muted); }
+
+@media (min-width: 900px) {
+  .widgets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .widget.wide { grid-column: span 2; }
+  .actions, .updates { margin-inline: 0; padding-inline: 2px; }
+}
+@media (max-width: 760px) {
+  .overview-tools { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 16px; }
+  .overview-tools .button { min-height: 0; flex-direction: column; gap: 4px; padding: 10px 2px 9px; font-size: .72rem; font-weight: 700; line-height: 1.15; text-align: center; }
+  .overview-tools .button svg { flex: none; width: 18px; height: 18px; }
+}
+.widget summary, .widget summary .w-title { color: var(--color-ink); } .widget summary .wl { color: var(--color-muted); }
+
+/* Menu rail follows the palette */
+:root, :root[data-palette="ai"] { --color-sidebar: oklch(22% .04 262); --color-rail-active: oklch(30% .05 262); --color-rail-line: oklch(34% .04 262); --color-rail-muted: oklch(78% .03 262); --color-rail-accent: oklch(80% .1 75); }
+:root[data-palette="sumi"] { --color-sidebar: oklch(18% .005 260); --color-rail-active: oklch(27% .01 260); --color-rail-line: oklch(32% .01 260); --color-rail-muted: oklch(76% .01 80); --color-rail-accent: oklch(78% .11 82); }
+:root[data-palette="yozakura"] { --color-sidebar: oklch(22% .05 295); --color-rail-active: oklch(30% .06 300); --color-rail-line: oklch(35% .05 300); --color-rail-muted: oklch(78% .03 320); --color-rail-accent: oklch(80% .1 355); }
+
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
@@ -1283,7 +1476,7 @@ const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
   ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
-    ["explore", "Explore", "compass"], ["intel", "Travel intelligence", "flag"],
+    ["explore", "Explore", "compass"], ["intel", "Trip Updates", "flag"],
     ["tasks", "Shared tasks", "check"]]],
   ["Archive", [["journal", "Journal", "book"], ["resources", "Resources", "link"]]],
 ];
@@ -1364,7 +1557,189 @@ const settlementText = (view) => {
   return `${debtor.name} owes ${creditor.name} ${money(Math.abs(balance))}`;
 };
 
+/* ---------- Dashboard (v1.11): a personal greeting and widgets. Trip Updates get a compact widget with an unread
+ * count (also on the app icon), and the full list stays on the Trip Updates screen. ---------- */
+const updateKind = row => ({ brief: "Brief", alert: "Alert", info: "Info" })[String(row.title).match(/^\s*\[(brief|alert|info)\]/i)?.[1].toLowerCase()] ?? "Info";
+const updateTitle = row => String(row.title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "");
+const checkedAt = row => String(row.detail ?? "").match(/checked\s+(?:at\s+)?(\d{1,2}:\d{2})(?:\s*(JST|CST|SGT))?/i);
+const leaveBy = text => String(text ?? "").match(/\bleave\b[^.]*?\bby\s+(\d{1,2}:\d{2})/i)?.[1];
+const minutes = hhmm => { const [h, m] = String(hhmm).split(":").map(Number); return h * 60 + m; };
+const inTime = (from, to) => {
+  const diff = minutes(to) - minutes(from);
+  if (!(diff > 0)) return "now";
+  return diff < 60 ? `in ${diff} min` : `in ${Math.floor(diff / 60)} h${diff % 60 ? ` ${diff % 60} min` : ""}`;
+};
+// Updates that matter now: open, and dated from yesterday to 3 days ahead (before the trip: anything upcoming).
+function currentUpdates(data, date, phase) {
+  const near = row => !row.date || (phase === "pre" ? row.date >= date : offset(row.date, date) >= -1 && offset(row.date, date) <= 3);
+  const rank = { Alert: 0, Brief: 1, Info: 2 };
+  return data.advisories.filter(row => row.status !== "Resolved" && near(row))
+    .sort((a, b) => rank[updateKind(a)] - rank[updateKind(b)] || String(a.date ?? "").localeCompare(String(b.date ?? "")));
+}
+const unreadUpdates = (data, date, phase, seen = []) => currentUpdates(data, date, phase).filter(row => !seen.includes(row.id));
+
+const weatherIcon = text => /snow|rain|shower|drizzle|cloud|overcast|fog/i.test(text ?? "") ? "cloud" : "sun";
+function updatesWidget(view, wide = false) {
+  const { data, date, phase } = view;
+  const rows = currentUpdates(data, date, phase);
+  const unread = rows.filter(row => !(view.seenUpdates ?? []).includes(row.id)).length;
+  const top = rows[0];
+  const kind = top ? updateKind(top) : "";
+  return `<a class="widget w-updates${wide ? " w-wide" : ""}${kind === "Alert" ? " has-alert" : ""}" href="#intel">
+    <div class="w-head">${icon("flag")}<span>Trip Updates</span>${unread ? `<b class="count" aria-label="${unread} new">${unread}</b>` : ""}</div>
+    ${top ? `<span class="w-kicker">${esc(kind)}${top.date ? ` · ${top.date === date ? "Today" : esc(niceDate(top.date))}` : ""}</span>
+      <strong class="w-title">${esc(updateTitle(top))}</strong>
+      <small class="w-foot">${rows.length > 1 ? `+${rows.length - 1} more` : (checkedAt(top) ? `Muse checked ${esc(checkedAt(top)[1])}` : "From Muse")}</small>`
+    : `<strong class="w-title quiet">All clear</strong><small class="w-foot">Muse posts briefs and alerts here</small>`}</a>`;
+}
+
+// Small charts for widgets
+const ringSvg = (pct, size, width, color) => {
+  const r = (size - width) / 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, pct || 0));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--hair)" stroke-width="${width}"/>
+    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${(c * v).toFixed(1)} ${c.toFixed(1)}"/></svg>`;
+};
+function sparkline(points, mark) {
+  if (points.length < 2) return "";
+  const W = 160, H = 54, lo = Math.min(...points) - 1, hi = Math.max(...points) + 1;
+  const X = i => i / (points.length - 1) * W, Y = v => H - 4 - (v - lo) / (hi - lo) * (H - 12);
+  let d = `M0 ${Y(points[0]).toFixed(1)}`;
+  for (let i = 1; i < points.length; i++) { const xm = (X(i - 1) + X(i)) / 2; d += ` C${xm.toFixed(1)} ${Y(points[i - 1]).toFixed(1)} ${xm.toFixed(1)} ${Y(points[i]).toFixed(1)} ${X(i).toFixed(1)} ${Y(points[i]).toFixed(1)}`; }
+  const at = mark == null ? "" : `<circle cx="${(mark * W).toFixed(1)}" cy="${Y(points[Math.round(mark * (points.length - 1))]).toFixed(1)}" r="4.5" fill="var(--c2)" stroke="#fff" stroke-width="2"/>`;
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2)" stop-opacity=".35"/><stop offset="1" stop-color="var(--c2)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#spark-fill)"/><path d="${d}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${at}</svg>`;
+}
+// A small tinted squircle icon. tone: 1 transit, 2 food/weather/money, 3 sights/alerts, 4 everything else.
+const gi = (name, tone = 4, size = "") => `<span class="gi ${size}" style="--b:var(--c${tone})">${icon(name)}</span>`;
+const UPDATE_LOOK = { Brief: ["sun", 2, "Brief"], Alert: ["flag", 3, "Alert"], Info: ["compass", 1, "Info"] };
+
+function updateCard(row, view, unread) {
+  const kind = updateKind(row), [ic, tone] = UPDATE_LOOK[kind];
+  const when = row.date ? (row.date === view.date ? "Today" : niceDate(row.date)) : "";
+  return `<article class="upd glass${kind === "Alert" ? " is-alert" : ""}">
+    <div class="upd-h">${gi(ic, tone, "sm")}<span class="tag" style="--b:var(--c${tone})">${kind}</span>${unread ? `<span class="new">New</span>` : ""}<span class="when">${esc(when)}</span></div>
+    <h3>${esc(updateTitle(row))}</h3><p>${esc(row.detail)}</p>
+    <div class="upd-f"><span class="muse"><b>M</b>From Muse</span>${external(row.url, "Source", "link")}</div></article>`;
+}
+
+function liveDashboard(view) {
+  const { data, date, time, finance, demo } = view;
+  const plan = activeActivities(view.day, data.contingencies, view.demoPlan);
+  const { scheduledDay: day } = plan;
+  const { trip } = data;
+  const place = view.here?.place ?? trip.destinations.find(p => date >= p.from && date <= p.to);
+  const weather = data.weather.find(row => row.destination === place?.id);
+  const dayIndex = data.days.findIndex(d => d.date === date);
+  const hour = minutes(time) / 60;
+  const [hello, helloJa] = hour < 5 || hour >= 18 ? ["Good evening", "こんばんは"] : hour < 12 ? ["Good morning", "おはよう"] : ["Good afternoon", "こんにちは"];
+  const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
+  const brief = data.advisories.find(row => row.status !== "Resolved" && updateKind(row) === "Brief" && row.date === date);
+  const updates = currentUpdates(data, date, "live");
+  const seen = view.seenUpdates ?? [];
+  const unread = updates.filter(row => !seen.includes(row.id)).length;
+
+  // Up next: progress from the previous stop to the next one
+  const timed = plan.activities.filter(a => /^\d{2}:\d{2}$/.test(a.time));
+  const index = chooseNextActivity(plan.activities, time);
+  const item = plan.activities[index];
+  const prev = [...timed].reverse().find(a => a.time < time);
+  const progress = item && prev ? (minutes(time) - minutes(prev.time)) / Math.max(1, minutes(item.time) - minutes(prev.time)) : .06;
+  const leave = leaveBy(brief?.detail);
+  const stop = item && (day.stops ?? []).find(s => [s.name, s.jp].some(n => n && item.title.includes(n)));
+  const route = stop ? `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(`${stop.jp || stop.name}駅`)}` : "";
+  const done = timed.filter(a => a.time < time).length;
+
+  // Money
+  const spent = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
+  const perDay = data.finance.budgetSgd ? data.finance.budgetSgd / data.days.length : 0;
+  const whole = amount => money(Math.round(amount)).replace(/\.00$/, "");
+
+  // Weather curve through the day, with a dot at "now"
+  const hourly = (weather?.hourly ?? []).filter(h => Number.isFinite(h.temp));
+  const span = hourly.length > 1 ? [minutes(hourly[0].time), minutes(hourly.at(-1).time)] : null;
+  const mark = span ? Math.max(0, Math.min(1, (minutes(time) - span[0]) / Math.max(1, span[1] - span[0]))) : null;
+
+  const next = data.days.find(d => offset(d.date, date) === 1);
+  const first = next?.activities?.find(a => /^\d{2}:\d{2}$/.test(a.time));
+  const stay = dayBookings(data.bookings, day).find(row => row.type === "Stay");
+  const country = view.here?.country === "CN" ? "CN" : "JP";
+  const stops = [...trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from)));
+  const action = (href, ic, tone, label, extra = "") => `<a class="act glass" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${gi(ic, tone, "sm")}${label}${extra}</a>`;
+
+  return `<section class="greet" aria-label="Today">
+      <p class="greet-hello"><span lang="ja">${helloJa}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
+      <h1>You’re in <em>${esc(place?.name ?? day.place)}</em>${place?.jp ? ` <span lang="ja">${esc(place.jp)}</span>` : ""}</h1>
+      <p class="greet-tag">Day ${dayIndex + 1} of ${data.days.length} · ${esc(day.title)}</p>
+    </section>
+    ${item ? `<a class="now glass" href="#${dayPath(day.date)}">
+      <span class="ringwrap">${ringSvg(progress, 60, 5, "var(--accent)")}${gi("train", 1, "sm")}</span>
+      <span class="now-main"><span class="k">Up next · ${esc(item.time)}</span><span class="t">${esc(item.title)}</span></span>
+      ${leave && leave >= time ? `<span class="cd"><small>Leave by</small>${esc(leave)}</span>` : `<span class="cd">${esc(inTime(time, item.time).replace(/^in /, ""))}<small>to go</small></span>`}</a>` : ""}
+    <div class="actions" aria-label="Trip actions">
+      ${action(`#intel`, "flag", 3, "Trip Updates", unread ? `<b class="count">${unread}</b>` : "")}
+      ${route ? action(route, "train", 1, `Route to ${esc(stop.name)}`) : ""}
+      ${action(`#${dayPath(day.date)}`, "calendar", 3, "Today’s plan")}
+      ${action(`#${dayRoute("bookings", day.date)}`, "ticket", 1, "Bookings")}
+      ${demo ? `<button type="button" class="act glass" data-compose="expense">${gi("plus", 2, "sm")}Log expense</button>` : action("#wallet", "wallet", 2, "Wallet")}
+    </div>
+    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><b>M</b>Muse</span>${link("intel", "All")}</span></div>
+      <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
+      : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates for today. Muse posts briefs and alerts here.</small></span></p>`}
+    <div class="widgets">
+      <a class="widget glass" href="#${place ? recordRoute("weather", place.id) : "weather"}">
+        <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}</span>
+        ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${Number.isFinite(weather.low) ? `${Math.round(weather.low)}°/${Math.round(weather.high)}°` : ""}</small></span>
+          ${hourly.length > 1 ? sparkline(hourly.map(h => h.temp), mark) : Number.isFinite(weather.low) && weather.high > weather.low
+            ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}<span class="ws">${esc(weather.condition)}${demo ? " · sample" : ""}</span>` : `<span class="wv">—</span><span class="ws">No forecast yet</span>`}</a>
+      <a class="widget glass" href="#wallet">
+        <span class="wl">${gi("wallet", 2, "sm")}Spent today</span>
+        <span class="w-split"><span class="ringwrap sm">${ringSvg(perDay ? spent / perDay : 0, 62, 8, spent > perDay ? "var(--c3)" : "var(--c1)")}<b>${perDay ? Math.round(spent / perDay * 100) : 0}%</b></span>
+          <span><span class="wv md">${whole(spent)}</span><span class="ws">of ${whole(perDay)}/day</span></span></span>
+        <span class="ws">${esc(settlementText(view))}</span></a>
+      <a class="widget glass" href="#${dayPath(day.date)}">
+        <span class="wl">${gi("calendar", 3, "sm")}Today’s plan</span>
+        <span class="wv">${done}<small> / ${timed.length} stops</small></span>
+        <span class="bar"><i style="width:${timed.length ? Math.round(done / timed.length * 100) : 0}%"></i></span>
+        <span class="ws">${item ? `Next at ${esc(item.time)}` : "All done today"}</span></a>
+      <a class="widget glass" href="#itinerary">
+        <span class="wl">${gi("pin", 4, "sm")}Trip</span>
+        <span class="wv">${dayIndex + 1}<small> / ${data.days.length} days</small></span>
+        <span class="days">${data.days.map(d => `<i class="${d.date < date ? "past" : d.date === date ? "today" : ""}"></i>`).join("")}</span>
+        <span class="ws">${data.days.length - dayIndex - 1} days to go</span></a>
+      <section class="widget glass wide" aria-label="Your route">
+        <span class="wl">${gi("compass", 1, "sm")}Your route</span>
+        <ol class="stepper">${stops.map(p => `<li class="${date > p.to ? "is-past" : date >= p.from ? "is-now" : ""}"><i></i><span lang="ja">${esc(p.jp ?? "")}</span><small>${esc(p.name)}</small></li>`).join("")}</ol></section>
+      ${next ? `<a class="widget glass wide" href="#${dayPath(next.date)}">
+        <span class="wl">${gi("calendar", 4, "sm")}Tomorrow · ${niceDate(next.date, { weekday: "short", day: "numeric", month: "short" })}</span>
+        <span class="w-title">${esc(next.place)}${next.jp ? ` <span lang="ja">${esc(next.jp)}</span>` : ""}</span>
+        ${first ? `<span class="ws"><b>${esc(first.time)}</b> ${esc(first.title)}</span>` : ""}</a>` : ""}
+      ${stay ? `<details class="widget glass wide"><summary><span class="wl">${gi("home", 4, "sm")}Tonight’s stay<em>Show driver</em></span>
+        <span class="w-title">${esc(stay.title)}</span></summary>
+        <div class="staff-text">${stay.address ? `<p>${esc(stay.address)}</p>` : ""}${external(mapUrl(stay.address || stay.title), "Open in Maps", "pin")}</div></details>` : ""}
+      <details class="widget glass sos"><summary><span class="wl">${gi("flag", 3, "sm")}Emergency</span>
+        <span class="wv sos-n">${EMERGENCY[country][0][1]}</span><span class="ws">${country === "CN" ? "China" : "Japan"} · tap for all</span></summary>
+        <div class="emergency">${EMERGENCY[country].map(([label, number]) => `<a href="tel:${number}"><b>${number}</b><span>${label}</span></a>`).join("")}</div></details>
+      <a class="widget glass" href="#desk"><span class="wl">${gi("ask", 1, "sm")}Tomo 友</span>
+        <span class="w-title">Ask anything about today</span><span class="ws">Answers with sources</span></a>
+    </div>
+    ${section("Today’s journey", `<div class="journey-body">${timeline(plan.activities, index)}${plan.activities.length ? "" : empty("No activities on this date.")}</div>`, link(dayPath(day.date), "Full day plan"))}
+    ${syncLine(view)}`;
+}
+
+const EMERGENCY = {
+  JP: [["Police", "110"], ["Fire & ambulance", "119"]],
+  CN: [["Police", "110"], ["Ambulance", "120"], ["Fire", "119"]],
+};
+
+function syncLine(view) {
+  if (view.demo) return `<p class="sync-line">Sample data</p>`;
+  const at = view.sync?.loadedAt ? new Intl.DateTimeFormat("en-GB", { timeZone: view.here?.tz, hour: "2-digit", minute: "2-digit" }).format(new Date(view.sync.loadedAt)) : "";
+  return `<p class="sync-line">${view.sync?.fresh ? "Live" : "Saved copy"}${at ? ` · fetched ${at} ${esc(view.here?.zone ?? "")}` : ""} · works offline
+    <button type="button" class="text-button" data-refresh-now>Get latest</button></p>`;
+}
+
 function overview(view) {
+  if (view.phase === "live") return liveDashboard(view);
   const { data, date, phase, day: originalDay, demo, finance, preview, time } = view;
   const plan = activeActivities(originalDay, data.contingencies, view.demoPlan);
   const { scheduledDay: day } = plan;
@@ -1393,6 +1768,9 @@ function overview(view) {
   const phaseLabel = phase === "pre" ? "Planning" : phase === "post" ? "Trip complete" : outbound ? "Outbound transit"
     : returnTransit ? "Return transit" : japanDeparture ? "Leaving Japan" : "In Japan";
   const tripLabel = `${niceDate(trip.start)} — ${niceDate(trip.end)}`;
+  const live = false; // trip days use liveDashboard()
+  const updatesHtml = phase === "post" ? "" : `<div class="widgets">${updatesWidget(view, true)}</div>`;
+  const dailyBudget = 0, doneCount = 0;
   const headline = phase === "pre" ? "Japan <em>awaits.</em>" : phase === "post" ? "Until <em>next time.</em>"
     : returnTransit || japanDeparture ? "On the way <em>home.</em>" : outbound ? "On the way <em>to Japan.</em>" : "Good day, <em>Japan.</em>";
   const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.map(place => esc(place.name)).join(" · ");
@@ -1412,12 +1790,6 @@ function overview(view) {
     <div class="date-tile"><b>${day.date.slice(-2)}</b><span>${niceDate(day.date, {month:"short"})}</span></div>
     <div><h3>${timelineTitle}</h3><p>${planTitle === day.title ? niceDate(day.date, {weekday: "long"}) : esc(day.place)}</p></div>${badge(statusForPlan(view, plan.active))}</div>
     ${timeline(plan.activities, nextItem)}${plan.activities.length ? "" : empty("No activities on this date.")}</div>`, link(planRoute, "Full day plan"));
-  const briefing = section("Trip briefing", `<div class="brief"><div class="brief-icon">${icon("flag")}</div>
-    <div><strong>${activeUpdates(data).length ? `${activeUpdates(data).length} Trip Update${activeUpdates(data).length === 1 ? "" : "s"}` : "Contingency plans"}</strong>
-    <p>${data.contingencies.length} alternatives available to review</p></div>${link("intel", "Review")}</div>
-    <div class="brief"><div class="brief-icon">${icon(phase === "post" ? "book" : "ticket")}</div>
-    <div><strong>${phase === "post" ? "Trip journal" : "Trip bookings"}</strong>
-    <p>${phase === "post" ? "Save your trip memories" : `${data.bookings.length} flight and stay records`}</p></div>${link(phase === "post" ? "journal" : "bookings", "Open")}</div>`);
   const wallet = section("Travel wallet", `<div class="wallet-mini"><span>Remaining ${demo ? "demo " : ""}budget</span>
     <strong>${money(finance.remainingSgd)}</strong><progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
     <div class="wallet-caption"><p>${esc(settlementText(view))}</p>${budget ? `<span>${usage}% used</span>` : ""}</div></div>`, link("wallet", "Open wallet"));
@@ -1429,7 +1801,7 @@ function overview(view) {
       ${phase === "post" ? navButton("journal", "Journal", "book") : phase === "pre" ? navButton("tasks", "Checklist", "check") : stay ? navButton(recordRoute("weather", stay.id), "Weather", "sun") : ""}
       ${demo && phase === "live" ? composeButton("expense", "Log expense") : ""}
     </div>
-    <div class="feature-grid" data-phase="${phase}"><section class="hero">
+    ${`<div class="feature-grid" data-phase="${phase}"><section class="hero">
       <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em>/g, "")}">${headline}</h1>
       <p class="hero-destinations">${heroDetail}</p>${phase === "pre" ? navButton(planRoute, "Open itinerary", "calendar") : ""}</div>
       <span class="hero-credit">${icon("pin")} Lake Kawaguchiko · Illustration</span>
@@ -1439,15 +1811,17 @@ function overview(view) {
       <div class="board-stat"><strong>${board[0]}</strong><span>${board[1]}</span></div>
       <a class="board-next" href="#${phase === "post" ? "wallet" : phase === "pre" && nextBooking?.id ? recordRoute("bookings", nextBooking.id) : planRoute}">
         <div><span>${leadLabel}</span><strong>${esc(leadTitle)}</strong><small>${esc(leadDetail)}</small></div>${icon("next")}</a>
-    </section></div>
-    <div class="metrics" aria-label="Trip shortcuts">
+    </section></div>${updatesHtml}`}
+    <div class="metrics" aria-label="${live ? "Today at a glance" : "Trip shortcuts"}">
       ${stay ? metric(recordRoute("weather", stay.id), "sun", `${esc(stay.name)} weather`, weather ? `${weather.temp}°C` : "Unavailable",
-        weather ? `${esc(weather.condition)}${demo ? " · Sample" : ""}` : "Forecast unavailable") : metric(dayRoute("transport", day.date), "train", "Transport", "Today’s route", "Open transfer details")}
-      ${metric("wallet", "wallet", phase === "live" ? "Spent today" : "Trip spending", money(phase === "live" ? todaySpent : finance.totalSgd), demo ? "Demo expenses" : budget ? `${usage}% of budget` : "Shared ledger")}
-      ${metric("tasks", "check", "Trip checklist", `${pending} open`, pending ? "View planning tasks" : "Checklist complete")}
+        weather ? `${live && Number.isFinite(weather.high) ? `${Math.round(weather.high)}° / ${Math.round(weather.low)}° · ` : ""}${esc(weather.condition)}${demo ? " · Sample" : ""}` : "Forecast unavailable") : metric(dayRoute("transport", day.date), "train", "Transport", "Today’s route", "Open transfer details")}
+      ${metric("wallet", "wallet", phase === "live" ? "Spent today" : "Trip spending", money(phase === "live" ? todaySpent : finance.totalSgd), live && dailyBudget ? `of ${money(Math.round(dailyBudget)).replace(/\.00$/, "")}/day` : demo ? "Demo expenses" : budget ? `${usage}% of budget` : "Shared ledger")}
+      ${live ? metric(planRoute, "calendar", "Today’s plan", `${doneCount}<small> / ${plan.activities.length}</small>`, "Stops done so far")
+        : metric("tasks", "check", "Trip checklist", `${pending} open`, pending ? "View planning tasks" : "Checklist complete")}
     </div>
-    <div class="main-grid overview-grid"><div class="grid-side">${schedule}${briefing}</div>
-      <div class="grid-side">${journeyAtlas(view)}${wallet}</div></div>`;
+    <div class="main-grid overview-grid"><div class="grid-side">${schedule}</div>
+      <div class="grid-side">${journeyAtlas(view)}${wallet}</div></div>
+    ${syncLine(view)}`;
 }
 
 function itinerary(view) {
@@ -1669,7 +2043,7 @@ const tripUpdates = data => [...data.advisories].sort((a, b) =>
 
 function intel(view) {
   const { data } = view;
-  return heading("Travel intelligence", "Trip Updates, alternative plans and shared decisions") +
+  return heading("Trip Updates", "From Muse, plus alternative plans and shared decisions") +
     `<div class="main-grid"><div class="grid-side">${section("Trip Updates", data.advisories.length ? tripUpdates(data).map(row =>
       record(row, external(row.url, "Source"), niceDate(row.date))
         .replace('class="record"', `class="record${row.status === "Resolved" ? " resolved" : ""}"`)).join("") :
@@ -2051,6 +2425,22 @@ function renderSync() {
       `Shared data updated ${new Date(data.updatedAt).toLocaleString("en-GB", { timeZone: here.tz })} ${here.zone}`) : "";
 }
 
+// Trip Updates the traveller has seen on this phone. Opening the Trip Updates screen marks the current ones read.
+const seenKey = "japanOsSeenUpdates";
+function seenUpdates() {
+  try { return JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch { return []; }
+}
+function syncUpdateBadge(view) {
+  if (view.route === "intel") {
+    const ids = currentUpdates(view.data, view.date, view.phase).map(row => row.id);
+    const seen = seenUpdates();
+    if (ids.some(id => !seen.includes(id))) try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...seen, ...ids])].slice(-300))); } catch {}
+  }
+  // Home Screen icon badge (iOS 16.4+ Home Screen apps once notifications are allowed; ignored elsewhere).
+  const count = view.phase === "post" ? 0 : unreadUpdates(view.data, view.date, view.phase, seenUpdates()).length;
+  if (navigator.setAppBadge) (count ? navigator.setAppBadge(count) : navigator.clearAppBadge()).catch(() => {});
+}
+
 function viewState() {
   const now = new Date();
   const here = whereNow(data.trip, data.days, now);
@@ -2078,7 +2468,7 @@ function viewState() {
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
     atlasId, ledgerDate, localExpenseCount: localData.expenses.length, target: routeTarget(),
-    contextDay, filters: filtersByRoute[route],
+    contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: seenUpdates(),
   };
 }
 
@@ -2176,6 +2566,7 @@ function render(keepFocus = false) {
   }
   if (previousRoute === undefined) selectTarget();
   const view = viewState();
+  syncUpdateBadge(view);
   const changed = previousRoute !== view.route;
   const oldDay = previousDay;
   const routeChanged = previousRoute !== undefined && changed;
@@ -2360,6 +2751,10 @@ main.addEventListener("change", event => {
 main.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.hasAttribute("data-refresh-now")) {
+    refresh(true);
+    return;
+  }
   if (button.dataset.jump) {
     jumpTo(document.getElementById(button.dataset.jump));
     return;
@@ -2496,6 +2891,25 @@ function setTheme(theme) {
   themeButton.setAttribute("aria-pressed", theme === "dark");
 }
 setTheme(get("japan-os-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+// Colour theme (palette), chosen in More → Display & data and kept on this phone.
+const PALETTES = [["ai", "藍", "Indigo", ["#2E4A8C", "#4F86B8", "#C2A25A", "#D9472B"]],
+  ["sumi", "墨金", "Ink & gold", ["#23252B", "#5A5E68", "#B8913A", "#C0392B"]],
+  ["yozakura", "夜桜", "Night sakura", ["#2B2550", "#7A5BA8", "#D46A8C", "#E0A3B8"]]];
+const palettePicker = document.querySelector("#palette-picker");
+function setPalette(name) {
+  const pick = PALETTES.some(([key]) => key === name) ? name : "ai";
+  document.documentElement.dataset.palette = pick;
+  if (palettePicker) palettePicker.innerHTML = PALETTES.map(([key, jp, label, dots]) =>
+    `<button type="button" class="pal" data-palette="${key}" aria-pressed="${key === pick}"><span class="dots">${dots.map(c => `<i style="background:${c}"></i>`).join("")}</span><span lang="ja" class="pal-jp">${jp}</span><span>${label}</span></button>`).join("");
+}
+setPalette(get("japan-os-palette"));
+palettePicker?.addEventListener("click", event => {
+  const button = event.target.closest("[data-palette]");
+  if (!button) return;
+  set("japan-os-palette", button.dataset.palette);
+  setPalette(button.dataset.palette);
+  if (data) render(true);
+});
 themeButton.addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   set("japan-os-theme", theme);
@@ -2589,6 +3003,7 @@ refresh();
       <div id="mobile-settings" class="mobile-settings">
         <h2>Display &amp; data</h2>
         <div id="mobile-options"></div>
+        <div id="palette-picker" class="pals" role="group" aria-label="Colour theme"></div>
         <p id="data-note" class="data-note"></p>
       </div>
       <div class="sidebar-foot"><span lang="ja" class="serial">日本の冬</span><span id="source-caption">Connecting…</span></div>
