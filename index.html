@@ -981,6 +981,7 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .greet { padding: 6px 4px 14px; }
 .greet-hello { margin: 0; font: 600 .84rem/1.3 var(--font-body); letter-spacing: .01em; color: var(--color-muted); }
 .greet-hello span { color: var(--accent); }
+.greet h1 span { white-space: nowrap; }
 .greet h1 { margin: 8px 0 0; font: 400 2.6rem/1 var(--font-display); letter-spacing: -.025em; color: var(--color-ink); }
 .greet h1 em { font-style: italic; color: var(--accent); }
 .greet h1 span { font: 700 1.05rem/1 var(--font-body); color: var(--color-muted); letter-spacing: .06em; vertical-align: .55em; }
@@ -1737,7 +1738,10 @@ function mountDesk(root, view) {
 // Tickets 切符: a Flight or Ticket booking whose title is "From → To" and whose detail has "07:35 → 09:10".
 // Japanese after a station name becomes the sign text, "Reservation 123" becomes tap-to-copy, "Label: https://…" in notes becomes a link.
 // The vehicles are our own 3D renders (design/vehicles/).
-const AIRPORTS = { SIN: ["Singapore", "シンガポール"], PVG: ["Shanghai", "上海"], NRT: ["Tokyo Narita", "成田"], KIX: ["Osaka Kansai", "関西"], PEK: ["Beijing", "北京"] };
+const AIRPORTS = { SIN: "Singapore", PVG: "Shanghai", NRT: "Tokyo Narita", KIX: "Osaka Kansai", PEK: "Beijing" };
+// Cards are written in Japanese. Anything you show outside Japan (China hotels, flights leaving Singapore or China) is swapped to Chinese.
+const CHINESE = { 航空券: "机票", 便名: "航班", 出発: "出发", 到着: "到达", 発: "发", 着: "到", 使用済: "已使用", 予約番号: "预订号", 宿泊券: "酒店预订", 宿: "酒店", 住所: "地址", 宿泊済: "已入住" };
+const inChinese = html => html.replace(/lang="ja"([^>]*)>([^<]*)</g, (_, rest, text) => `lang="zh-CN"${rest}>${CHINESE[text] ?? text.replace("泊", "晚")}<`);
 const openTickets = new Set();
 
 const KINDS = {
@@ -1754,8 +1758,8 @@ function ticketOf(row) {
   if (!times || ends.length !== 2 || !kind) return null;
   const stop = (text, terminal) => {
     const [, name, jp] = text.match(/^(.*?)\s*([぀-ヿ一-鿿].*)?$/);
-    const [city, sign] = AIRPORTS[name] ?? [];
-    return { name: city ? `${city} ${terminal ?? ""}`.trim() : name, jp: city ? name : jp || name, sign };
+    const city = AIRPORTS[name];
+    return { name: city ? `${city} ${terminal ?? ""}`.trim() : name, jp: city ? name : jp || name };
   };
   const links = [];
   const notes = String(row.notes ?? "").replace(/([A-Z][\w &-]*): (https:\/\/\S+)/g, (_, label, url) => { links.push([label, url]); return ""; });
@@ -1795,11 +1799,12 @@ function stayCard(row, { view, collection = false, extra = "" } = {}) {
   if (row.type !== "Stay" || !nights) return "";
   const out = new Date(Date.parse(row.date + "T12:00:00Z") + nights * 864e5).toISOString().slice(0, 10);
   const day = date => niceDate(date, { day: "numeric", month: "short" }), week = date => niceDate(date, { weekday: "short" });
-  return frame(row, { kind: `stay tk-${BUILDINGS[city] ?? "hotel"}`, collection, extra, used: view && out < view.date, stamp: "宿泊済", head: ["宿泊券", "Hotel", `${nights} night${nights === "1" ? "" : "s"}`, `${nights}泊`],
+  const card = frame(row, { kind: `stay tk-${BUILDINGS[city] ?? "hotel"}`, collection, extra, used: view && out < view.date, stamp: "宿泊済", head: ["宿泊券", "Hotel", `${nights} night${nights === "1" ? "" : "s"}`, `${nights}泊`],
     top: `<h3 class="tk-route" style="--n:3"><span><b lang="ja">${CITIES[city] ?? esc(city)}</b><small>${esc(city)}</small></span></h3>`,
     pass: `<p class="tk-times"><span>${day(row.date)}<i>${week(row.date)}</i></span><em></em><span>${day(out)}<i>${week(out)}</i></span></p>
       <dl class="tk-cells"><div><dt><span lang="ja">宿</span> Hotel</dt><dd>${esc(row.title)}</dd></div></dl>${copyBox("住所", "Address", row.address)}`,
     action: row.address ? external(mapUrl(row.address), "Get directions", "pin") : "", info: noteList(row.notes), links: external(row.url, "Open booking", "ticket") });
+  return /^(Shanghai|Beijing)$/.test(city) ? inChinese(card) : card;
 }
 
 const clockMinutes = time => time.slice(0, 2) * 60 + +time.slice(3);
@@ -1808,19 +1813,21 @@ function ticketCard(ticket, { view, collection = false, extra = "" } = {}) {
   const { ja, en, staff } = KINDS[kind];
   const used = view && (row.date < view.date || (row.date === view.date && arr < view.time));
   const open = openTickets.has(row.id);
-  const jaDate = new Intl.DateTimeFormat("ja-JP", { month: "long", day: "numeric", weekday: "short", timeZone: "UTC" }).format(new Date(row.date + "T12:00:00Z"));
+  const japan = kind !== "plane" || /^(NRT|HND|KIX|ITM)$/.test(from.jp);
+  const jaDate = new Intl.DateTimeFormat(japan ? "ja-JP" : "zh-CN", { month: "long", day: "numeric", weekday: "short", timeZone: "UTC" }).format(new Date(row.date + "T12:00:00Z"));
   const long = Math.max(3, from.jp.length, to.jp.length), ride = clockMinutes(arr) - clockMinutes(dep);
   const end = stop => `<span><b lang="ja">${esc(stop.jp)}</b><small>${esc(stop.name)}</small></span>`;
   const time = (value, word) => `<span>${esc(value)}<i lang="ja">${word}</i></span>`;
   const jaCell = ([jp, , value]) => jp === "号車" ? `${parseInt(value)}${jp}` : jp === "座席" ? value.replace(" ", "・") : value.replace(/Hikari ?/, "ひかり").replace(/Nozomi ?/, "のぞみ").replace(/Kodama ?/, "こだま") + (kind === "train" ? "号" : "便");
   const show = staff ? [jaDate, `${dep}発`, `${from.jp} → ${to.jp}`, ...ticket.cells.filter(cell => cell[2]).map(jaCell)] : [];
-  return frame(row, { kind, collection, used, stamp: "使用済", extra, head: [ja, en, niceDate(row.date, { weekday: "short", day: "numeric", month: "short" }), jaDate],
+  const card = frame(row, { kind, collection, used, stamp: "使用済", extra, head: [ja, en, niceDate(row.date, { weekday: "short", day: "numeric", month: "short" }), jaDate],
     top: `<h3 class="tk-route" style="--n:${long}" aria-label="${esc(row.title)}, ${esc(dep)} to ${esc(arr)}">${end(from)}${end(to)}</h3>`,
     pass: `<p class="tk-times">${time(dep, "発")}<em>${kind !== "plane" && ride > 0 ? `${Math.floor(ride / 60)}h ${String(ride % 60).padStart(2, "0")}m` : "local times"}</em>${time(arr, "着")}</p>
       <dl class="tk-cells">${ticket.cells.filter(cell => cell[2]).map(([jp, label, value]) => `<div><dt><span lang="ja">${jp}</span> ${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>${copyBox("予約番号", "Reservation", ticket.code)}`,
     action: external(row.url, "Open ticket", "ticket"),
     info: `${show.length ? `<p class="tk-staff"><small><span lang="ja">${staff}</span> Show to staff</small><span lang="ja">${show.map(part => `<span>${esc(part)}</span>`).join(" ")}</span></p>` : ""}${noteList(ticket.notes)}${ticket.price ? `<p>Paid ${esc(ticket.price)}</p>` : ""}`,
     links: (row.address ? external(mapUrl(row.address), "Where to board", "pin") : "") + ticket.links.map(([name, url]) => external(url, name, "link")).join("") });
+  return japan ? card : inChinese(card);
 }
 
 function toggleTicket(button) {
@@ -1917,7 +1924,7 @@ function heroSlides(view) {
   if (!order.length) return "";
   return `<div class="hero-slides" aria-hidden="true">${order.map((p, i) => `<img class="hero-slide${i ? "" : " is-on"}" src="${COMMONS(CITY_PHOTOS[p.id][0])}" alt="" ${i ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'} decoding="async">`).join("")}</div>
     <div class="hero-credits">${order.map((p, i) => { const [, what, who, licence, file] = CITY_PHOTOS[p.id];
-      return `<a class="hero-credit${i ? "" : " is-on"}" href="https://commons.wikimedia.org/wiki/File:${encodeURI(file)}" target="_blank" rel="noopener noreferrer">${icon("pin")}<b>${esc(p.name)}${p.jp ? ` <span lang="ja">${esc(p.jp)}</span>` : ""}</b><span class="hc-what">· ${esc(what)} · ${esc(who)}, ${licence}</span></a>`; }).join("")}</div>`;
+      return `<a class="hero-credit${i ? "" : " is-on"}" href="https://commons.wikimedia.org/wiki/File:${encodeURI(file)}" target="_blank" rel="noopener noreferrer">${icon("pin")}<b>${esc(p.name)}${p.jp ? ` <span lang="${hanLang(p)}">${esc(p.jp)}</span>` : ""}</b><span class="hc-what">· ${esc(what)} · ${esc(who)}, ${licence}</span></a>`; }).join("")}</div>`;
 }
 
 function journeyAtlas(view) {
@@ -1943,7 +1950,7 @@ function journeyAtlas(view) {
     <div class="atlas-stops" aria-label="Destinations">${destinations.map(place =>
       `<button type="button" data-atlas="${esc(place.id)}" aria-pressed="${place === selected}">${esc(place.name)}</button>`).join("")}</div>
     <div class="atlas-selection" aria-live="polite">
-      <span class="atlas-kanji" lang="ja">${esc(selected.jp)}</span>
+      <span class="atlas-kanji" lang="${hanLang(selected)}">${esc(selected.jp)}</span>
       <div><h3>${esc(selected.name)}</h3><p>${niceDate(selected.from)}${selected.to !== selected.from ? ` – ${niceDate(selected.to)}` : ""} · ${dayCount} ${dayCount === 1 ? "day" : "days"}</p></div>
       ${link(dayPath(selected.from), "See itinerary")}
     </div></section>`;
@@ -1963,6 +1970,9 @@ const updateKind = row => ({ brief: "Brief", alert: "Alert", info: "Info" })[Str
 const updateTitle = row => String(row.title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "");
 const checkedAt = row => String(row.detail ?? "").match(/checked\s+(?:at\s+)?(\d{1,2}:\d{2})(?:\s*(JST|CST|SGT))?/i);
 const leaveBy = text => String(text ?? "").match(/\bleave\b[^.]*?\bby\s+(\d{1,2}:\d{2})/i)?.[1];
+// Japanese only for the Japan part of the trip. Everywhere else (China, and at home before the trip) it's Chinese.
+const hanLang = place => countryOf(place) === "CN" ? "zh-CN" : "ja";
+const greeting = (hour, japan) => hour < 5 || hour >= 18 ? ["Good evening", japan ? "こんばんは" : "晚上好"] : hour < 12 ? ["Good morning", japan ? "おはよう" : "早上好"] : ["Good afternoon", japan ? "こんにちは" : "下午好"];
 const minutes = hhmm => { const [h, m] = String(hhmm).split(":").map(Number); return h * 60 + m; };
 const inTime = (from, to) => {
   const diff = minutes(to) - minutes(from);
@@ -2033,7 +2043,7 @@ function liveDashboard(view) {
   const weather = data.weather.find(row => row.destination === place?.id);
   const dayIndex = data.days.findIndex(d => d.date === date);
   const hour = minutes(time) / 60;
-  const [hello, helloJa] = hour < 5 || hour >= 18 ? ["Good evening", "こんばんは"] : hour < 12 ? ["Good morning", "おはよう"] : ["Good afternoon", "こんにちは"];
+  const [hello, helloHan] = greeting(hour, view.here?.country !== "CN");
   const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
   const brief = data.advisories.find(row => row.status !== "Resolved" && updateKind(row) === "Brief" && row.date === date);
   const updates = currentUpdates(data, date, "live");
@@ -2048,7 +2058,7 @@ function liveDashboard(view) {
   const progress = item && prev ? (minutes(time) - minutes(prev.time)) / Math.max(1, minutes(item.time) - minutes(prev.time)) : .06;
   const leave = leaveBy(brief?.detail);
   const stop = item && (day.stops ?? []).find(s => [s.name, s.jp].some(n => n && item.title.includes(n)));
-  const route = stop ? `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(`${stop.jp || stop.name}駅`)}` : "";
+  const route = stop ? `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(`${stop.jp || stop.name}${view.here?.country === "CN" ? "" : "駅"}`)}` : "";
   const done = timed.filter(a => a.time < time).length;
 
   // Money
@@ -2069,8 +2079,8 @@ function liveDashboard(view) {
   const action = (href, ic, tone, label, extra = "") => `<a class="act glass" href="${href}"${href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${gi(ic, tone, "sm")}${label}${extra}</a>`;
 
   return `<section class="greet" aria-label="Today">
-      <p class="greet-hello"><span lang="ja">${helloJa}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
-      <h1>You’re in <em>${esc(place?.name ?? day.place)}</em>${place?.jp ? ` <span lang="ja">${esc(place.jp)}</span>` : ""}</h1>
+      <p class="greet-hello"><span lang="${hanLang(view.here?.place)}">${helloHan}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
+      <h1>You’re in <em>${esc(place?.name ?? day.place)}</em>${place?.jp ? ` <span lang="${hanLang(place)}">${esc(place.jp)}</span>` : ""}</h1>
       <p class="greet-tag">Day ${dayIndex + 1} of ${data.days.length} · ${esc(day.title)}</p>
     </section>
     ${item ? `<a class="now glass" href="#${dayPath(day.date)}">
@@ -2108,7 +2118,7 @@ function liveDashboard(view) {
       ${atlasWidget(view)}
       ${next ? `<a class="widget glass wide" href="#${dayPath(next.date)}">
         <span class="wl">${gi("calendar", 4, "sm")}Tomorrow · ${niceDate(next.date, { weekday: "short", day: "numeric", month: "short" })}</span>
-        <span class="w-title">${esc(next.place)}${next.jp ? ` <span lang="ja">${esc(next.jp)}</span>` : ""}</span>
+        <span class="w-title">${esc(next.place)}${next.jp ? ` <span lang="${hanLang(placeOn(trip.destinations, next.date))}">${esc(next.jp)}</span>` : ""}</span>
         ${daySteps(next.activities)}</a>` : ""}
       ${stay ? `<details class="widget glass wide"><summary><span class="wl">${gi("home", 4, "sm")}Tonight’s stay<em>Show driver</em></span>
         <span class="w-title">${esc(stay.title)}</span></summary>
@@ -2148,7 +2158,7 @@ function weatherWidget(view, place) {
   const mark = span && view.phase === "live" ? Math.max(0, Math.min(1, (minutes(view.time) - span[0]) / Math.max(1, span[1] - span[0]))) : null;
   const range = weather && Number.isFinite(weather.low) && weather.high > weather.low;
   return `<a class="widget glass w-weather" href="#${place ? recordRoute("weather", place.id) : "weather"}">
-    <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}${place?.jp ? ` <span lang="ja" class="wl-jp">${esc(place.jp)}</span>` : ""}${weather && Number.isFinite(weather.high) ? wb(`H ${Math.round(weather.high)}°`) : ""}</span>
+    <span class="wl">${gi(weatherIcon(weather?.condition), 2, "sm")}${esc(place?.name ?? "Weather")}${place?.jp ? ` <span lang="${hanLang(place)}" class="wl-jp">${esc(place.jp)}</span>` : ""}${weather && Number.isFinite(weather.high) ? wb(`H ${Math.round(weather.high)}°`) : ""}</span>
     ${weather ? `<span class="wv">${Math.round(weather.temp)}°<small> ${range ? `${Math.round(weather.low)}° / ${Math.round(weather.high)}°` : ""}</small></span>
       ${hourly.length > 1 ? sparkline(hourly.map(h => h.temp), mark) : range
         ? `<span class="temp-range"><i style="left:${Math.round(Math.max(0, Math.min(1, (weather.temp - weather.low) / (weather.high - weather.low))) * 100)}%"></i></span>` : ""}
@@ -2200,7 +2210,7 @@ function preDashboard(view) {
   const { trip } = data;
   const first = data.days[0];
   const hour = minutes(time) / 60;
-  const [hello, helloJa] = hour < 5 || hour >= 18 ? ["Good evening", "こんばんは"] : hour < 12 ? ["Good morning", "おはよう"] : ["Good afternoon", "こんにちは"];
+  const [hello, helloHan] = greeting(hour, false);
   const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
   const daysLeft = Math.max(0, offset(trip.start, date));
   const updates = currentUpdates(data, date, "pre");
@@ -2215,7 +2225,7 @@ function preDashboard(view) {
   const action = (href, ic, tone, label, extra = "") => `<a class="act glass" href="${href}">${gi(ic, tone, "sm")}${label}${extra}</a>`;
 
   return `<section class="greet" aria-label="Today">
-      <p class="greet-hello"><span lang="ja">${helloJa}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
+      <p class="greet-hello"><span lang="zh-CN">${helloHan}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
       <h1>${daysLeft ? `<em>${daysLeft} ${daysLeft === 1 ? "day" : "days"}</em> to Japan` : `Departing <em>today</em>`} <span lang="ja">日本</span></h1>
       <p class="greet-tag">${esc(niceDate(trip.start, { day: "numeric", month: "short" }))} – ${esc(niceDate(trip.end, { day: "numeric", month: "short" }))} · ${data.days.length} days · ${stops.map(p => esc(p.name)).join(" · ")}</p>
     </section>
@@ -2377,7 +2387,7 @@ function itinerary(view) {
     </div>
     <section class="day-cover"><div><p class="date-label">${dateLong(day.date)} · <span>Day ${dayIndex + 1} of ${data.days.length}</span></p>
     <h2>${esc(day.title)}</h2><p class="day-place">${icon("pin")}${esc(day.place)}</p></div>
-    ${badge(statusForPlan(view, active))}${day.jp ? `<span class="day-kanji" lang="ja" aria-hidden="true">${esc(day.jp)}</span>` : ""}</section>
+    ${badge(statusForPlan(view, active))}${day.jp ? `<span class="day-kanji" lang="${hanLang(placeOn(data.trip.destinations, day.date))}" aria-hidden="true">${esc(day.jp)}</span>` : ""}</section>
     <div class="day-actions" aria-label="For this day">
       ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
       ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
@@ -2907,7 +2917,7 @@ function tripGlance(snapshot) {
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
   const index = days.findIndex(day => day.date === today);
   const countdown = today < trip.start ? `${daysBetween(today, trip.start)} days to go` :
-    index >= 0 ? `Day ${index + 1}/${days.length}` : "おかえり · home";
+    index >= 0 ? `Day ${index + 1}/${days.length}` : "欢迎回家 · home";
   const cityFor = text => {
     const hits = (trip.destinations || []).map(d => [d, String(text || "").toLowerCase().lastIndexOf(String(d.name).toLowerCase())])
       .filter(([, at]) => at >= 0).sort((a, b) => b[1] - a[1]);
@@ -3031,7 +3041,7 @@ function mountAtlas(view) {
     L.polyline(arc, { color: "#fff", weight: 6, opacity: dark ? .25 : .9, interactive: false }).addTo(map);
     L.polyline(arc, { color: "#d9472b", weight: 2.5, dashArray: "6 6", interactive: false }).addTo(map);
     const markers = places.map((p, i) => L.marker(pts[i], { keyboard: false, icon: L.divIcon({ className: "atlas-marker", iconSize: [30, 30], iconAnchor: [15, 15],
-      html: `<button type="button" data-atlas="${esc(p.id)}" aria-label="Show ${esc(p.name)}"><b>${i + 1}</b><span>${esc(p.name)}<small lang="ja">${esc(p.jp || "")}</small></span></button>` }) }).addTo(map));
+      html: `<button type="button" data-atlas="${esc(p.id)}" aria-label="Show ${esc(p.name)}"><b>${i + 1}</b><span>${esc(p.name)}<small lang="${p.country === "CN" ? "zh-CN" : "ja"}">${esc(p.jp || "")}</small></span></button>` }) }).addTo(map));
     map.fitBounds(L.latLngBounds(pts), { padding: [46, 46] });
     atlas = { map, node, key, dark, markers, places };
     map.on("zoomend moveend resize", placeAtlasLabels);
@@ -3589,7 +3599,7 @@ refresh();
         <div id="palette-picker" class="pals" role="group" aria-label="Colour theme"></div>
         <p id="data-note" class="data-note"></p>
       </div>
-      <div class="sidebar-foot"><span lang="ja" class="serial">日本の冬</span><span id="source-caption">Connecting…</span></div>
+      <div class="sidebar-foot"><span class="serial">日本 · 冬</span><span id="source-caption">Connecting…</span></div>
     </aside>
     <div class="workspace">
       <header class="topbar">
