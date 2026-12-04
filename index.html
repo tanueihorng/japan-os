@@ -787,95 +787,34 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 /* Trip Updates: resolved ones step back */
 .record.resolved { opacity: .55; }
 
-/* Tomo 友 · trip assistant (B-06). Loads after glass.css. Chat tuned for iPhone 17 Pro Max. */
-.desk-jp { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 500; font-size: .62em; color: var(--color-red); margin-left: .2em; }
-.panel.desk { display: flex; flex-direction: column; height: max(420px, calc(100dvh - 300px)); padding: 0; overflow: hidden; }
-@media (min-width: 900px) { .panel.desk { height: max(480px, calc(100dvh - 220px)); } }
-.desk-thread { flex: 1; min-height: 0; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 8px; overflow-y: auto; }
-.desk-empty p { color: var(--color-muted); line-height: 1.5; margin: 0 0 14px; }
-.desk-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
-.desk-chip {
-  font: 600 .88rem/1.25 var(--font-body); color: var(--color-ink); text-align: left; padding: 10px 14px; border-radius: 18px;
-  background: var(--glass); background-image: var(--glass-sheen); border: 1px solid var(--glass-edge);
-  box-shadow: inset 0 1px 0 var(--glass-rim), 0 6px 16px -10px rgba(22, 34, 44, .35); cursor: pointer;
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-}
-.desk-chip:active { transform: scale(.97); }
-.desk-msg { max-width: 88%; padding: 11px 14px; border-radius: 20px; line-height: 1.5; font-size: .95rem; overflow-wrap: anywhere; }
-.desk-msg p { margin: 0; }
-.desk-msg p + p, .desk-msg p + ul, .desk-msg ul + p { margin-top: 8px; }
-.desk-msg ul { margin: 6px 0 0; padding-left: 1.15em; }
-.desk-msg li + li { margin-top: 4px; }
-.desk-user {
-  align-self: flex-end; color: #fff; background-color: var(--color-red); background-image: var(--glass-sheen);
-  border-bottom-right-radius: 6px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 18px -12px var(--color-red);
-}
-:root[data-theme="dark"] .desk-user { color: #2a120c; }
-.desk-answer {
-  align-self: flex-start; color: var(--color-ink); background: var(--glass-strong); border: 1px solid var(--glass-edge);
-  border-bottom-left-radius: 6px; box-shadow: inset 0 1px 0 var(--glass-rim), 0 10px 24px -16px rgba(22, 34, 44, .4);
-}
-.desk-sources { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-line); font-size: .85rem; }
-.desk-sources summary { cursor: pointer; color: var(--color-muted); font-weight: 600; }
-.desk-sources ul { padding-left: 1.1em; }
-.desk-thinking { display: flex; align-items: center; gap: 5px; color: var(--color-muted); font-size: .88rem; }
-.desk-thinking span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-red); animation: desk-dot 1.2s infinite ease-in-out; }
-.desk-thinking span:nth-child(2) { animation-delay: .15s; }
-.desk-thinking span:nth-child(3) { animation-delay: .3s; margin-right: 6px; }
-@keyframes desk-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-@media (prefers-reduced-motion: reduce) { .desk-thinking span { animation: none; opacity: .7; } }
-.desk-error { margin: 0; color: var(--color-red); font-weight: 600; font-size: .9rem; }
-.desk-form {
-  flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px;
-  border-top: 1px solid var(--color-line); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-}
-.desk-form textarea {
-  flex: 1; min-width: 0; resize: none; max-height: 140px; font: 16px/1.4 var(--font-body); color: var(--color-ink);
-  padding: 11px 14px; border-radius: 22px; border: 1px solid var(--glass-edge); background: var(--glass-strong);
-}
-.desk-form textarea:focus-visible { outline: 2px solid var(--color-red); outline-offset: 1px; }
-.desk-send { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; flex: none; }
-.desk-send[disabled] { opacity: .45; }
+/* Tomo · trip assistant (B-06). The page itself is the chat; the question box floats above the bottom bar. */
+.desk { max-width: 720px; margin: 0 auto; } .desk :is(h2, p, ul) { margin: 0; } .desk button { font: inherit; color: inherit; cursor: pointer; }
+.desk-start { padding-top: 4px; text-align: center; } .desk-start > .tomo { width: 148px; margin: 0 auto; display: block; animation: tomo-up .6s cubic-bezier(.2, 1.3, .4, 1); }
+.desk-start h2 { margin-top: 12px; font: 600 1.7rem/1.2 var(--font-ui); letter-spacing: -.03em; } .desk-start > p { margin-top: 4px; color: var(--color-muted); }
+.desk-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.desk-asks button { display: grid; gap: 8px; align-content: end; min-height: 152px; padding: 14px; overflow: hidden; border: 0; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); text-align: left; font-weight: 600; line-height: 1.3; } .desk-asks button:active { transform: scale(.97); }
+.desk-asks i { height: clamp(84px, 13dvh, 128px); margin-inline: -14px; background: var(--art) / contain no-repeat; } .desk-asks span { min-height: 2.6em; display: grid; align-content: start; }
 
-/* v1.15 preview · shadcn-style chat parts */
-.desk-avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 600 .95rem/1 "Hiragino Mincho ProN", "Yu Mincho", serif;
-  color: #fff; background: var(--accent, var(--color-red)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent, var(--color-red)) 20%, transparent); }
-.desk-hello { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
-.desk-hello .desk-avatar { width: 40px; height: 40px; font-size: 1.15rem; }
-.desk-hello h2 { margin: 0 0 4px; font: 650 1.05rem/1.2 var(--font-body); letter-spacing: -.01em; }
-.desk-hello p { margin: 0; font-size: .88rem; }
-.desk-suggestions { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.desk-chip { display: flex; align-items: center; gap: 10px; border-radius: 12px; padding: 12px 14px; font-weight: 550; }
-.desk-chip svg { flex: none; width: 17px; height: 17px; color: var(--color-muted); }
-.desk-turn { display: flex; gap: 10px; align-items: flex-start; max-width: 94%; }
-.desk-body { display: grid; gap: 6px; min-width: 0; }
-.desk-name { font: 600 .76rem/1.2 var(--font-body); color: var(--color-muted); }
-.desk-turn .desk-answer { max-width: none; border-radius: 4px 16px 16px 16px; }
-.desk-sources { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
-.desk-source { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border-radius: 999px; font: 600 .74rem/1.4 var(--font-body);
-  color: var(--color-ink); text-decoration: none; border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); background: var(--glass); }
-.desk-source b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: .66rem; color: var(--color-panel, #fff); background: var(--color-ink); }
-.desk-actions { display: flex; gap: 4px; }
-.desk-ghost { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--color-muted); font: 600 .76rem/1 var(--font-body); cursor: pointer; }
-.desk-ghost:hover { background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); }
-.desk-ghost svg { width: 14px; height: 14px; }
-.desk-skeleton { display: grid; gap: 8px; width: min(260px, 62vw); padding: 12px 14px; border-radius: 4px 16px 16px 16px; background: var(--glass-strong); border: 1px solid var(--glass-edge); }
-.desk-skeleton i { height: 10px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 8%, transparent) 25%, color-mix(in srgb, var(--color-ink) 16%, transparent) 50%, color-mix(in srgb, var(--color-ink) 8%, transparent) 75%);
-  background-size: 200% 100%; animation: desk-shimmer 1.4s linear infinite; }
-.desk-skeleton i:nth-child(2) { width: 85%; } .desk-skeleton i:nth-child(3) { width: 60%; }
-@keyframes desk-shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .desk-skeleton i { animation: none; } }
-.desk-form { display: block; }
-.desk-group { display: grid; border-radius: 18px; border: 1px solid var(--glass-edge); background: var(--glass-strong); overflow: hidden; }
-.desk-group:focus-within { border-color: var(--accent, var(--color-red)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, var(--color-red)) 18%, transparent); }
-.desk-form .desk-group textarea { border: 0; border-radius: 0; background: none; padding: 12px 14px 4px; outline: none; }
-.desk-form .desk-group textarea:focus-visible { outline: none; }
-.desk-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 6px 12px; }
-.desk-hint { display: inline-flex; align-items: center; gap: 5px; font: 600 .72rem/1 var(--font-body); color: var(--color-muted); }
-.desk-hint svg { width: 13px; height: 13px; }
-.desk-send { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; background: var(--color-ink); cursor: pointer; }
-:root[data-theme="dark"] .desk-send { color: #111; }
-.desk-send svg { width: 17px; height: 17px; }
+#desk-thread { display: grid; gap: 18px; } .desk-me { justify-self: end; max-width: 84%; padding: 12px 16px; border-radius: 22px 22px 6px; color: #fff; background: #1b66d0; line-height: 1.4; overflow-wrap: anywhere; scroll-margin-top: calc(env(safe-area-inset-top) + 76px); }
+.desk-tomo > .tomo { display: block; width: 50px; margin: 0 0 -2px 18px; } .desk-answer { padding: 16px 18px; border-radius: 24px; background: var(--pl-card); box-shadow: var(--shadow-d); font-size: 1.03rem; line-height: 1.5; overflow-wrap: anywhere; }
+.desk-answer > :is(p, ul) + :is(p, ul) { margin-top: 10px; } .desk-answer ul { display: grid; gap: 6px; padding-left: 1.15em; list-style: disc; } .desk-answer li::marker { color: var(--accent); }
+.desk-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px -8px -8px 0; } .desk-foot a { max-width: 100%; padding: 8px 12px; border-radius: 99px; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 6%, transparent); font-size: .84rem; line-height: 1.2; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-foot button { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--color-muted); } .desk-foot svg { width: 18px; }
+.desk-wait .tomo { animation: tomo-hop .9s ease-in-out infinite; transform-origin: 50% 100%; } .desk-wait .desk-answer { display: flex; align-items: center; gap: 4px; width: max-content; max-width: 100%; color: var(--color-muted); } .desk-wait i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); animation: desk-dot 1.2s infinite; } .desk-wait i:nth-child(2) { animation-delay: .15s; } .desk-wait i:nth-child(3) { animation-delay: .3s; }
+.desk-error { padding: 14px 18px; border-radius: 22px; background: var(--pl-card); color: var(--c3); font-weight: 600; }
+.desk-new { display: inline-flex; align-items: center; gap: 8px; justify-self: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: none; color: var(--color-muted) !important; font-weight: 600; } .desk-new svg { width: 17px; }
+
+#desk-form { position: sticky; bottom: 20px; z-index: 5; display: flex; align-items: flex-end; gap: 6px; margin-top: 22px; padding: 6px; border-radius: 28px; background: var(--pl-card); box-shadow: 0 0 0 1px var(--hair), 0 14px 34px -12px rgb(16 40 90 / .42); }
+#desk-input { flex: 1; min-width: 0; height: 44px; max-height: 140px; padding: 11px 6px 11px 14px; resize: none; border: 0; outline: 0; background: none; color: var(--color-ink); font: 400 1.03rem/22px var(--font-ui); } #desk-form:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 14px 34px -12px rgb(16 40 90 / .42); }
+.desk .desk-send { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #1b66d0; } .desk-send svg { width: 21px; } .desk-send[disabled] { opacity: .4; }
+@media (min-width: 781px) { .desk-asks { grid-template-columns: repeat(4, minmax(0, 1fr)); } .route-heading:has(+ .desk) { display: none; } }
+@media (max-width: 780px) {
+  .desk { padding-bottom: 84px; } main:has(.desk) + footer { display: none; } .layout:has(.desk) main { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+  #desk-form { position: fixed; inset: auto 12px calc(var(--dock-bottom) + var(--dock-h) + 10px); transition: bottom .34s cubic-bezier(.2, .9, .3, 1); }
+  #desk-form:focus-within { bottom: calc(var(--kb, 0px) + 10px); transition: none; }
+}
+@keyframes tomo-up { from { transform: translateY(30px) scale(.8); opacity: 0; } } @keyframes tomo-hop { 50% { transform: translateY(-6px) scaleY(1.05); } } @keyframes desk-dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tomo, .desk-wait i { animation: none !important; } }
 
 /* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
  * Loads last. Three palettes (More → Display & data): each sets an accent and four related hues
@@ -936,7 +875,7 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .greet h1 span { white-space: nowrap; }
 .greet h1 { margin: 8px 0 0; font: 400 2.6rem/1 var(--font-display); letter-spacing: -.025em; color: var(--color-ink); }
 .greet h1 em { font-style: italic; color: var(--accent); }
-.greet h1 span { font: 700 1.05rem/1 var(--font-body); color: var(--color-muted); letter-spacing: .06em; vertical-align: .55em; }
+.greet h1 span[lang] { font: 700 1.05rem/1 var(--font-body); color: var(--color-muted); letter-spacing: .06em; vertical-align: .55em; }
 .greet-tag { margin: 10px 0 0; font-size: .95rem; color: var(--color-muted); }
 
 /* Up next */
@@ -1289,6 +1228,25 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .wa-ledger li > div { display: grid; } .wa-ledger li > div:last-child { text-align: right; } .wa-ledger li b { font-weight: 600; } .wa-ledger li div span { font-size: .86rem; color: var(--color-muted); } #ledger-empty { padding: 20px 0 6px; color: var(--color-muted); }
 .wa-start { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; } .wa-start .muse-face { width: 44px; height: 44px; } .wa .wa-start p { margin-top: 4px; line-height: 1.45; color: var(--color-muted); }
 
+/* Phones: the page title sits beside the icon, and the bottom bar shrinks to icons while you scroll down. Search sits next to it, in thumb reach. */
+@media (max-width: 780px) {
+  :root { --dock-h: 64px; --dock-bottom: calc(max(env(safe-area-inset-bottom) - 8px, 0px) + 12px); --glide: .34s cubic-bezier(.2, .9, .3, 1); } :root[data-dock-small] { --dock-h: 50px; }
+  .breadcrumbs { gap: 11px; } .breadcrumbs strong { opacity: 1; transform: none; font: 400 1.6rem/1.15 var(--font-display); letter-spacing: -.025em; } .breadcrumbs strong em { font-style: normal; } .breadcrumbs strong span { margin-left: 2px; font: 600 .9rem/1 var(--font-ui); letter-spacing: .03em; color: var(--color-muted); } .breadcrumbs .wide, .greet .wide { display: none; }
+  :is(.route-heading, .greet) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .route-heading p, .greet-hello, .overview-mast { display: none; } .page-heading.route-heading { margin: 0; } .route-heading:has(> .button) { margin-bottom: 12px; justify-content: flex-end; }
+  .greet { padding: 0 4px 10px; } .greet-tag { margin: 0; } main { padding-top: 4px; } main > .home-switch { margin: 18px auto 0; }
+
+  .mobile-dock, .topbar .search-open { bottom: var(--dock-bottom); height: var(--dock-h); min-height: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--pl-card) 96%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .5), 0 0 0 .5px rgb(16 40 90 / .1), 0 12px 32px -8px rgb(16 40 90 / .38); transition: height var(--glide), width var(--glide), right var(--glide), transform var(--glide); }
+  .mobile-dock::before, .search-open::before { content: none; }
+  .mobile-dock { inset-inline: 12px auto; width: calc(100% - 24px - 8px - 64px); padding: 5px; gap: 0; }
+  .topbar .search-open { position: fixed; right: 12px; width: var(--dock-h); flex-basis: auto; color: var(--color-ink); } .topbar .search-open #search-icon svg { width: 23px; height: 23px; } .topbar .tools { position: absolute; }
+  .mobile-dock::after { content: ""; position: absolute; z-index: -1; inset: 5px auto 5px calc(5px + var(--at, 0) * (100% - 10px) / 5); width: calc((100% - 10px) / 5); border-radius: 99px; background: #1b66d0; transition: left .42s cubic-bezier(.3, 1.35, .5, 1); }
+  .mobile-dock a { gap: 4px; min-height: 0; height: 100%; padding: 0; border-radius: 99px; opacity: 1; font: 600 .68rem/1 var(--font-ui); color: var(--color-ink); transition: color .25s; } .mobile-dock a span { height: 11px; transition: height var(--glide), opacity .18s, margin var(--glide); }
+  :root .mobile-dock a[aria-current] { color: #fff; background: none; box-shadow: none; }
+  [data-dock-small] .mobile-dock { width: 264px; } [data-dock-small] .mobile-dock a span { height: 0; margin-top: -4px; opacity: 0; }
+  :root:has(#desk-input:focus) :is(.mobile-dock, .topbar .search-open) { transform: translateY(160%); }
+}
+@media (prefers-reduced-motion: reduce) { .mobile-dock, .mobile-dock::after, .mobile-dock a span, .search-open, #desk-form { transition: none !important; } }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -1624,14 +1582,25 @@ function whereNow(trip, days, now = new Date()) {
 const assistant = { name: "Tomo", jp: "友" };
 const deskStoreKey = "japanOsDesk";
 const deskMaxSaved = 30;
-const deskSuggestions = [
-  ["calendar", "What's the plan today and when should we leave?"],
-  ["pin", "Cheap, good dinner near tonight's stay"],
-  ["cloud", "Rainy-day backup for tomorrow"],
-  ["train", "Anything disrupted on our next move day?"],
-];
+// What people ask first, before the trip and during it: [picture, label, question].
+const deskAsks = view => {
+  const cn = view.here?.country === "CN", art = name => `url(./assets/${name}.webp) ${name === "ticket-train" ? "right" : "center"}`;
+  return view.phase === "live" ? [
+    [art(cn ? "ticket-beijing" : "place-takoyaki"), "Dinner near our hotel", "Cheap, good dinner near tonight's hotel"],
+    [art(cn ? "ticket-plane" : "ticket-train"), "Getting to our next stop", "How do we get to our next stop, and when should we leave?"],
+    [art(cn ? "ticket-tower" : "place-matcha"), "If it rains tomorrow", "Rainy-day backup for tomorrow"],
+    [art(cn ? "place-palace" : "place-torii"), "What’s good around here", "What's worth seeing within a short walk of where we are now?"],
+  ] : [
+    [art("ticket-plane"), "Airport to our first hotel", "How do we get from Narita to our hotel in Tokyo on the first day?"],
+    [art("ticket-train"), "What’s left to book", "What do we still need to book, and by when?"],
+    [art("place-takoyaki"), "What to eat first", "What food should we not miss on this trip, and where?"],
+    [art("place-chureito"), "What to pack", "What should we pack for the weather on this trip?"],
+  ];
+};
 const deskHost = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "source"; } };
-const deskAvatar = `<span class="desk-avatar" aria-hidden="true" lang="ja">友</span>`;
+// Tomo is the little Mount Fuji from the app icon.
+const tomoFace = `<svg class="tomo" viewBox="3 18 58 38" aria-hidden="true"><path d="M4 56 25 23Q32 18 39 23L60 56Z" fill="#5c7bca"/><path d="M25 23Q32 18 39 23L44.6 31.8Q41.5 34.6 38.6 31.6 35.4 35.4 32 31.8 28.6 35.4 25.4 31.6 22.5 34.6 19.4 31.8Z" fill="#fff"/>
+  <g fill="#23305a"><circle cx="27.6" cy="40" r="1.9"/><circle cx="36.4" cy="40" r="1.9"/></g><g fill="#fff"><circle cx="28.2" cy="39.3" r=".6"/><circle cx="37" cy="39.3" r=".6"/></g><g fill="#ff9db5" opacity=".85"><ellipse cx="23.6" cy="44" rx="2.6" ry="1.6"/><ellipse cx="40.4" cy="44" rx="2.6" ry="1.6"/></g><path d="M30 43.4Q32 45.6 34 43.4" fill="none" stroke="#23305a" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
 const deskState = { messages: deskLoad(), draft: "", busy: false, error: "" };
 
@@ -1675,44 +1644,38 @@ function deskNow(view) {
     place: typeof place === "object" ? place?.name ?? place?.id ?? "" : place ?? "" };
 }
 
-// shadcn-style chat: avatar + name on answers, source badges, copy action, skeleton while thinking, suggestion buttons.
-function deskThread() {
-  if (!deskState.messages.length) return `<div class="desk-empty">
-    <div class="desk-hello">${deskAvatar}<div><h2>Ask ${assistant.name}</h2><p>Your trip sheet plus cited web sources. Read-only, so it never changes the plan.</p></div></div>
-    <div class="desk-suggestions">${deskSuggestions.map(([glyph, text]) => `<button type="button" class="desk-chip" data-desk-prompt="${deskEsc(text)}">${icon(glyph)}<span>${deskEsc(text)}</span></button>`).join("")}</div></div>`;
-  return deskState.messages.map((message, index) => message.role === "user"
-    ? `<div class="desk-msg desk-user"><p>${deskEsc(message.content)}</p></div>`
-    : `<div class="desk-turn">${deskAvatar}<div class="desk-body"><span class="desk-name">${assistant.name}</span>
-        <div class="desk-msg desk-answer">${deskMarkup(message.content)}</div>
-        ${message.sources?.length ? `<div class="desk-sources" aria-label="Sources">${message.sources.map((source, n) =>
-          `<a class="desk-source" href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer" title="${deskEsc(source.title)}"><b>${n + 1}</b>${deskEsc(deskHost(source.url))}</a>`).join("")}</div>` : ""}
-        <div class="desk-actions"><button type="button" class="desk-ghost" data-desk-copy="${index}" aria-label="Copy answer">${icon("copy")}<span>Copy</span></button></div></div></div>`).join("")
-    + (deskState.busy ? `<div class="desk-turn" role="status">${deskAvatar}<div class="desk-body"><span class="desk-name">${assistant.name} · checking the sheet and the web…</span>
-        <div class="desk-skeleton"><i></i><i></i><i></i></div></div></div>` : "")
-    + (deskState.error ? `<p class="desk-error" role="alert">${deskEsc(deskState.error)}</p>` : "");
+function deskThread(view) {
+  if (!deskState.messages.length && !deskState.error) return `<div class="desk-start">${tomoFace}<h2>What do you need?</h2><p>I know your plan and can check the web.</p>
+    <div class="desk-asks">${deskAsks(view).map(([art, label, question]) => `<button type="button" data-desk-prompt="${deskEsc(question)}"><i style="--art:${art}"></i><span>${label}</span></button>`).join("")}</div></div>`;
+  return deskState.messages.map((message, index) => message.role === "user" ? `<p class="desk-me">${deskEsc(message.content)}</p>`
+    : `<div class="desk-tomo">${tomoFace}<div class="desk-answer">${deskMarkup(message.content)}
+        <div class="desk-foot">${(message.sources ?? []).map(source => `<a href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer" title="${deskEsc(source.title)}">${deskEsc(deskHost(source.url))}</a>`).join("")}
+        <button type="button" data-desk-copy="${index}" aria-label="Copy answer">${icon("copy")}</button></div></div></div>`).join("")
+    + (deskState.busy ? `<div class="desk-tomo desk-wait" role="status">${tomoFace}<div class="desk-answer">Checking your plan and the web<i></i><i></i><i></i></div></div>` : "")
+    + (deskState.error ? `<p class="desk-error" role="alert">${deskEsc(deskState.error)}</p>` : "")
+    + (deskState.messages.length && !deskState.busy ? `<button type="button" class="desk-new" data-desk-clear>${icon("refresh")}New chat</button>` : "");
 }
 
-function deskView() {
-  const connected = Boolean(deskEndpoint());
-  return `<div class="page-heading route-heading"><div><h1>${assistant.name} <span class="desk-jp" lang="ja">${assistant.jp}</span></h1><p>Ask anything about the trip. Answers use your sheet and cited sources.</p></div>
-    ${deskState.messages.length ? `<button type="button" class="button nav-button" data-desk-clear>${icon("refresh")}New chat</button>` : ""}</div>
-    <section class="panel desk">${connected ? `<div id="desk-thread" class="desk-thread" aria-live="polite">${deskThread()}</div>
-      <form id="desk-form" class="desk-form"><label class="sr-only" for="desk-input">Question</label>
-      <div class="desk-group"><textarea id="desk-input" name="question" rows="2" maxlength="2000" placeholder="Ask ${assistant.name} about the trip…" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
-        <div class="desk-tools"><span class="desk-hint">${icon("sparkle")}Sheet + web · Sonnet</span>
-        <button class="desk-send" ${deskState.busy ? "disabled" : ""} aria-label="Send">${icon("up")}</button></div></div></form>`
-      : `<p class="empty">${assistant.name} isn't connected in this preview. It works in the live app once its script is deployed.</p>`}</section>`;
+function deskView(view) {
+  return `<div class="page-heading route-heading"><div><h1>${assistant.name}</h1><p></p></div></div>
+    <section class="desk">${deskEndpoint() ? `<div id="desk-thread" aria-live="polite">${deskThread(view)}</div>
+      <form id="desk-form"><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+        <button class="desk-send" ${deskState.busy ? "disabled" : ""} aria-label="Send">${icon("up")}</button></form>`
+      : `<div class="desk-start">${tomoFace}<h2>${assistant.name} works in the live app</h2><p>This preview isn’t connected.</p></div>`}</section>`;
 }
 
-function deskPaint(root) {
+// Shows the latest question at the top, so the answer reads from its first line.
+function deskLatest(root) {
+  const mine = [...root.querySelectorAll(".desk-me")].at(-1);
+  mine?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+function deskPaint(root, view) {
   const box = root.querySelector("#desk-thread");
   if (!box) return;
-  box.innerHTML = deskThread();
+  box.innerHTML = deskThread(view);
   root.querySelector(".desk-send")?.toggleAttribute("disabled", deskState.busy);
-  const clear = root.querySelector("[data-desk-clear]");
-  if (!clear && deskState.messages.length) root.querySelector(".route-heading")?.insertAdjacentHTML("beforeend",
-    `<button type="button" class="button nav-button" data-desk-clear>${icon("refresh")}New chat</button>`);
-  box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+  deskLatest(root);
 }
 
 async function deskAsk(root, view, question) {
@@ -1721,8 +1684,8 @@ async function deskAsk(root, view, question) {
   deskState.messages.push({ role: "user", content: question });
   deskState.draft = ""; deskState.busy = true; deskState.error = "";
   const input = root.querySelector("#desk-input");
-  if (input) input.value = "";
-  deskSave(); deskPaint(root);
+  if (input) { input.value = ""; input.style.height = ""; input.blur(); }
+  deskSave(); deskPaint(root, view);
   try {
     const response = await fetch(deskEndpoint(), {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: AbortSignal.timeout(120_000),
@@ -1742,40 +1705,39 @@ async function deskAsk(root, view, question) {
     if (input) input.value = question;
   } finally {
     deskState.busy = false;
-    deskSave(); deskPaint(root);
+    deskSave(); deskPaint(root, view);
   }
 }
 
 // Wire the assistant page once per render of the route.
-function mountDesk(root, view) {
+function mountDesk(root, view, opened) {
   const form = root.querySelector("#desk-form");
-  const box = root.querySelector("#desk-thread");
-  if (box) box.scrollTop = box.scrollHeight;
   if (!form) return;
+  if (opened) deskLatest(root);
   const input = form.querySelector("#desk-input");
-  input.addEventListener("input", () => { deskState.draft = input.value; });
+  const grow = () => { input.style.height = ""; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; };
+  if (input.value) grow();
+  input.addEventListener("input", () => { deskState.draft = input.value; grow(); });
   input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); deskAsk(root, view, input.value); }
   });
   form.addEventListener("submit", event => { event.preventDefault(); deskAsk(root, view, input.value); });
-  root.querySelector(".desk")?.addEventListener("click", event => {
+  root.querySelector("#desk-thread").addEventListener("click", event => {
     const chip = event.target.closest("[data-desk-prompt]");
     if (chip) deskAsk(root, view, chip.dataset.deskPrompt);
     const copy = event.target.closest("[data-desk-copy]");
-    if (copy) {
-      navigator.clipboard?.writeText(deskState.messages[+copy.dataset.deskCopy]?.content ?? "").then(() => {
-        copy.querySelector("span").textContent = "Copied";
-        setTimeout(() => { copy.querySelector("span").textContent = "Copy"; }, 1600);
-      }).catch(() => {});
+    if (copy) navigator.clipboard?.writeText(deskState.messages[+copy.dataset.deskCopy]?.content ?? "").then(() => {
+      copy.innerHTML = icon("check");
+      setTimeout(() => { copy.innerHTML = icon("copy"); }, 1600);
+    }).catch(() => {});
+    if (event.target.closest("[data-desk-clear]") && !deskState.busy) {
+      deskState.messages = []; deskState.error = ""; deskSave(); deskPaint(root, view); scrollTo(0, 0);
     }
   });
-  root.querySelector(".route-heading")?.addEventListener("click", event => {
-    if (!event.target.closest("[data-desk-clear]") || deskState.busy) return;
-    deskState.messages = []; deskState.error = ""; deskSave();
-    event.target.closest("[data-desk-clear]").remove();
-    deskPaint(root);
-  });
 }
+// Keep the question box above the iPhone keyboard.
+if (typeof window !== "undefined" && window.visualViewport) for (const type of ["resize", "scroll"]) visualViewport.addEventListener(type, () =>
+  document.documentElement.style.setProperty("--kb", `${Math.max(0, document.documentElement.clientHeight - visualViewport.height - visualViewport.offsetTop)}px`));
 
 // ---- tickets.js
 
@@ -2296,8 +2258,8 @@ function liveDashboard(view) {
 
   return `<section class="greet" aria-label="Today">
       <p class="greet-hello"><span lang="${hanLang(view.here?.place)}">${helloHan}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
-      <h1>${ticket?.row.date === date && ticket.arr > time ? "Heading to" : "You’re in"} <em>${esc(place?.name ?? day.place)}</em>${place?.jp ? ` <span lang="${hanLang(place)}">${esc(place.jp)}</span>` : ""}</h1>
-      <p class="greet-tag">Day ${dayIndex + 1} of ${data.days.length} · ${esc(day.title)}</p>
+      <h1><span class="wide">${ticket?.row.date === date && ticket.arr > time ? "Heading to" : "You’re in"} </span><em>${esc(place?.name ?? day.place)}</em>${place?.jp ? ` <span lang="${hanLang(place)}">${esc(place.jp)}</span>` : ""}</h1>
+      <p class="greet-tag"><span class="wide">Day ${dayIndex + 1} of ${data.days.length} · </span>${esc(day.title)}</p>
     </section>
     ${nowCard(view, day, plan.activities, leave)}
     ${ticket && ticket.row.date > date ? ticketCard(ticket, { view }) : ""}
@@ -2439,7 +2401,7 @@ function preDashboard(view) {
 
   return `<section class="greet" aria-label="Today">
       <p class="greet-hello"><span lang="zh-CN">${helloHan}</span> · ${hello}${name ? `, ${esc(name)}` : ""}</p>
-      <h1>${daysLeft ? `<em>${daysLeft} ${daysLeft === 1 ? "day" : "days"}</em> to Japan` : `Departing <em>today</em>`} <span lang="ja">日本</span></h1>
+      <h1>${daysLeft ? `<em>${daysLeft} ${daysLeft === 1 ? "day" : "days"}</em> to Japan` : `Departing <em>today</em>`} <span class="wide" lang="ja">日本</span></h1>
       <p class="greet-tag">${esc(niceDate(trip.start, { day: "numeric", month: "short" }))} – ${esc(niceDate(trip.end, { day: "numeric", month: "short" }))} · ${data.days.length} days · ${stops.map(p => esc(p.name)).join(" · ")}</p>
     </section>
     ${flight ? `<a class="now glass" href="#${recordRoute("bookings", flight.id)}">
@@ -2478,8 +2440,8 @@ function preDashboard(view) {
 
 function overview(view) {
   const mode = homeLayout(view);
-  if (mode === "widgets" && view.phase === "live") return homeSwitch(mode) + liveDashboard(view);
-  if (mode === "widgets" && view.phase === "pre") return homeSwitch(mode) + preDashboard(view);
+  if (mode === "widgets" && view.phase === "live") return liveDashboard(view) + homeSwitch(mode);
+  if (mode === "widgets" && view.phase === "pre") return preDashboard(view) + homeSwitch(mode);
   const { data, date, phase, day: originalDay, demo, finance, preview, time } = view;
   const plan = activeActivities(originalDay, data.contingencies, view.demoPlan);
   const { scheduledDay: day } = plan;
@@ -2534,7 +2496,7 @@ function overview(view) {
     <strong>${money(finance.remainingSgd)}</strong><progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
     <div class="wallet-caption"><p>${esc(settlementText(view))}</p>${budget ? `<span>${usage}% used</span>` : ""}</div></div>`, link("wallet", "Open wallet"));
   return `<div class="overview-mast"><span class="date-label">${dateLong(date)}${preview ? " · Phase preview" : ""}</span>
-    <span class="mast-right">${view.phase === "post" ? "" : homeSwitch("postcard")}${badge(phaseLabel, "phase-badge")}</span></div>
+    <span class="mast-right">${badge(phaseLabel, "phase-badge")}</span></div>
     <div class="overview-tools" aria-label="Trip actions">
       ${phase === "live" ? navButton(planRoute, "Today’s plan", "calendar") : ""}
       ${phase === "post" ? navButton("wallet", "Settle expenses", "wallet") : navButton(dayRoute("bookings", day.date), "Bookings", "ticket")}
@@ -2561,7 +2523,7 @@ function overview(view) {
     </div>
     <div class="main-grid overview-grid"><div class="grid-side">${schedule}</div>
       <div class="grid-side">${journeyAtlas(view)}${wallet}</div></div>
-    ${syncLine(view)}`;
+    ${syncLine(view)}${phase === "post" ? "" : homeSwitch("postcard")}`;
 }
 
 function itinerary(view) {
@@ -2587,8 +2549,7 @@ function itinerary(view) {
   const dayControl = (item, glyph, label) => item ?
     `<a class="icon-button" href="#${dayPath(item.date)}" aria-label="${label}">${icon(glyph)}</a>` :
     `<button class="icon-button" type="button" aria-label="${label}" disabled>${icon(glyph)}</button>`;
-  return `<div class="page-heading route-heading"><div><h1>Itinerary</h1><p>${niceDate(data.trip.start)} – ${niceDate(data.trip.end)} · ${data.days.length} days</p></div>
-    ${currentDay ? navButton(dayPath(currentDay.date), "Today", "calendar") : navButton(dayPath(data.trip.start), "Departure day", "plane")}</div>
+  return `<div class="page-heading route-heading"><div><h1>Itinerary</h1><p>${niceDate(data.trip.start)} – ${niceDate(data.trip.end)} · ${data.days.length} days</p></div></div>
     <div class="day-toolbar">${dayControl(prevDay, "back", "Previous day")}
       <nav class="date-strip" aria-label="Trip days">${data.days.map(entry => `<a class="date-tab" href="#${dayPath(entry.date)}"
         ${entry.date === day.date ? 'aria-current="date"' : ""}><span>${niceDate(entry.date, {weekday:"short"})}</span>
@@ -2599,6 +2560,7 @@ function itinerary(view) {
     <h2>${esc(day.title)}</h2><p class="day-place">${icon("pin")}${esc(day.place)}</p></div>
     ${badge(statusForPlan(view, active))}${day.jp ? `<span class="day-kanji" lang="${hanLang(placeOn(data.trip.destinations, day.date))}" aria-hidden="true">${esc(day.jp)}</span>` : ""}</section>
     <div class="day-actions" aria-label="For this day">
+      ${currentDay && currentDay.date !== day.date ? navButton(dayPath(currentDay.date), "Today", "calendar") : ""}
       ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
       ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
@@ -3365,18 +3327,21 @@ function render(keepFocus = false) {
   const routeChanged = previousRoute !== undefined && changed;
   overviewDate = view.date;
   overviewTime = view.time;
-  document.querySelector("#crumb").textContent = routes.find(([key]) => key === view.route)[1];
   if (changed) {
     const tabs = [...dock.querySelectorAll("a")], here = tabs.some(tab => tab.dataset.dock === view.route) ? view.route : "more";
     for (const tab of tabs) {
       if (tab.dataset.dock === here) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
+    dock.style.setProperty("--at", tabs.findIndex(tab => tab.dataset.dock === here));
+    dockSmall(false);
   }
   if (changed) document.querySelector("#navigation").innerHTML = navigation.map(([name, entries]) =>
     `<div class="nav-group"><div class="nav-label">${name}</div>${entries.map(([key, title, glyph]) =>
       `<a href="#${key}"${key === view.route ? ' aria-current="page"' : ""}>${icon(glyph)}${title}</a>`).join("")}</div>`).join("");
   main.innerHTML = views[view.route](view);
+  document.querySelector("#crumb").innerHTML = mobile.matches && main.querySelector(":is(.route-heading, .greet) h1")?.innerHTML ||
+    (mobile.matches && view.route === "overview" ? niceDate(view.date, { weekday: "short", day: "numeric", month: "short" }) : routes.find(([key]) => key === view.route)[1]);
   (main.querySelector("#more-settings") ?? sidebar).append(settings);
   mountAtlas(view);
   showHeroSlide();
@@ -3394,7 +3359,7 @@ function render(keepFocus = false) {
       (strip.clientWidth - selectedTab.offsetWidth) / 2;
     if (!changed && !keepFocus) main.querySelector(".date-tab[aria-current]")?.focus({ preventScroll: true });
   }
-  if (view.route === "desk") mountDesk(main, view);
+  if (view.route === "desk") mountDesk(main, view, changed);
   if (view.route === "wallet") filterLedger();
   filterCollection();
   if (!keepFocus && view.route === "weather" && !changed) {
@@ -3446,7 +3411,8 @@ async function refresh(force) {
     if (!demo && /unlock/i.test(failure?.message ?? "")) { forgetSnapshot(); data = undefined; shouldRender = true; }
   } finally {
     loading = false;
-    if (shouldRender) render(true);
+    // Don't redraw Tomo under someone who is typing: it would close the keyboard.
+    if (shouldRender && document.activeElement?.id !== "desk-input") render(true);
     else renderSync();
   }
 }
@@ -3523,7 +3489,18 @@ main.addEventListener("change", event => {
     main.querySelector(`select[name="${input.name}"]`)?.focus({ preventScroll: true });
   }
 });
-addEventListener("scroll", () => document.documentElement.toggleAttribute("data-scrolled", scrollY > 30), { passive: true });
+// The bottom bar shrinks while you read down the page, and grows back when you scroll up or reach the top.
+const dockSmall = on => document.documentElement.toggleAttribute("data-dock-small", on);
+let scrollMark = 0;
+addEventListener("scroll", () => {
+  document.documentElement.toggleAttribute("data-scrolled", scrollY > 30);
+  const end = document.documentElement.scrollHeight - innerHeight, y = Math.min(scrollY, end); // ignore iOS bounce at either end
+  if (y < 30) dockSmall(false);
+  else if (Math.abs(y - scrollMark) < 12) return;
+  else dockSmall(y > scrollMark);
+  scrollMark = y;
+}, { passive: true });
+dock.addEventListener("focusin", () => dockSmall(false));
 main.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
