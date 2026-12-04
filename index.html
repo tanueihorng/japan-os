@@ -1256,6 +1256,19 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .fi-list { overflow: hidden; border-radius: 24px; background: var(--pl-card); box-shadow: var(--shadow-d); } .fi-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; align-items: center; width: 100%; min-height: 66px; padding: 8px 16px 8px 10px; border: 0; background: none; text-align: left; } .fi-row + .fi-row { border-top: 1px solid var(--color-line); } .fi-row .fi-art { height: 48px; } .fi-row .fi-icon { display: grid; place-items: center; width: 40px; height: 40px; margin: auto; border-radius: 13px; color: var(--accent); background: var(--accent-soft); }
 .fi-row b, .fi-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fi-row b { font-weight: 600; } .fi-row small { margin-top: 2px; font-size: .88rem; color: var(--color-muted); } .fi-row:focus-visible { outline-offset: -3px; }
 .fi-none { padding: 20px 4px 0; color: var(--color-muted); } .fi-ask { display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 22px !important; padding: 12px 18px; border-radius: 30px; color: #fff !important; background: #1b66d0; font-weight: 600; } .fi-ask svg { flex: none; width: 22px; } .fi-ask span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Phones: the search box is where the Search button was, with ✕ under the same thumb, and it rides above the keyboard. The filters sit on top of it.
+   --kb and --vt (desk.js) are the parts of the page hidden below and above the visible area while the keyboard is open. */
+@media (max-width: 780px) {
+  #trip-search { --low: max(var(--dock-bottom) + (var(--dock-h) - 52px) / 2, var(--kb, 0px) + 10px); padding-top: var(--vt, 0px); }
+  .fi-head { inset: auto 0 var(--low); padding: 0 calc(12px + (var(--dock-h) - 52px) / 2) 0 12px; }
+  #search-results { padding: calc(env(safe-area-inset-top) + 20px) 14px calc(var(--low) + 76px); } #search-results:has(.fi-kinds) { padding-bottom: calc(var(--low) + 126px); } #search-results .fi-kinds + h2 { margin-top: 0; }
+  /* Results fade out under the status bar and under the search box, so neither has text running through it. */
+  #trip-search { --fade: #f3f5fa; --sky: #cfe3f7; } :root[data-theme="dark"] #trip-search { --fade: #0e141f; --sky: #1d3a5e; }
+  #trip-search::before, #trip-search::after { content: ""; position: absolute; inset: var(--vt, 0px) 0 auto; height: calc(env(safe-area-inset-top) + 12px); pointer-events: none; background: linear-gradient(var(--sky) 40%, #0000); }
+  #trip-search::after { inset: auto 0 0; height: calc(var(--low) + 84px); background: linear-gradient(#0000, var(--fade) 44px); } #trip-search:has(.fi-kinds)::after { height: calc(var(--low) + 134px); }
+  .fi-head > * { background: var(--pl-card); }
+  .fi-kinds { position: absolute; z-index: 1; inset: auto 0 calc(var(--low) + 60px); margin: 0 !important; padding: 2px 12px; } .fi-kinds button { min-height: 44px; border-radius: 22px; box-shadow: 0 0 0 .5px rgb(20 50 100 / .16), 0 6px 18px -8px rgb(16 40 90 / .4); }
+}
 @media (min-width: 781px) { #trip-search { width: 720px; height: min(820px, 90dvh); margin: auto; border-radius: 34px; } .fi-pages { grid-template-columns: repeat(6, minmax(0, 1fr)); } .fi-days { grid-template-columns: repeat(9, minmax(0, 1fr)); } .fi-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { #trip-search[open] { animation: none; } }
 
@@ -1766,8 +1779,10 @@ function mountDesk(root, view, opened) {
   });
 }
 // Keep the question box above the iPhone keyboard.
-if (typeof window !== "undefined" && window.visualViewport) for (const type of ["resize", "scroll"]) visualViewport.addEventListener(type, () =>
-  document.documentElement.style.setProperty("--kb", `${Math.max(0, document.documentElement.clientHeight - visualViewport.height - visualViewport.offsetTop)}px`));
+if (typeof window !== "undefined" && window.visualViewport) for (const type of ["resize", "scroll"]) visualViewport.addEventListener(type, () => {
+  document.documentElement.style.setProperty("--kb", `${Math.max(0, document.documentElement.clientHeight - visualViewport.height - visualViewport.offsetTop)}px`);
+  document.documentElement.style.setProperty("--vt", `${Math.max(0, visualViewport.offsetTop)}px`);
+});
 
 // ---- tickets.js
 
@@ -3009,6 +3024,8 @@ function bindSearch(getState, routes, navigate) {
     dialog.returnValue = "";
   });
   input.addEventListener("input", paint);
+  // Scrolling the results puts the keyboard away, so there is room to read them.
+  results.addEventListener("touchmove", () => input.blur(), { passive: true });
   dialog.addEventListener("keydown", event => {
     if (!["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
     const links = Array.from(results.querySelectorAll(".fi-row, .fi-ask"));
