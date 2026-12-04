@@ -2,9 +2,13 @@
 // signal; the cached copy is used only when the network fails or takes longer than 4 s. Trip data is not cached
 // here: the app keeps the last snapshot itself, and the Apps Script feed and Tomo always go to the network.
 const CACHE = "japan-os-shell-v1";
+const ART = ["./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp", "./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp"]; // ticket, hotel and place pictures, filled in by build_webapp.py
 const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org"];
 
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", event => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled(ART.map(file => cache.add(file)))));
+});
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("japan-os-shell-") && key !== CACHE).map(key => caches.delete(key))))
     .then(() => self.clients.claim()),
@@ -29,8 +33,8 @@ self.addEventListener("fetch", event => {
   url.hash = "";
   if (shell && request.mode === "navigate") url.search = "";
   const key = url.href;
-  if (!shell) {
-    // Libraries, fonts and the hero photo: cached copy first, refreshed in the background.
+  if (!shell || url.pathname.includes("/assets/")) {
+    // Libraries, fonts and pictures: cached copy first, refreshed in the background.
     event.respondWith(caches.match(key).then(hit => {
       const update = fromNetwork(request, key).catch(() => hit);
       return hit || update;
