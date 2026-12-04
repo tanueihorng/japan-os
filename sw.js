@@ -3,11 +3,13 @@
 // here: the app keeps the last snapshot itself, and the Apps Script feed and Tomo always go to the network.
 const CACHE = "japan-os-shell-v1";
 const ART = ["./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp", "./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp"]; // ticket, hotel and place pictures, filled in by build_webapp.py
+// The page itself and the map library: the first visit loads them before this worker exists, so fetch them on install.
+const PAGE = ["./", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org"];
 
 self.addEventListener("install", event => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled(ART.map(file => cache.add(file)))));
+  event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled([...PAGE, ...ART].map(file => cache.add(file)))));
 });
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("japan-os-shell-") && key !== CACHE).map(key => caches.delete(key))))

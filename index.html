@@ -1457,9 +1457,20 @@ function activeActivities(day, contingencies, demoId) {
   return { active, activities, scheduledDay };
 }
 
+const iso = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+
+// One row typed with a date like "22 Dec" must not block the whole trip: leave that row out.
+function dropBadDates(data) {
+  const dated = (holder, key) => { if (Array.isArray(holder?.[key])) holder[key] = holder[key].filter(row => iso(row?.date)); };
+  dated(data, "contingencies");
+  dated(data?.finance, "expenses");
+  dated(data?.finance, "fx");
+  dated(data?.finance?.summary, "daily");
+  return data;
+}
+
 function validSnapshot(data, live) {
-  const iso = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
   const rows = (value, check = row => row && typeof row === "object") => Array.isArray(value) && value.every(check);
   const activities = value => rows(value, row => row && typeof row.time === "string" && typeof row.title === "string");
   const trip = data?.trip;
@@ -3052,11 +3063,64 @@ async function loadSnapshot(fresh = false) {
   } else {
     data = structuredClone(window.__DEMO_SNAPSHOT__);
   }
-  if (!validSnapshot(data, usingLiveSource)) throw new Error("Invalid trip snapshot");
+  if (!validSnapshot(dropBadDates(data), usingLiveSource)) throw new Error("Invalid trip snapshot");
   return { ...data, cachedPreview: false };
 }
 
+// ---- weather.js
+// The phone asks Open-Meteo for the weather itself. The sheet's copy (Live.js) often fails: Google's servers seem to share
+// one free quota. The sheet's rows are still used when they are newer or the phone can't reach Open-Meteo.
+const weatherKey = "japanOsWeather";
+const weatherMaxAge = 3_600_000;
+const weatherCodes = { 0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog", 51: "Light drizzle",
+  53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow",
+  77: "Snow grains", 80: "Showers", 81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Heavy snow showers", 95: "Thunderstorm" };
+const conditionFor = code => weatherCodes[code] ?? "Mixed";
+const layersFor = (low, high) => low <= 0 ? "Heavy coat, thermals, gloves and hat. Icy mornings."
+  : low <= 5 ? "Coat and a warm layer; it drops fast after sunset."
+  : high <= 15 ? "Light coat or fleece over long sleeves." : "Light layers.";
+const utcOffset = seconds => `${seconds < 0 ? "-" : "+"}${new Date(Math.abs(seconds) * 1000).toISOString().slice(11, 16)}`;
+
+function savedWeather() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(weatherKey));
+    return Array.isArray(saved?.rows) ? saved : { at: 0, rows: [] };
+  } catch { return { at: 0, rows: [] }; }
+}
+
+/** The sheet's weather rows, with the phone's own reading wherever that is newer. */
+function withPhoneWeather(sheetRows) {
+  const rows = new Map(sheetRows.map(row => [row.destination, row]));
+  for (const row of savedWeather().rows) {
+    if (!(Date.parse(rows.get(row.destination)?.observedAt) > Date.parse(row.observedAt))) rows.set(row.destination, row);
+  }
+  return [...rows.values()];
+}
+
+/** Fetches every destination in one request, at most once an hour. True when there is something new to show. */
+async function updatePhoneWeather(destinations) {
+  const places = destinations.filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon));
+  const saved = savedWeather();
+  if (!places.length || (Date.now() - saved.at < weatherMaxAge && places.every(place => saved.rows.some(row => row.destination === place.id)))) return false;
+  try {
+    const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${places.map(place => place.lat)}&longitude=${places.map(place => place.lon)}` +
+      "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=7",
+      { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) return false;
+    const rows = [await response.json()].flat().map(({ current, daily, utc_offset_seconds: offsetSeconds }, i) => {
+      const forecast = daily.time.map((date, day) => ({ date, high: daily.temperature_2m_max[day], low: daily.temperature_2m_min[day],
+        condition: conditionFor(daily.weather_code[day]) }));
+      const { low, high } = forecast[0];
+      return { destination: places[i].id, temp: current.temperature_2m, low, high, condition: conditionFor(current.weather_code),
+        clothing: layersFor(low, high), observedAt: current.time + utcOffset(offsetSeconds), hourly: [], forecast, url: "https://open-meteo.com/" };
+    });
+    localStorage.setItem(weatherKey, JSON.stringify({ at: Date.now(), rows }));
+    return true;
+  } catch { return false; }
+}
+
 // ---- app.js
+
 
 
 
@@ -3456,6 +3520,7 @@ async function refresh(force) {
     const result = await loadSnapshot(force === true);
     const { cachedPreview: cached, ...next } = result.data ?? result;
     cachedPreview = Boolean(cached || result.cached);
+    if (!demo) next.weather = withPhoneWeather(next.weather);
     shouldRender = shouldRender || JSON.stringify({ ...data, updatedAt: null }) !== JSON.stringify({ ...next, updatedAt: null }) ||
       overviewDate !== viewState().date ||
       ((previousRoute === "overview" || previousRoute === "itinerary") && viewState().phase === "live" && overviewTime !== viewState().time);
@@ -3463,7 +3528,10 @@ async function refresh(force) {
     loadedAt = Date.now();
     error = false;
     fresh = true;
-    if (!demo) saveSnapshot(next);
+    if (!demo) {
+      saveSnapshot(next);
+      showPhoneWeather();
+    }
   } catch (failure) {
     error = true;
     // A locked feed means the passcode changed or was removed: forget the saved trip data on this phone.
@@ -3474,6 +3542,13 @@ async function refresh(force) {
     if (shouldRender && document.activeElement?.id !== "desk-input") render(true);
     else renderSync();
   }
+}
+
+async function showPhoneWeather() {
+  if (!await updatePhoneWeather(data.trip.destinations) || !data) return;
+  data.weather = withPhoneWeather(data.weather);
+  saveSnapshot(data);
+  if (document.activeElement?.id !== "desk-input") render(true);
 }
 
 function filterLedger() {
