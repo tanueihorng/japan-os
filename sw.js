@@ -51,3 +51,28 @@ self.addEventListener("fetch", event => {
       .catch(() => { clearTimeout(timer); caches.match(key).then(hit => { if (!done) { done = true; resolve(hit || Response.error()); } }); });
   }));
 });
+
+self.addEventListener("push", event => {
+  let notice;
+  try { notice = event.data?.json(); } catch {}
+  const date = /^20\d\d-\d\d-\d\d$/.test(notice?.date) ? notice.date : "latest";
+  event.waitUntil(self.registration.showNotification("Japan OS", {
+    body: "Your morning brief is ready.",
+    icon: "./apple-touch-icon.png",
+    tag: "morning-brief-" + date,
+    data: { url: new URL("./#intel", self.registration.scope).href },
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const url = new URL("./#intel", self.registration.scope).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
+    const opened = clients.find(client => client.url.startsWith(self.registration.scope));
+    if (opened) {
+      const navigated = await opened.navigate(url).catch(() => null);
+      if (navigated) return navigated.focus();
+    }
+    return self.clients.openWindow(url);
+  }));
+});
