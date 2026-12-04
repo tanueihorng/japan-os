@@ -431,7 +431,6 @@ td small { display: block; color: var(--color-muted); }
   .phase-select select { min-height: 34px; max-width: 85px; padding-inline: 5px; font-size: .75rem; }
   .topbar .tools { gap: 4px; }
   .sidebar { display: none; position: fixed; z-index: 8; inset: auto 0 61px; height: auto; max-height: calc(100dvh - 145px); border-radius: var(--radius-md) var(--radius-md) 0 0; box-shadow: 0 -10px 45px var(--color-shadow); padding: var(--space-xl); gap: var(--space-xl); }
-  .menu-open .sidebar { display: flex; }
   .mobile-dock {
     position: fixed; z-index: 9; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 61px;
     padding: 4px 6px max(4px, env(safe-area-inset-bottom)); background: var(--color-panel); border-top: 1px solid var(--color-line);
@@ -481,13 +480,11 @@ td small { display: block; color: var(--color-muted); }
 
 .brand { font-size: 1.88rem; gap: 9px; }
 .sidebar { overflow-x: hidden; }
-.menu-backdrop { display: none; }
 @media (max-width: 1170px) {
   .brand { font-size: 1.73rem; }
 }
 @media (max-width: 780px) {
   .sidebar { bottom: calc(57px + max(4px, env(safe-area-inset-bottom))); }
-  .menu-open .menu-backdrop { display: block; position: fixed; inset: 0; z-index: 7; border: 0; background: var(--color-scrim); }
 }
 @media (max-width: 560px) {
   .ledger, .ledger tbody { display: block; }
@@ -762,7 +759,6 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
     background-color: var(--glass-dark); color: #fff;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 30px 60px -10px rgba(0, 0, 0, .55);
   }
-  .menu-open .menu-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 
   .hero { min-height: 340px; padding: 22px 22px 46px; border-radius: 32px; }
   .hero h1 { font-size: 3.6rem; letter-spacing: -.045em; }
@@ -1293,6 +1289,14 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 #place-sheet .pl-second, #place-sheet .pl-icon { background: var(--pl-card); } .pl-also { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .pl-also button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; color: var(--color-ink); background: var(--pl-card); font: inherit; font-size: .95rem; cursor: pointer; } .pl-also [aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
 #place-sheet .tk { max-width: none; margin: 44px -8px 0; }
 @media (prefers-reduced-motion: reduce) { #place-sheet[open] { animation: none; } }
+
+/* More */
+.panel.more-list, .panel.more-box { margin-bottom: 14px; overflow: hidden; background: var(--pl-card); } .page-heading p:empty { display: none; }
+.more-list a { display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 16px; align-items: center; min-height: 66px; padding: 8px 18px; color: var(--color-ink); text-decoration: none; } .more-list a + a { border-top: 1px solid var(--color-line); } .more-list a:active { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.more-list svg { width: 24px; height: 24px; color: var(--accent); } .more-list svg:last-child { width: 18px; height: 18px; color: var(--color-muted); } .more-list a > span { display: grid; } .more-list b { font: 600 1.08rem/1.3 var(--font-ui); } .more-list span span { font-size: .9rem; line-height: 1.35; color: var(--color-muted); }
+.more-box { padding: 16px 18px 18px; } .panel.more-box h2 { margin: 0 0 12px; padding: 0; font: 600 1.08rem/1.3 var(--font-ui); } .more-box .emergency { margin: 0; }
+.more-box .mobile-settings { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-line: var(--color-line); --color-rail-active: color-mix(in srgb, var(--color-ink) 7%, var(--pl-card)); --color-rail-accent: var(--accent); padding: 0; border: 0; }
+#mobile-options #theme { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options #theme .refresh-text { display: inline; font-weight: 600; font-size: .86rem; }
 
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
@@ -2073,7 +2077,7 @@ const navigation = [
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
   ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
     ["explore", "Explore", "compass"], ["intel", "Trip Updates", "flag"],
-    ["tasks", "Shared tasks", "check"]]],
+    ["tasks", "Checklist", "check"]]],
   ["Archive", [["journal", "Journal", "book"], ["resources", "Resources", "link"]]],
 ];
 
@@ -2802,8 +2806,8 @@ function tasks(view) {
   const total = view.data.tasks.length;
   const finished = view.data.tasks.filter(view.complete).length;
   const choices = [["open", "Open"], ["done", "Completed"], ["", "All tasks"]];
-  return heading("Shared tasks", view.demo ? "Planning checklist · Demo changes stay on this device" : "Planning checklist") +
-    section("Checklist", `<div class="task-progress"><strong>${finished} of ${total} complete</strong>
+  return heading("Checklist", view.demo ? "Planning checklist · Demo changes stay on this device" : "Planning checklist") +
+    section("Tasks", `<div class="task-progress"><strong>${finished} of ${total} complete</strong>
     ${total ? `<progress value="${finished}" max="${total}" aria-label="Tasks completed"></progress>` : ""}</div>
     ${collectionTools("Find a task", "Search your checklist", choices, view.filters?.kind, "", view.filters?.query)}
     ${view.data.tasks.map(row => {
@@ -2861,7 +2865,27 @@ function entryForm(view, type) {
     ${feedback}${actions("Save expense")}</form>`;
 }
 
-const views = { desk: deskView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
+// More: every page that isn't in the bottom bar. app.js moves the display settings into #more-settings.
+function more(view) {
+  const { data } = view, left = data.tasks.filter(row => !view.complete(row)).length;
+  const unread = unreadUpdates(data, view.date, view.phase, view.seenUpdates).length;
+  const country = view.here?.country === "CN" ? "CN" : "JP";
+  return heading("More", "") + `<nav class="panel more-list" aria-label="All pages">${[
+    ["bookings", "Bookings", "ticket", "Flights, trains, buses and hotels"],
+    ["tasks", "Checklist", "check", left ? `${left} left to do` : "All done"],
+    ["explore", "Explore", "compass", "Food, sights and shopping"],
+    ["transport", "Transport", "train", "Routes, fares and backups"],
+    ["weather", "Weather", "sun", "Forecast for each city"],
+    ["intel", "Trip Updates", "flag", unread ? `${unread} new from Muse` : "Muse alerts and backup plans"],
+    ["journal", "Journal", "book", "Trip memories"],
+    ["resources", "Resources", "link", "Useful websites"],
+  ].map(([route, title, glyph, about]) => `<a href="#${route}">${icon(glyph)}<span><b>${title}</b><span>${about}</span></span>${icon("next")}</a>`).join("")}</nav>
+  <section class="panel more-box"><h2>Emergency in ${country === "CN" ? "China" : "Japan"}</h2>
+    <div class="emergency">${EMERGENCY[country].map(([label, number]) => `<a href="tel:${number}"><b>${number}</b><span>${label}</span></a>`).join("")}</div></section>
+  <section class="panel more-box" id="more-settings"></section>`;
+}
+
+const views = { more, desk: deskView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
 
 // ---- search.js
 
@@ -3015,10 +3039,9 @@ async function loadSnapshot(fresh = false) {
 const main = document.querySelector("#main");
 const sync = document.querySelector("#sync");
 const phaseSelect = document.querySelector("#phase");
-const menu = document.querySelector("#menu");
+const settings = document.querySelector("#mobile-settings");
 const sidebar = document.querySelector("#sidebar");
 const dock = document.querySelector("#mobile-dock");
-const workspace = document.querySelector(".workspace");
 const mobile = matchMedia("(max-width: 780px)");
 const refreshButton = document.querySelector("#refresh");
 const themeButton = document.querySelector("#theme");
@@ -3042,7 +3065,7 @@ let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", receiptOnly = false, atlasId;
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
-const routes = navigation.flatMap(([, entries]) => entries);
+const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"]];
 
 function routeParts() {
   const [route, key, context] = location.hash.slice(1).split("/");
@@ -3335,8 +3358,9 @@ function render(keepFocus = false) {
   overviewTime = view.time;
   document.querySelector("#crumb").textContent = routes.find(([key]) => key === view.route)[1];
   if (changed) {
-    for (const tab of dock.querySelectorAll("a")) {
-      if (tab.dataset.dock === view.route) tab.setAttribute("aria-current", "page");
+    const tabs = [...dock.querySelectorAll("a")], here = tabs.some(tab => tab.dataset.dock === view.route) ? view.route : "more";
+    for (const tab of tabs) {
+      if (tab.dataset.dock === here) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     }
   }
@@ -3344,6 +3368,7 @@ function render(keepFocus = false) {
     `<div class="nav-group"><div class="nav-label">${name}</div>${entries.map(([key, title, glyph]) =>
       `<a href="#${key}"${key === view.route ? ' aria-current="page"' : ""}>${icon(glyph)}${title}</a>`).join("")}</div>`).join("");
   main.innerHTML = views[view.route](view);
+  (main.querySelector("#more-settings") ?? sidebar).append(settings);
   mountAtlas(view);
   showHeroSlide();
   document.title = `${routes.find(([key]) => key === view.route)[1]} · Japan OS`;
@@ -3685,7 +3710,7 @@ entryDialog.addEventListener("submit", event => {
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  themeButton.innerHTML = icon(theme === "dark" ? "sun" : "moon");
+  themeButton.innerHTML = `${icon(theme === "dark" ? "sun" : "moon")}<span class="refresh-text">${theme === "dark" ? "Light mode" : "Dark mode"}</span>`;
   themeButton.setAttribute("aria-pressed", theme === "dark");
 }
 setTheme(get("japan-os-theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
@@ -3739,15 +3764,6 @@ themeButton.addEventListener("click", () => {
   set("japan-os-theme", theme);
   setTheme(theme);
 });
-function setMenu(open) {
-  menu.setAttribute("aria-expanded", open);
-  document.body.classList.toggle("menu-open", open);
-  sidebar.inert = mobile.matches && !open;
-  workspace.inert = mobile.matches && open;
-  if (open) (sidebar.querySelector("nav a[aria-current]") ?? sidebar.querySelector("nav a"))?.focus();
-
-}
-menu.insertAdjacentHTML("afterbegin", icon("menu"));
 for (const tab of dock.querySelectorAll("a")) {
   tab.insertAdjacentHTML("afterbegin", icon(routes.find(([route]) => route === tab.dataset.dock)[2]));
 }
@@ -3755,11 +3771,6 @@ document.querySelector("#search-icon").innerHTML = icon("search");
 document.querySelector("#search-close").innerHTML = icon("close");
 document.querySelector(".search-open kbd").textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K";
 bindSearch(() => data && viewState(), routes, navigate);
-setMenu(false);
-document.querySelector(".menu-backdrop").addEventListener("click", () => {
-  setMenu(false);
-  menu.focus();
-});
 document.querySelector(".skip").addEventListener("click", event => {
   event.preventDefault();
   main.focus();
@@ -3769,30 +3780,12 @@ const desktopTools = document.querySelector(".topbar .tools");
 const mobileOptions = document.querySelector("#mobile-options");
 function layoutUtilities() {
   (mobile.matches ? mobileOptions : desktopTools).append(...optionsControls);
-  setMenu(false);
 }
 mobile.addEventListener("change", layoutUtilities);
 layoutUtilities();
-dock.addEventListener("click", event => {
-  if (event.target.closest("a")) setMenu(false);
-});
-menu.addEventListener("click", () => setMenu(menu.getAttribute("aria-expanded") === "false"));
-sidebar.addEventListener("click", event => {
-  if (!event.target.closest("a")) return;
-  const wasOpen = document.body.classList.contains("menu-open");
-  setMenu(false);
-  if (wasOpen) main.focus({ preventScroll: true });
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.body.classList.contains("menu-open")) {
-    setMenu(false);
-    menu.focus();
-  }
-});
 window.addEventListener("hashchange", () => {
   if (location.hash === "#main") return;
   if (location.hash.startsWith("#itinerary/")) atlasId = undefined;
-  setMenu(false);
   selectTarget();
   render();
 });
@@ -3850,13 +3843,12 @@ refresh();
       <footer id="footer"></footer>
     </div>
   </div>
-  <button class="menu-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
   <nav id="mobile-dock" class="mobile-dock" aria-label="Quick navigation">
     <a href="#overview" data-dock="overview"><span>Home</span></a>
     <a href="#itinerary" data-dock="itinerary"><span>Plan</span></a>
     <a href="#wallet" data-dock="wallet"><span>Wallet</span></a>
     <a href="#desk" data-dock="desk"><span>Tomo</span></a>
-    <button id="menu" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation"><span>More</span></button>
+    <a href="#more" data-dock="more"><span>More</span></a>
   </nav>
   <div id="app-feedback" class="app-feedback" role="status" aria-atomic="true"></div>
   <dialog id="place-sheet" aria-label="Details"><button type="button" class="pl-close" aria-label="Close"></button><div tabindex="-1" autofocus></div></dialog>
