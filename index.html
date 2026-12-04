@@ -328,25 +328,6 @@ details { margin: var(--space-sm) 0 0; }
 summary { color: var(--color-red); cursor: pointer; font-size: .87rem; font-weight: 750; }
 .empty, .loading { padding: var(--space-lg) 20px; color: var(--color-muted); }
 
-.wallet-overview { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.3fr); gap: var(--space-lg); margin-bottom: var(--space-lg); }
-.wallet-cover { padding: var(--space-xl); background: var(--color-sidebar); color: var(--color-rail-ink); border-radius: var(--radius-md); }
-.wallet-cover > span { display: flex; align-items: center; gap: var(--space-sm); color: var(--color-rail-muted); }
-.wallet-cover > span svg { color: var(--color-rail-accent); }
-.wallet-cover > strong { display: block; margin: 10px 0; font: 450 clamp(2.65rem, 5vw, 4.5rem)/1 var(--font-display); letter-spacing: -.055em; }
-.wallet-cover progress { background: var(--color-rail-line); accent-color: var(--color-rail-accent); }
-.wallet-cover progress::-webkit-progress-bar { background: var(--color-rail-line); }
-.wallet-cover progress::-webkit-progress-value { background: var(--color-rail-accent); }
-.wallet-cover progress::-moz-progress-bar { background: var(--color-rail-accent); }
-.wallet-cover .wallet-caption { color: var(--color-rail-muted); font-size: .8rem; }
-.wallet-cover dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); margin-top: var(--space-lg); }
-.wallet-cover dt { color: var(--color-rail-muted); font-size: .77rem; }
-.wallet-cover dd { color: var(--color-rail-ink); font: 450 1.55rem/1.2 var(--font-display); }
-.spending-chart { display: flex; min-height: 178px; align-items: end; gap: clamp(8px, 1.1vw, 15px); padding: 12px 18px; overflow: auto; }
-.spending-chart button { display: grid; grid-template-rows: 99px auto; align-items: end; justify-items: center; gap: 5px; min-width: 43px; flex: 1 0 auto; padding: 6px; border: 0; background: transparent; border-radius: var(--radius-sm); }
-.spending-chart button:hover, .spending-chart button[aria-pressed="true"] { background: var(--color-green-soft); }
-.bar { display: block; width: min(45px, 85%); height: max(4px, var(--height)); border-radius: var(--radius-sm) var(--radius-sm) 1px 1px; background: var(--color-green); }
-.spending-chart button[aria-pressed="true"] .bar { background: var(--color-red); }
-.bar-date { color: var(--color-muted); font-size: .68rem; font-weight: 750; }
 .table-wrap { overflow: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .83rem; }
 th, td { padding: 10px 8px; text-align: left; white-space: nowrap; }
@@ -357,7 +338,6 @@ td { border-top: 1px solid var(--color-line); }
 td small { display: block; color: var(--color-muted); }
 .filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: end; padding: 14px 20px; }
 .filter-bar .field { flex: 1 1 155px; }
-.filter-bar .ledger-date { flex: 0 1 120px; }
 .filter-bar.standalone { padding: 0 0 var(--space-lg); max-width: 540px; }
 .field { display: grid; gap: 4px; min-width: 0; color: var(--color-muted); font-size: .86rem; font-weight: 650; }
 .field input, .field select, .field textarea { width: 100%; min-height: 42px; padding: 6px 9px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-ink); }
@@ -368,7 +348,6 @@ td small { display: block; color: var(--color-muted); }
 .form-actions, .form-feedback, .wide { grid-column: 1/-1; }
 .form-feedback:empty { display: none; }
 .form-feedback { color: var(--color-muted); font-size: .85rem; }
-.fx-form { padding-bottom: 0; }
 .values { padding: 2px 20px; }
 .value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 9px; padding: 9px 0; border-bottom: 1px solid var(--color-line); font-size: .89rem; }
 .value-row:last-child { border-bottom: 0; }
@@ -410,7 +389,7 @@ td small { display: block; color: var(--color-muted); }
   .sync-detail, .search-open kbd { display: none; }
 }
 @media (max-width: 1000px) and (min-width: 781px) {
-  .main-grid, .wallet-overview { grid-template-columns: minmax(0, 1fr); }
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
   .atlas-map { height: 235px; }
   .topbar { gap: var(--space-sm); padding-inline: var(--space-lg); }
   .search-open > span:nth-child(2) { display: none; }
@@ -457,7 +436,7 @@ td small { display: block; color: var(--color-muted); }
   .board-next { border-top: 0; border-left: 1px solid var(--color-rail-line); padding: 0 0 0 10px; }
   .board-next strong { font-size: .92rem; }
   .board-next span, .board-next small { font-size: .7rem; }
-  .main-grid, .wallet-overview { grid-template-columns: minmax(0, 1fr); }
+  .main-grid { grid-template-columns: minmax(0, 1fr); }
   .metrics { margin-block: var(--space-md) var(--space-lg); }
   .metric { align-items: start; flex-direction: column; padding: 9px; gap: 6px; }
   .metric-icon { width: 30px; height: 30px; flex: 0 0 30px; }
@@ -486,40 +465,19 @@ td small { display: block; color: var(--color-muted); }
 @media (max-width: 780px) {
   .sidebar { bottom: calc(57px + max(4px, env(safe-area-inset-bottom))); }
 }
-@media (max-width: 560px) {
-  .ledger, .ledger tbody { display: block; }
-  .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .ledger tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-md); padding: 11px 14px; border-top: 1px solid var(--color-line); }
-  .ledger td, .ledger td:first-child, .ledger td:last-child { border: 0; padding: 0; white-space: normal; }
-  .ledger-merchant { grid-column: 1; grid-row: 1; }
-  .ledger-sgd { grid-column: 2; grid-row: 1; font-weight: 800; }
-  .ledger-day { grid-column: 2; grid-row: 2; }
-  .ledger-payer { grid-column: 1; grid-row: 2; }
-  .ledger-original { grid-column: 2; grid-row: 3; }
-  .ledger [class] { min-width: 0; }
-  .ledger-day, .ledger-original, .ledger-payer { color: var(--color-muted); font-size: .75rem; }
-  .ledger-day, .ledger-sgd, .ledger-original { text-align: right; }
-  .ledger tr[data-receipt="false"] .ledger-receipt { visibility: hidden; }
-}
 
-@media (max-width: 560px) {
-  .wallet-cover { padding: 16px 18px; }
-  .wallet-cover dl { margin-top: 10px; }
-  .spending-chart { min-height: 144px; padding-block: 8px 11px; }
-  .spending-chart button { grid-template-rows: 75px auto; }
-}
 
 /* Trip workflows */
 .mobile-settings { display: none; }
 .refresh-text { display: none; }
 .data-note { margin: 8px 0 0; color: var(--color-rail-muted); font-size: .74rem; line-height: 1.4; }
 .topbar .setting-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.overview-tools, .day-actions, .wallet-jumps, .destination-switch {
+.overview-tools, .day-actions, .destination-switch {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm);
   margin-bottom: var(--space-lg);
 }
 .overview-tools { margin: 0 0 var(--space-md); }
-.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a {
+.overview-tools .nav-button, .day-actions .nav-button, .destination-switch a {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   min-height: 44px; padding: 7px 12px;
   background: var(--color-panel); color: var(--color-ink);
@@ -528,7 +486,7 @@ td small { display: block; color: var(--color-muted); }
 }
 .overview-tools .nav-button svg, .day-actions .nav-button svg { flex: 0 0 17px; color: var(--color-green); }
 .overview-tools .nav-button:hover, .day-actions .nav-button:hover,
-.wallet-jumps button:hover, .destination-switch a:hover { border-color: var(--color-green); }
+.destination-switch a:hover { border-color: var(--color-green); }
 .destination-switch [aria-current] {
   background: var(--color-green-soft); border-color: var(--color-green); color: var(--color-green);
 }
@@ -540,8 +498,7 @@ td small { display: block; color: var(--color-muted); }
 }
 .collection-context { grid-column: 1/-1; display: flex; justify-content: space-between; gap: var(--space-sm); color: var(--color-muted); font-size: .83rem; font-weight: 700; }
 .collection-tools .field:only-of-type { grid-column: 1/-1; }
-.collection-count, .ledger-count { color: var(--color-muted); font-size: .78rem; font-weight: 700; }
-.ledger-count { padding: 0 20px var(--space-sm); }
+.collection-count { color: var(--color-muted); font-size: .78rem; font-weight: 700; }
 .route-facts {
   display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg);
   padding: 9px 0; border-block: 1px solid var(--color-line); margin-block: var(--space-md) 4px;
@@ -554,8 +511,8 @@ td small { display: block; color: var(--color-muted); }
 .plan-action { display: inline-flex; min-height: 44px; align-items: center; margin-top: 4px; }
 .task-progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-lg); padding: var(--space-lg) 20px; font-size: .87rem; }
 .weather-current .badge { margin-left: var(--space-sm); }
-:is(#wallet-ledger,#wallet-settlement,#wallet-fx,#day-alternatives) { scroll-margin-top: 84px; }
-:is(#wallet-ledger,#wallet-settlement,#wallet-fx,#day-alternatives):focus { outline: 2px solid var(--color-green); outline-offset: 3px; border-radius: var(--radius-md); }
+#day-alternatives { scroll-margin-top: 84px; }
+#day-alternatives:focus { outline: 2px solid var(--color-green); outline-offset: 3px; border-radius: var(--radius-md); }
 
 #quick-entry {
   width: min(510px, calc(100vw - 28px)); max-height: calc(100dvh - 32px); margin: auto;
@@ -600,11 +557,11 @@ td small { display: block; color: var(--color-muted); }
   .feature-grid[data-phase="live"] .departure-board { grid-row: 1; }
   .feature-grid[data-phase="live"] .hero { min-height: min(240px, 62vw); }
   .overview-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .day-actions, .wallet-jumps, .destination-switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin-inline: -3px; }
-  .day-actions > *, .wallet-jumps > *, .destination-switch > * { flex: 0 0 auto; white-space: nowrap; }
+  .day-actions, .destination-switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin-inline: -3px; }
+  .day-actions > *, .destination-switch > * { flex: 0 0 auto; white-space: nowrap; }
   .collection-tools { padding-inline: 14px; grid-template-columns: minmax(0, 1fr) minmax(98px, .55fr); }
   .field :is(input,select,textarea), .search-field input { font-size: 16px; }
-  .task-progress, .ledger-count { padding-inline: 14px; }
+  .task-progress { padding-inline: 14px; }
   .app-feedback { inset: auto 14px calc(69px + env(safe-area-inset-bottom)); max-width: none; }
   #quick-entry { margin: auto auto 0; width: 100%; max-height: calc(100dvh - 12px); border-radius: var(--radius-md) var(--radius-md) 0 0; }
   #quick-entry .form-actions { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
@@ -665,7 +622,7 @@ body::after { z-index: -1; background: var(--scene); }
 
 /* Glass material */
 .panel, .metrics, .date-tab, .topbar, .mobile-dock, .icon-button,
-.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a, .search-open, .phase-select select,
+.overview-tools .nav-button, .day-actions .nav-button, .destination-switch a, .search-open, .phase-select select,
 .stops a, .atlas-kanji, #quick-entry, #trip-search, .sidebar, .badge, .phase-badge, .field input, .field select,
 .field textarea, .search-field input, .text-button.plan-action {
   background-color: var(--glass);
@@ -676,7 +633,7 @@ body::after { z-index: -1; background: var(--scene); }
   box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 -1px 1px rgba(255, 255, 255, .06), var(--glass-shadow);
 }
 .panel, .metrics { border-radius: var(--radius-md); overflow: hidden; }
-.departure-board, .wallet-cover, .day-cover, .app-feedback {
+.departure-board, .day-cover, .app-feedback {
   background-color: var(--glass-dark);
   background-image: linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 45%);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -695,7 +652,7 @@ body::after { z-index: -1; background: var(--scene); }
   font-weight: 700; letter-spacing: -.01em; color: #fff; background-color: var(--color-red); background-image: var(--glass-sheen);
   border: 1px solid rgba(255, 255, 255, .25); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 10px 22px -12px var(--color-red);
 }
-.overview-tools .nav-button, .day-actions .nav-button, .wallet-jumps button, .destination-switch a { color: var(--color-ink); border-radius: 999px; }
+.overview-tools .nav-button, .day-actions .nav-button, .destination-switch a { color: var(--color-ink); border-radius: 999px; }
 :root[data-theme="dark"] .button:not(.nav-button) { color: #2a120c; }
 .metric { background: transparent; }
 .metric + .metric { border-color: var(--color-line); }
@@ -826,7 +783,6 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .atlas-map.is-live { background: #cfe3ec; }
 
 /* Expense items: what was eaten or bought, written by Muse */
-.ledger-items { display: block; margin-top: 2px; color: var(--color-muted); font-size: .78rem; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
 
 /* Trip Updates: resolved ones step back */
 .record.resolved { opacity: .55; }
@@ -1298,6 +1254,41 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .more-box .mobile-settings { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-line: var(--color-line); --color-rail-active: color-mix(in srgb, var(--color-ink) 7%, var(--pl-card)); --color-rail-accent: var(--accent); padding: 0; border: 0; }
 #mobile-options #theme { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options #theme .refresh-text { display: inline; font-weight: 600; font-size: .86rem; }
 
+/* Wallet: what's left, who paid, and where it went. Two people get two colours; amounts are always one blue. */
+:root { --wa-a: #257de0; --wa-b: #f2a600; } :root[data-theme="dark"] { --wa-a: #4b9bf5; --wa-b: #e0a01c; }
+.wa, .wa > div { display: grid; gap: 14px; align-content: start; min-width: 0; } @media (min-width: 781px) { .wa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+@media (max-width: 780px) { .wa > div { display: contents; } .wa-start { order: -1; } .wa-budget { order: -2; } .wa:has(.wa-ledger) #wallet-fx { order: 1; } .wa-ledger { order: 2; } }
+.wa :is(h2, h3, p, dl, dd, ul) { margin: 0; padding: 0; } .wa i { font-style: normal; } .wa button { font: inherit; color: inherit; cursor: pointer; }
+.wa-card { padding: 18px; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); scroll-margin-top: 84px; } .wa-card:focus { outline: 0; } .wa-card h2 { font: 600 1.08rem/1.3 var(--font-ui); }
+.wa-budget { padding: 20px; border-radius: 26px; color: #fff; background: radial-gradient(90% 120% at 90% 0, #6aa8ff, #0000 60%), linear-gradient(160deg, #2f7bf0, #0b3fae); }
+.wa-budget > span { font-size: 1rem; } .wa-budget > strong { display: block; margin: 2px 0 14px; font-size: 3.5rem; line-height: 1.1; font-weight: 250; letter-spacing: -.04em; }
+.wa-meter { display: block; height: 10px; border-radius: 5px; overflow: hidden; background: rgb(255 255 255 / .28); } .wa-meter i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #fff; }
+.wa-budget dl { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; } .wa-budget dt { font-size: .82rem; color: #e3edff; } .wa-budget dd { font-size: 1.25rem; line-height: 1.3; font-weight: 500; letter-spacing: -.02em; color: #fff; }
+
+.wa-people { display: flex; justify-content: space-between; margin-top: 12px; } .wa-people div + div { text-align: right; } .wa-people span { display: flex; align-items: center; gap: 7px; font-size: .95rem; color: var(--color-muted); }
+.wa-people div + div span { flex-direction: row-reverse; } .wa-people span i { width: 10px; height: 10px; border-radius: 50%; background: var(--wa-a); } .wa-people div + div i { background: var(--wa-b); } .wa-people strong { font-size: 1.7rem; line-height: 1.25; font-weight: 500; letter-spacing: -.03em; }
+.wa-split { display: flex; gap: 2px; height: 20px; margin: 10px 0 8px; border-radius: 6px; overflow: hidden; background: var(--hair); } .wa-split i { background: var(--wa-a); } .wa-split .b { background: var(--wa-b); } .wa-split:has(i) { background: none; }
+.wa-more { font-size: .95rem; color: var(--color-muted); } .wa .wa-owe { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--color-line); font-weight: 600; } .wa-owe strong { font-size: 1.25rem; font-weight: 600; letter-spacing: -.02em; }
+
+.wa-total { margin-bottom: 4px; } .wa-total strong { font-size: 2rem; line-height: 1.2; font-weight: 500; letter-spacing: -.035em; } .wa-day { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-line); } .wa-day h3 { font: 600 1rem/1.3 var(--font-ui); } .wa .wa-day button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-weight: 600; }
+.wa-days { --plot: 120px; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0 -4px; padding-top: 22px; }
+.wa-days button { display: grid; grid-template-rows: var(--plot) 22px 16px; justify-items: center; padding: 0; border: 0; background: none; } .wa-days button > i { align-self: end; width: min(24px, calc(100% - 5px)); height: max(2px, calc(var(--h) * var(--plot))); border-radius: 4px 4px 0 0; background: var(--wa-a); }
+.wa-days button > i[style="--h:0"] { background: var(--color-line); } .wa-days span { align-self: end; font-size: .74rem; } .wa-days small { font-size: .7rem; color: var(--color-muted); } .wa-days [aria-current] span { font-weight: 800; color: var(--accent); }
+.wa-days:has([aria-pressed="true"]) button:not([aria-pressed="true"]) > i { opacity: .3; } .wa-days [aria-pressed="true"] span { font-weight: 800; }
+.wa-line { position: absolute; inset: calc(22px + var(--plot) * (1 - var(--at))) 4px auto; border-top: 1px solid var(--color-line); pointer-events: none; } .wa-line span { position: absolute; right: 0; bottom: 3px; color: var(--color-muted); }
+.wa-kinds button { display: grid; grid-template-columns: 40px 1fr auto; gap: 5px 12px; align-items: end; width: 100%; padding: 9px 6px; margin: 0 -6px; width: calc(100% + 12px); border: 0; border-radius: 16px; background: none; text-align: left; } .wa-kinds .gi, .wa-ledger .gi { --b: var(--accent) !important; }
+.wa-kinds .gi { grid-row: span 2; align-self: center; } .wa-kinds b { font-weight: 600; } .wa-kinds button > i { grid-column: 2 / 4; height: 10px; } .wa-kinds i i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--wa-a); } .wa-kinds [aria-pressed="true"] { background: var(--accent-soft); }
+
+.wa-fx { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; margin-top: 12px; } .wa-fx > i { padding-bottom: 12px; color: var(--color-muted); font-size: 1.3rem; } .wa-fx label { display: grid; gap: 6px; min-width: 0; font-size: .86rem; color: var(--color-muted); white-space: nowrap; }
+.wa-fx input { width: 100%; min-height: 54px; padding: 0 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--color-ink); font: 500 1.4rem/1 var(--font-ui); letter-spacing: -.02em; appearance: textfield; } .wa-fx input::-webkit-inner-spin-button { display: none; }
+.wa .wa-rate { margin-top: 10px; font-size: .86rem; color: var(--color-muted); }
+
+.wa-head { display: flex; justify-content: space-between; align-items: center; } .wa-search { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 12px; padding: 0 14px; border-radius: 22px; color: var(--color-muted); background: color-mix(in srgb, var(--color-ink) 6%, transparent); } .wa-search svg { width: 18px; } .wa-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--color-ink); font: 400 1rem/1 var(--font-ui); } .wa-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+.wa-chips { display: flex; gap: 8px; margin-top: 10px; } .wa-chips:not(:has(button)) { display: none; } .wa-chips button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: var(--accent-soft); font-weight: 600; } .wa-chips svg { width: 16px; }
+.wa-ledger h3 { margin-top: 18px; font: 600 .9rem/1.4 var(--font-ui); color: var(--color-muted); } .wa-ledger ul { list-style: none; } .wa-ledger li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; } .wa-ledger li[hidden] { display: none; } .wa-ledger li + li { border-top: 1px solid var(--color-line); }
+.wa-ledger li > div { display: grid; } .wa-ledger li > div:last-child { text-align: right; } .wa-ledger li b { font-weight: 600; } .wa-ledger li div span { font-size: .86rem; color: var(--color-muted); } #ledger-empty { padding: 20px 0 6px; color: var(--color-muted); }
+.wa-start { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; } .wa-start .muse-face { width: 44px; height: 44px; } .wa .wa-start p { margin-top: 4px; line-height: 1.45; color: var(--color-muted); }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -1399,6 +1390,9 @@ const paths = {
   phone: '<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
+  food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  bag: '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.1 6h17.8"/><path d="M3.4 5.5a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.7a2 2 0 0 0-.4-1.2l-2-2.7A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
+  bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
@@ -2674,69 +2668,85 @@ function transport(view) {
     emptyCollection(contextDay ? "No route notes match for this day." : "No routes match your filters."));
 }
 
-function spendingChart(view) {
-  const days = [...view.finance.daily].filter(row => row.amountSgd > 0).sort((a,b) => a.date.localeCompare(b.date));
-  if (!days.length) return empty("No spending recorded yet.");
-  const max = Math.max(...days.map(row => row.amountSgd));
-  const recent = days.slice(-16);
-  return `<div class="spending-chart" aria-label="Daily spending. Select a date to filter the ledger.">
-      ${recent.map(row => `<button type="button" data-spending-day="${esc(row.date)}" aria-pressed="${view.ledgerDate === row.date}"
-        aria-label="${niceDate(row.date)} · ${money(row.amountSgd)}" title="${money(row.amountSgd)}">
-        <span class="bar" style="--height:${(row.amountSgd / max) * 100}%"></span>
-        <span class="bar-date">${niceDate(row.date)}</span></button>`).join("")}
-    </div>`;
+// Muse may name a category its own way, so the icon goes by what the word means.
+const spendIcon = name => [[/food|din|eat|drink|meal|snack|caf/i, "food"], [/trans|train|taxi|bus|fare/i, "train"], [/stay|hotel|lodg/i, "bed"],
+  [/sight|attract|ticket|activit/i, "ticket"], [/shop|gift|souvenir/i, "bag"]].find(([words]) => words.test(name))?.[1] ?? "wallet";
+const spentSgd = row => row.amountSgd ?? inSgd(row) ?? 0;
+
+// Every trip day as a column. Tapping one shows that day's categories and transactions.
+function spendingDays(view, perDay) {
+  const spent = new Map(view.finance.daily.map(row => [row.date, row.amountSgd]));
+  const dates = [...new Set([...view.data.days.map(day => day.date), ...view.finance.daily.filter(row => row.amountSgd > 0).map(row => row.date)])].sort();
+  const max = Math.max(perDay, ...dates.map(day => spent.get(day) ?? 0), 1);
+  return `<div class="wa-days" role="group" aria-label="Spending by day" style="--n:${dates.length}">
+    ${perDay ? `<i class="wa-line" style="--at:${perDay / max}"><span>${whole(perDay)} a day</span></i>` : ""}
+    ${dates.map((day, i) => `<button type="button" data-spending-day="${esc(day)}" aria-pressed="${view.ledgerDate === day}" ${day === view.date ? 'aria-current="date"' : ""}
+      aria-label="${niceDate(day)}, ${money(spent.get(day) ?? 0)}"><i style="--h:${Math.max(0, spent.get(day) ?? 0) / max}"></i><span>${+day.slice(8)}</span>
+      <small>${!i || day.slice(5, 7) !== dates[i - 1].slice(5, 7) ? niceDate(day).match(/[A-Z][a-z]{2}$/)?.[0] ?? "" : ""}</small></button>`).join("")}</div>`;
 }
 
 function wallet(view) {
-  const { data, finance, demo, date } = view;
-  const { expenses, fx, budgetSgd } = data.finance;
+  const { data, finance, demo, date, phase, ledgerDate, ledgerCategory } = view;
+  const { expenses, budgetSgd } = data.finance;
   const local = COUNTRIES[view.here?.country] ?? COUNTRIES.JP;
   const rate = currentRate(data.finance, local.currency);
-  const people = data.trip.travellers.map(person => [person.id, person.name]);
-  const personName = id => people.find(([value]) => value === id)?.[1] ?? id;
-  const daily = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
-  const usage = budgetSgd ? (finance.totalSgd / budgetSgd) * 100 : 0;
-  const dates = [...new Set(expenses.map(row => row.date))].sort().reverse();
-  const ledger = `<div class="filter-bar"><label class="field">Search ledger <input type="search" id="ledger-search" placeholder="Merchant or category"></label>
-    <label class="field ledger-date">Date<select id="ledger-date">${options([["", "All dates"], ...dates.map(day => [day, niceDate(day)])], view.ledgerDate)}</select></label>
-    <label class="checkbox"><input id="receipt-filter" type="checkbox"> Original receipts only</label>
-    <button type="button" class="text-button" data-clear-ledger hidden>Clear filters</button></div>
-    <div id="ledger-count" class="ledger-count" role="status"></div>
-    <div class="table-wrap"><table class="ledger" role="table"><thead role="rowgroup"><tr role="row"><th scope="col">Date</th><th scope="col">Merchant / category</th><th scope="col">Payer</th><th scope="col">Original</th><th scope="col">SGD</th><th scope="col">Receipt</th></tr></thead><tbody role="rowgroup">
-    ${[...expenses].sort((a, b) => b.date.localeCompare(a.date)).map(row => {
-      const receipt = external(row.receiptUrl, "Original");
-      return `<tr role="row" data-item="${esc(row.id)}" data-date="${row.date}" data-receipt="${Boolean(receipt)}" tabindex="-1"><td role="cell" class="ledger-day">${niceDate(row.date)}</td><td role="cell" class="ledger-merchant"><strong>${esc(row.merchant)}</strong>
-        <small>${esc(row.category)}</small>${extraItems(row) ? `<span class="ledger-items">${esc(row.items)}</span>` : ""}</td><td role="cell" class="ledger-payer">${esc(personName(row.payer))}</td><td role="cell" class="ledger-original">${money(row.amount, row.currency)}</td>
-        <td role="cell" class="ledger-sgd">${money(row.amountSgd ?? inSgd(row))}</td><td role="cell" class="ledger-receipt">${receipt || "—"}</td></tr>`;
-    }).join("")}</tbody></table></div><p id="ledger-empty" class="empty" ${expenses.length ? "hidden" : ""}>No matching transactions.</p>`;
-  const fxPanel = rate ? `<form id="fx-form" class="form-grid fx-form"><label class="field">SGD<input name="sgd" type="number" min="0" step="any" value="100"></label>
-    <label class="field">${local.currency}<input name="local" type="number" min="0" step="any" value="${(100 * rate.rate).toFixed(local.currency === "JPY" ? 0 : 2)}"></label></form>
-    <div class="facts"><p>S$1 = ${local.symbol}${rate.rate.toFixed(2)} <small>(${[rate.source === "live" ? "Live rate" : rate.source === "expense" ? `From latest ${local.currency === "CNY" ? "yuan" : "yen"} expense` : "", rate.date ? niceDate(rate.date) : "", demo ? "Sample" : ""].filter(Boolean).join(" · ")})</small></p>
-    ${fx.length && local.currency === "JPY" ? `<details><summary>Historical rates</summary><dl>${fx.map(row => `<dt>${niceDate(row.date)}</dt><dd>${row.rate} JPY per SGD</dd>`).join("")}</dl></details>` : ""}</div>` : empty("Exchange rates are unavailable.");
-  const categorySummary = [...finance.categories].sort((a,b) => b.amountSgd - a.amountSgd)
-    .map(row => `<div class="value-row"><span>${esc(row.category)}</span><strong>${money(row.amountSgd)}</strong></div>`).join("")
-    || empty("No spending recorded.");
-  return heading("Travel wallet", demo ? "Sample ledger and settlements" : "Shared expenses and settlements",
-    demo ? composeButton("expense", "Add expense") : "") +
-    `<div class="wallet-overview"><section class="wallet-cover" aria-label="Trip budget">
-      <span>${icon("wallet")} ${demo ? "Demo budget remaining" : "Budget remaining"}</span><strong>${money(finance.remainingSgd)}</strong>
-      ${budgetSgd ? `<progress value="${Math.max(0, Math.min(100, usage))}" max="100" aria-label="Budget used"></progress>
-      <div class="wallet-caption">${Math.round(usage)}% used <span>of ${money(budgetSgd)}</span></div>` : ""}
-      <dl><div><dt>Total spending</dt><dd>${money(finance.totalSgd)}</dd></div><div><dt>${niceDate(date)} spending</dt><dd>${money(daily)}</dd></div></dl></section>
-      ${section("Daily spending", spendingChart(view), '<span class="panel-meta">SGD</span>')}
-    </div>
-    <div class="wallet-jumps" aria-label="Wallet sections">
-      <button type="button" data-jump="wallet-ledger">Transactions</button>
-      <button type="button" data-jump="wallet-settlement">Settlement</button>
-      <button type="button" data-jump="wallet-fx">Currency calculator</button>
-    </div>
-    <div class="main-grid">
-    <div class="grid-side"><div id="wallet-ledger" tabindex="-1">${section("Transaction ledger", ledger,
-        demo && view.localExpenseCount ? '<button type="button" class="text-button" data-reset-wallet>Reset demo additions</button>' : "")}</div></div>
-    <div class="grid-side"><div id="wallet-settlement" tabindex="-1">${section("Settlement", `<div class="facts"><strong>${esc(settlementText(view))}</strong>
-    ${finance.travellers.map(row => `<div class="value-row"><span>${esc(personName(row.id))}</span>
-      <small>Paid ${money(row.paidSgd)} · Share ${money(row.shareSgd)}</small></div>`).join("")}</div>`)}</div>
-    <div id="wallet-fx" tabindex="-1">${section("Exchange rates", fxPanel)}</div>${section("Spending by category", `<div class="values">${categorySummary}</div>`)}</div></div>`;
+  const personName = id => data.trip.travellers.find(person => person.id === id)?.name ?? id;
+  const today = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
+  const daysLeft = data.days.filter(day => day.date >= date).length;
+  const over = finance.remainingSgd < 0;
+
+  const budget = `<section class="wa-budget" aria-label="Trip budget"><span>${!budgetSgd ? "Spent so far" : over ? "Over budget by" : "Left to spend"}</span>
+    <strong>${whole(budgetSgd ? Math.abs(finance.remainingSgd) : finance.totalSgd)}</strong>
+    ${budgetSgd ? `<i class="wa-meter" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used"><i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>
+    <dl><div><dt>Spent</dt><dd>${whole(finance.totalSgd)}</dd></div><div><dt>Budget</dt><dd>${whole(budgetSgd)}</dd></div>
+      ${phase === "live" ? `<div><dt>Today</dt><dd>${whole(today)}</dd></div>` : ""}
+      ${daysLeft && !over ? `<div><dt>Per day</dt><dd>${whole(finance.remainingSgd / daysLeft)}</dd></div>` : ""}</dl>` : ""}</section>`;
+
+  const payers = finance.travellers, paid = payers.reduce((sum, row) => sum + row.paidSgd, 0);
+  const [first, second] = payers, gap = first && second ? first.paidSgd - second.paidSgd : 0;
+  const owed = /^(.+ owes .+) (\S+)$/.exec(settlementText(view));
+  const between = `<section class="wa-card" id="wallet-settlement" tabindex="-1"><h2>Who paid</h2>
+    <div class="wa-people">${payers.map(row => `<div><span><i></i>${esc(personName(row.id))}</span><strong>${whole(row.paidSgd)}</strong></div>`).join("")}</div>
+    <div class="wa-split" role="img" aria-label="${payers.map(row => `${esc(personName(row.id))} paid ${money(row.paidSgd)}`).join(", ")}">${payers.filter(row => row.paidSgd > 0).map(row =>
+      `<i class="${row === first ? "" : "b"}" style="flex:${row.paidSgd / paid}"></i>`).join("")}</div>
+    <p class="wa-more">${Math.abs(gap) < .5 ? "You've paid the same" : `${esc(personName((gap > 0 ? first : second).id))} paid ${whole(Math.abs(gap))} more`}</p>
+    <p class="wa-owe">${owed ? `<span>${esc(owed[1])}</span><strong>${esc(owed[2])}</strong>` : `<span>${finance.balanceA === 0 ? "Nobody owes anything" : esc(settlementText(view))}</span>`}</p></section>`;
+
+  const onDay = expenses.filter(row => !ledgerDate || row.date === ledgerDate);
+  const amountOf = row => !ledgerDate ? row.amountSgd : onDay.filter(item => item.category === row.category).reduce((sum, item) => sum + spentSgd(item), 0);
+  const kinds = finance.categories.filter(row => row.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd).map(row => [row.category, amountOf(row)]);
+  const total = ledgerDate ? onDay.reduce((sum, row) => sum + spentSgd(row), 0) : finance.totalSgd, most = Math.max(1, ...kinds.map(([, amount]) => amount));
+  const spending = `<section class="wa-card"><h2>${ledgerDate ? `Spent on ${niceDate(ledgerDate)}` : "Where the money went"}</h2>
+    <p class="wa-total"><strong>${whole(total)}</strong></p>
+    <div class="wa-kinds" role="group" aria-label="Spending by category">${kinds.map(([name, amount]) => `<button type="button" data-spending-category="${esc(name)}" aria-pressed="${ledgerCategory === name}"
+      aria-label="${esc(name)}, ${money(amount)}. Show transactions">${gi(spendIcon(name))}<span>${esc(name)}</span><b>${whole(amount)}</b>
+      <i><i style="width:${Math.max(0, amount) / most * 100}%"></i></i></button>`).join("")}</div>
+    <div class="wa-day"><h3>${ledgerDate ? `${niceDate(ledgerDate, { weekday: "short", day: "numeric", month: "short" })} · ${whole(total)}` : "Day by day"}</h3>
+      ${ledgerDate ? '<button type="button" data-spending-day="">All days</button>' : ""}</div>
+    ${spendingDays(view, budgetSgd ? budgetSgd / data.days.length : 0)}</section>`;
+
+  const start = local.currency === "JPY" ? 1000 : 100;
+  const convert = `<section class="wa-card" id="wallet-fx" tabindex="-1"><h2>${local.currency === "JPY" ? "Yen" : "Yuan"} to dollars</h2>
+    ${rate ? `<form id="fx-form" class="wa-fx"><label><span>${local.currency === "JPY" ? "Yen" : "Yuan"}</span><input name="local" type="number" inputmode="decimal" min="0" step="any" value="${start}"></label><i aria-hidden="true">=</i>
+      <label><span>Singapore dollars</span><input name="sgd" type="number" inputmode="decimal" min="0" step="any" value="${(start / rate.rate).toFixed(2)}"></label></form>
+    <p class="wa-rate">S$1 = ${local.symbol}${rate.rate.toFixed(2)} · ${[rate.source === "live" ? "live rate" : rate.source === "expense" ? "from your latest expense" : "", rate.date ? niceDate(rate.date) : "", demo ? "sample" : ""].filter(Boolean).join(" · ")}</p>` : `<p class="wa-rate">No exchange rate right now.</p>`}</section>`;
+
+  const rows = onDay.filter(row => !ledgerCategory || row.category === ledgerCategory).sort((a, b) => b.date.localeCompare(a.date));
+  const ledger = `<section class="wa-card wa-ledger" id="wallet-ledger" tabindex="-1"><div class="wa-head"><h2>Transactions</h2>
+      ${demo && view.localExpenseCount ? '<button type="button" class="text-button" data-reset-wallet>Reset demo additions</button>' : ""}</div>
+    <label class="wa-search">${icon("search")}<input type="search" id="ledger-search" placeholder="Search" aria-label="Search transactions"></label>
+    <div class="wa-chips">${ledgerDate ? `<button type="button" data-spending-day="" aria-label="Show all days">${niceDate(ledgerDate)}${icon("close")}</button>` : ""}
+      ${ledgerCategory ? `<button type="button" data-spending-category="" aria-label="Show all categories">${esc(ledgerCategory)}${icon("close")}</button>` : ""}</div>
+    <span id="ledger-count" class="sr-only" role="status"></span>
+    ${[...new Set(rows.map(row => row.date))].map(day => `<div data-ledger-day><h3>${niceDate(day)}</h3><ul>${rows.filter(row => row.date === day).map(row =>
+      `<li data-item="${esc(row.id)}" tabindex="-1">${gi(spendIcon(row.category))}<div><b>${esc(row.merchant)}</b><span>${esc(personName(row.payer))} paid<span class="sr-only"> ${esc(row.category)}</span></span>
+        ${extraItems(row) ? `<span>${esc(row.items)}</span>` : ""}${external(row.receiptUrl, "Receipt")}</div>
+        <div><b>${money(spentSgd(row))}</b>${row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
+    <p id="ledger-empty" ${rows.length ? "hidden" : ""}>No transactions match.</p></section>`;
+
+  const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
+  return heading("Wallet", "", demo ? composeButton("expense", "Add expense") : "") +
+    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${nothing}</div>`}</div>`;
 }
 
 function weather(view) {
@@ -3062,7 +3072,7 @@ function save() { set(storageKey, localData); }
 
 let data, loadedAt, cachedPreview, error, loading, previousRoute, previousDay, fresh = false;
 let weatherPlace, region = "all", placeKind = "Eat";
-let ledgerQuery = "", ledgerDate = "", receiptOnly = false, atlasId;
+let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
 const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"]];
@@ -3090,8 +3100,7 @@ function selectTarget() {
   if (route === "tasks") filtersByRoute.tasks = { kind: "" };
   if (route === "journal" || route === "explore") filtersByRoute[route] = {};
   if (route === "wallet") {
-    ledgerDate = ledgerQuery = "";
-    receiptOnly = false;
+    ledgerDate = ledgerCategory = ledgerQuery = "";
   }
   if (route !== "explore") return;
   const place = data?.places.find(row => row.id === id);
@@ -3234,7 +3243,7 @@ function viewState() {
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
-    atlasId, ledgerDate, localExpenseCount: localData.expenses.length, target: routeTarget(),
+    atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, target: routeTarget(),
     contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: seenUpdates(), homeMode: get("japan-os-home"),
   };
 }
@@ -3446,25 +3455,12 @@ function filterLedger() {
   const field = main.querySelector("#ledger-search");
   if (!field) return;
   field.value = ledgerQuery;
-  main.querySelector("#receipt-filter").checked = receiptOnly;
-  const dateFilter = main.querySelector("#ledger-date");
-  if (dateFilter) {
-    dateFilter.value = ledgerDate;
-    if (ledgerDate && !dateFilter.value) {
-      ledgerDate = "";
-      dateFilter.value = "";
-    }
-  }
-  const rows = [...main.querySelectorAll("tbody tr")];
-  const query = ledgerQuery.trim().toLowerCase();
-  for (const row of rows) {
-    row.hidden = !row.textContent.toLowerCase().includes(query) || (receiptOnly && row.dataset.receipt !== "true") ||
-      (ledgerDate && row.dataset.date !== ledgerDate);
-  }
+  const rows = [...main.querySelectorAll(".wa-ledger li")], query = ledgerQuery.trim().toLowerCase();
+  for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+  for (const day of main.querySelectorAll("[data-ledger-day]")) day.hidden = !day.querySelector("li:not([hidden])");
   const visible = rows.filter(row => !row.hidden).length;
   main.querySelector("#ledger-empty").hidden = visible > 0;
   main.querySelector("#ledger-count").textContent = `${visible} of ${rows.length} transactions`;
-  main.querySelector("[data-clear-ledger]").hidden = !ledgerQuery && !receiptOnly && !ledgerDate;
 }
 
 const normalise = value => value.normalize("NFKD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -3492,9 +3488,8 @@ function toggleRecord(array, id) {
 main.addEventListener("input", event => {
   const input = event.target;
   if (input.hasAttribute("data-collection-query")) filterCollection();
-  if (input.id === "ledger-search" || input.id === "receipt-filter") {
-    if (input.id === "ledger-search") ledgerQuery = input.value;
-    else receiptOnly = input.checked;
+  if (input.id === "ledger-search") {
+    ledgerQuery = input.value;
     filterLedger();
   }
   if (input.form?.id === "fx-form") {
@@ -3509,13 +3504,6 @@ main.addEventListener("input", event => {
 main.addEventListener("change", event => {
   const input = event.target;
   if (input.name === "record-kind") filterCollection();
-  if (input.id === "ledger-date") {
-    ledgerDate = input.value;
-    for (const bar of main.querySelectorAll("[data-spending-day]")) {
-      bar.setAttribute("aria-pressed", bar.dataset.spendingDay === ledgerDate);
-    }
-    filterLedger();
-  }
   if (input.dataset.task && demo) {
     localData.tasks = toggleRecord(localData.tasks, input.dataset.task);
     save();
@@ -3562,14 +3550,6 @@ main.addEventListener("click", event => {
     jumpTo(document.getElementById(button.dataset.jump));
     return;
   }
-  if (button.hasAttribute("data-clear-ledger")) {
-    ledgerDate = ledgerQuery = "";
-    receiptOnly = false;
-    for (const bar of main.querySelectorAll("[data-spending-day]")) bar.setAttribute("aria-pressed", "false");
-    filterLedger();
-    main.querySelector("#ledger-search")?.focus({ preventScroll: true });
-    return;
-  }
   if (button.dataset.atlas) {
     atlasId = button.dataset.atlas;
     const controls = Array.from(main.querySelectorAll("[data-atlas]"));
@@ -3577,14 +3557,15 @@ main.addEventListener("click", event => {
     render(true);
     main.querySelectorAll("[data-atlas]")[controlIndex]?.focus({ preventScroll: true });
   }
-  if (button.dataset.spendingDay) {
-    ledgerDate = ledgerDate === button.dataset.spendingDay ? "" : button.dataset.spendingDay;
-    for (const bar of main.querySelectorAll("[data-spending-day]")) {
-      bar.setAttribute("aria-pressed", bar.dataset.spendingDay === ledgerDate);
-    }
-    filterLedger();
-    main.querySelector("#ledger-date")?.focus({ preventScroll: true });
-    main.querySelector("#ledger-date")?.scrollIntoView({ block: "center" });
+  if ("spendingDay" in button.dataset || "spendingCategory" in button.dataset) {
+    const { spendingDay, spendingCategory } = button.dataset;
+    if (spendingDay !== undefined) ledgerDate = ledgerDate === spendingDay ? "" : spendingDay;
+    ledgerCategory = spendingCategory === undefined || ledgerCategory === spendingCategory ? "" : spendingCategory;
+    ledgerQuery = "";
+    render(true);
+    if (ledgerCategory) jumpTo(main.querySelector("#wallet-ledger"));
+    else main.querySelector(`[data-spending-day="${spendingDay || ledgerDate}"]`)?.focus({ preventScroll: true });
+    return;
   }
   if (!demo) return;
   if (button.dataset.compose) {
