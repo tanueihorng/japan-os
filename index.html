@@ -838,7 +838,8 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .up { --up: var(--c1); display: block; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); color: var(--color-ink); text-decoration: none; } .up.is-alert { --up: var(--c3); } .up.is-brief { --up: var(--c2); }
 a.up, .up > summary { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; min-height: 116px; padding: 12px 16px 12px 12px; } .up > summary { grid-template-columns: 92px minmax(0, 1fr) 18px; color: var(--color-ink); cursor: pointer; list-style: none; } .up > summary::-webkit-details-marker, .up-old > summary::-webkit-details-marker { display: none; }
 .updates > .up { flex: 0 0 min(88%, 400px); scroll-snap-align: start; }
-.up-art { align-self: stretch; min-height: 92px; border-radius: 18px; background: var(--art) center / 88% auto no-repeat, linear-gradient(160deg, color-mix(in srgb, var(--up) 12%, var(--pl-card)), color-mix(in srgb, var(--up) 34%, var(--pl-card))); } .up-art[style*="train"] { background-size: auto 62%, auto; background-position: right center, 0 0; }
+.up-art { align-self: stretch; min-height: 92px; border-radius: 18px; position: relative; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--up) 12%, var(--pl-card)), color-mix(in srgb, var(--up) 34%, var(--pl-card))); }
+.up-art img { position: absolute; inset: -5%; width: 110%; height: 110%; max-width: none; object-fit: contain; } .up-art img[src*="train"] { inset: 19% 0 auto auto; width: auto; height: 62%; }
 .up-text { display: grid; gap: 5px; min-width: 0; } .up-kind { display: flex; align-items: center; font: 500 .82rem/1.2 var(--font-ui); color: var(--color-muted); white-space: pre; } .up-kind > span { font-weight: 500; } .up-kind b { width: 8px; height: 8px; margin-left: 7px; border-radius: 50%; background: var(--pl-main); }
 .up strong { font: 500 1.08rem/1.25 var(--font-ui); letter-spacing: -.012em; } .up-lead { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .92rem; line-height: 1.35; color: var(--color-muted); }
 .up-facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; } .up-facts > span { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 10px 0 8px; border-radius: 14px; background: color-mix(in srgb, var(--up) 14%, var(--pl-card)); font: 500 .86rem/1 var(--font-ui); } .up-facts svg { width: 15px; height: 15px; }
@@ -847,6 +848,14 @@ a.up, .up > summary { display: grid; grid-template-columns: 92px minmax(0, 1fr);
 .up footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 18px 0; padding: 0 0 14px; font-size: .88rem; color: var(--color-muted); } .up footer .text-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-weight: 500; } .up footer svg { width: 15px; height: 15px; }
 .up-list { display: grid; gap: 10px; align-content: start; } .up-day, .up-old > summary { margin: 14px 4px 0; font: 500 1.2rem/1.3 var(--font-ui); letter-spacing: -.02em; } .up-day:first-child { margin-top: 0; } .up-old > summary { min-height: 44px; padding-top: 8px; cursor: pointer; list-style: none; } .up-old > summary span { color: var(--color-muted); font-weight: 400; } .up-old > .up { margin-top: 10px; } .up-old .up-art { filter: saturate(.25); }
 .up.is-plan > summary { min-height: 84px; grid-template-columns: 64px minmax(0, 1fr) 18px; } .up.is-plan .up-art { min-height: 60px; border-radius: 16px; } .up.is-plan .timeline { margin: 12px 18px 0; } .up .timeline li { padding-left: 0; } .up .timeline li::before { content: none; }
+/* The next update: a big picture, then Muse's facts with icons */
+.up-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; } .up li.up-row { padding-left: 0; } .up li.up-row::before { content: none; } .up.is-lead .up-row:first-child > span { font-size: 1.3rem; line-height: 1.25; font-weight: 500; } .up-row small { display: block; font-size: .82rem; font-weight: 400; color: var(--color-muted); }
+.up.is-lead > summary { position: relative; isolation: isolate; overflow: hidden; grid-template-columns: minmax(0, 1fr) 42%; min-height: 188px; padding: 20px 14px 20px 20px; border-radius: 26px; color: var(--color-ink); background: var(--hero); }
+.up.is-lead > summary > svg { display: none; } .up.is-lead .up-text { order: -1; gap: 8px; } .up.is-lead strong { font-size: 1.5rem; line-height: 1.15; text-wrap: balance; } .up.is-lead .up-art { overflow: visible; background: none; } .up.is-lead .up-art img { inset: 0; width: 100%; height: 100%; }
+.up-art.is-muse { display: grid; place-items: center; } .up-art .muse-face { width: 62px; height: 62px; } .up.is-lead .up-art .muse-face { width: 104px; height: 104px; }
+.up :is(li, strong) { overflow-wrap: anywhere; } .up li a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.up.is-lead[open] :is(.up-facts, .up-lead) { display: none; } .up.is-lead ul { margin-top: 18px; gap: 14px; }
+.up-jp { position: absolute; right: 12px; top: 8px; z-index: -1; font-size: 5.4rem; line-height: 1; font-weight: 600; color: color-mix(in srgb, var(--accent) 16%, transparent); }
 .up-quiet { position: relative; display: grid; justify-items: start; gap: 4px; min-height: 190px; padding: 22px; border-radius: 28px; overflow: hidden; isolation: isolate; align-content: end; background: var(--hero); box-shadow: var(--shadow-d); } .up-quiet .muse-face { width: 56px; height: 56px; margin-bottom: auto; } .up-quiet p { margin: 0; color: var(--color-muted); } .main-grid .up-list .up-quiet h2 { margin: 14px 0 0; font: var(--s-title) var(--w-title) calc(2.3rem * var(--fit))/1.1 var(--font-title); }
 .up-quiet > span { position: absolute; right: 12px; top: 10px; z-index: -1; font-size: 5rem; line-height: 1; font-weight: 600; color: color-mix(in srgb, var(--accent) 16%, transparent); }
 .all-clear { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 24px; }
@@ -1215,6 +1224,7 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 /* The day card and status board: a light card in the palette's colours, with dark text */
 .day-cover, .departure-board { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-accent: var(--accent); --color-rail-line: var(--hair); --color-rail-active: var(--pl-card); background: var(--hero); color: var(--color-ink); border: 0; border-radius: 26px; }
 .day-cover .date-label { font-family: var(--font-ui); letter-spacing: 0; text-transform: none; font-size: .92rem; } .day-cover .badge { box-shadow: none; background-image: none; }
+.breadcrumbs strong.is-long { font-size: calc(1.55rem * var(--fit)); } /* a title that doesn't fit beside the clock */
 
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
@@ -1320,7 +1330,7 @@ html[data-theme="dark"] { background: var(--n-page); }
 [data-theme="dark"] #quick-entry .field :is(input, select, textarea) { background-color: var(--n-up); }
 
 /* The cards that matter most: deep gradients with bright words */
-[data-theme="dark"] :is(.pl-now, .wa-budget, .day-cover, .departure-board, .up-quiet) {
+[data-theme="dark"] :is(.pl-now, .wa-budget, .day-cover, .departure-board, .up-quiet, .up.is-lead > summary) {
   --color-ink: var(--lit-ink); --color-muted: var(--lit-muted); --accent: var(--lit-accent); --color-red: var(--lit-accent); --color-green: var(--lit-accent); --lit-up: rgb(255 255 255 / .15);
   --pl-main: var(--lit-main); --n-fill: var(--lit-main); --pl-card: var(--lit-up); --n-up: var(--lit-up); --wa-a: var(--lit-main); --hair: rgb(255 255 255 / .2); --color-line: var(--hair); color: var(--lit-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12);
 }
@@ -1332,7 +1342,7 @@ html[data-theme="dark"] { background: var(--n-page); }
 [data-theme="dark"] :is(.more-grid a, .wa-kinds button, .metric, .wa-ledger li) { --tile: var(--c1); } [data-theme="dark"] :is(.more-grid a, .wa-kinds button, .metric, .wa-ledger li):nth-child(4n+2) { --tile: var(--c2); }
 [data-theme="dark"] :is(.more-grid a, .wa-kinds button, .metric, .wa-ledger li):nth-child(4n+3) { --tile: var(--c3); } [data-theme="dark"] :is(.more-grid a, .wa-kinds button, .metric, .wa-ledger li):nth-child(4n) { --tile: var(--c4); }
 [data-theme="dark"] :is(.more-grid, .wa-kinds, .wa-ledger) .gi { --b: var(--tile) !important; } [data-theme="dark"] .metric-icon { --b: var(--tile); } [data-theme="dark"] .wa-kinds i i { background: linear-gradient(90deg, oklch(from var(--tile) .55 .11 h), var(--tile)); }
-[data-theme="dark"] .up-art { background-color: var(--up); background-image: var(--art), linear-gradient(160deg, oklch(from var(--up) .52 .07 h), oklch(from var(--up) .35 .055 h)); }
+[data-theme="dark"] .up-art { background: linear-gradient(160deg, oklch(from var(--up) .52 .07 h), oklch(from var(--up) .35 .055 h)); }
 [data-theme="dark"] .up-facts > span { color: var(--color-ink); background: oklch(from var(--up) .39 .06 h); }
 [data-theme="dark"] .tip { border-radius: 12px; border-color: var(--c2); background: var(--n-up); color: var(--color-ink); }
 [data-theme="dark"] :is(.act, .wl, .now) .gi { color: var(--b); background: none; }
@@ -1437,6 +1447,7 @@ const paths = {
   food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   bag: '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.1 6h17.8"/><path d="M3.4 5.5a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.7a2 2 0 0 0-.4-1.2l-2-2.7A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>',
   bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
+  shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
@@ -2182,8 +2193,8 @@ const sightsIn = full => { const text = full.replace(/\bfrom [\w' -]+? (?=to )/g
 // Google Maps doesn't work well in China, so directions there open Apple Maps.
 const sightList = SIGHTS.map(([, name, local, address, art, country]) => ({ name, local, address, art, cn: country === "CN" }));
 // A picture for any text about the trip: the sight it names, else how you travel, else the city.
-const VEHICLES = [[/flight|airport/i, "ticket-plane"], [/\bbus(es)?\b/i, "ticket-bus"], [/shinkansen|trains?\b|\blines?\b|railway|hikari|nozomi/i, "ticket-train"]];
-const CITY_ART = [[/Shibuya|Harajuku|Shinjuku/, "shibuya"], [/Asakusa|Ueno/, "kaminarimon"], [/Kamakura|Enoden/, "enoden"], [/Fuji|Kawaguchiko/, "chureito"], [/Kyoto/, "yasaka"], [/Uji\b/, "matcha"], [/Nara\b/, "todaiji"],
+const VEHICLES = [[/flight|airport|\bfly\b/i, "ticket-plane"], [/\bbus(es)?\b/i, "ticket-bus"], [/shinkansen|trains?\b|\blines?\b|railway|hikari|nozomi/i, "ticket-train"]];
+const CITY_ART = [[/Shibuya|Harajuku|Shinjuku|Meiji/, "shibuya"], [/Asakusa|Ueno/, "kaminarimon"], [/Kamakura|Enoden/, "enoden"], [/Fuji|Kawaguchiko/, "chureito"], [/Arashiyama/, "kinkakuji"], [/Kyoto/, "yasaka"], [/Uji\b/, "matcha"], [/Nara\b/, "todaiji"],
   [/Universal|USJ/, "coaster"], [/Kobe/, "porttower"], [/Osaka|Namba/, "takoyaki"], [/Hakone/, "torii"], [/Beijing/, "palace"], [/Tokyo/, "tokyotower"], [/Shanghai|Singapore/, "ticket-plane"]];
 function pictureFor(...texts) {
   for (const text of texts.filter(Boolean)) {
@@ -2321,15 +2332,16 @@ const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
   ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
-    ["explore", "Explore", "compass"], ["intel", "Trip Updates", "flag"],
+    ["explore", "Explore", "compass"], ["intel", "Trip Intelligence", "flag"],
     ["tasks", "Checklist", "check"]]],
   ["Archive", [["journal", "Journal", "book"], ["resources", "Resources", "link"]]],
 ];
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g,
   char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-const niceDate = (date, options = { day: "numeric", month: "short" }) => date ?
-  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z")) : "";
+// The sheet is written by hand and by Muse. A date like "28 Dec" is shown as typed.
+const niceDate = (date, options = { day: "numeric", month: "short" }) => Number.isNaN(Date.parse(date + "T12:00:00Z")) ? String(date ?? "") :
+  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 const dateLong = date => niceDate(date, { weekday: "long", day: "numeric", month: "long" });
 const link = (route, text) => `<a class="text-link" href="#${route}">${text}</a>`;
 const mapUrl = query => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -2432,10 +2444,11 @@ const settlementText = (view) => {
   return `${debtor.name} owes ${creditor.name} ${money(Math.abs(balance))}`;
 };
 
-/* ---------- Dashboard (v1.11): a personal greeting and widgets. Trip Updates get a compact widget with an unread
- * count (also on the app icon), and the full list stays on the Trip Updates screen. ---------- */
-const updateKind = row => ({ brief: "Brief", alert: "Alert", info: "Info" })[String(row.title).match(/^\s*\[(brief|alert|info)\]/i)?.[1].toLowerCase()] ?? "Info";
-const updateTitle = row => String(row.title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "");
+/* ---------- Dashboard (v1.11): a personal greeting and widgets. Trip Intelligence get a compact widget with an unread
+ * count (also on the app icon), and the full list stays on the Trip Intelligence screen. ---------- */
+// Muse writes freely. Only [Brief] and [Info] are calm; any other label, like [Urgent], is a warning. No label is information.
+const updateKind = row => { const label = String(row.title).match(/^\s*\[([^\]]+)\]/)?.[1].trim().toLowerCase(); return !label || label === "info" ? "Info" : label === "brief" ? "Brief" : "Alert"; };
+const updateTitle = row => String(row.title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "") || "From Muse";
 const checkedAt = row => String(row.detail ?? "").match(/checked\s+(?:at\s+)?(\d{1,2}:\d{2})(?:\s*(JST|CST|SGT))?/i);
 const leaveBy = text => String(text ?? "").match(/\bleave\b[^.]*?\bby\s+(\d{1,2}:\d{2})/i)?.[1];
 // Japanese only for the Japan part of the trip. Everywhere else (China, and at home before the trip) it's Chinese.
@@ -2447,13 +2460,16 @@ const inTime = (from, to) => {
   if (!(diff > 0)) return "now";
   return diff < 60 ? `in ${diff} min` : `in ${Math.floor(diff / 60)} h${diff % 60 ? ` ${diff % 60} min` : ""}`;
 };
-// Updates that matter now: open, and dated from yesterday to 3 days ahead (before the trip: anything upcoming).
+// Warnings and information show as soon as Muse posts them, however far ahead. A brief is only for its own day.
+// A warning that is still open stays for a day after its date, in case it isn't over.
+const isOver = (row, date) => row.status === "Resolved" || Boolean(row.date) && offset(row.date, date) < (updateKind(row) === "Alert" ? -1 : 0);
+const updateRank = { Alert: 0, Brief: 1, Info: 2 };
+const byUrgency = (a, b) => updateRank[updateKind(a)] - updateRank[updateKind(b)] || String(a.date ?? "").localeCompare(String(b.date ?? ""));
 function currentUpdates(data, date, phase) {
-  const near = row => !row.date || (phase === "pre" ? row.date >= date : offset(row.date, date) >= -1 && offset(row.date, date) <= 3);
-  const rank = { Alert: 0, Brief: 1, Info: 2 };
-  return data.advisories.filter(row => row.status !== "Resolved" && near(row))
-    .sort((a, b) => rank[updateKind(a)] - rank[updateKind(b)] || String(a.date ?? "").localeCompare(String(b.date ?? "")));
+  return data.advisories.filter(row => !isOver(row, date) && (phase === "pre" || updateKind(row) !== "Brief" || !row.date || row.date === date)).sort(byUrgency);
 }
+// New on this phone, or about today or tomorrow.
+const isPressing = (row, view) => updateKind(row) === "Alert" && (!(view.seenUpdates ?? []).includes(row.id) || !(offset(row.date, view.date) > 1));
 const unreadUpdates = (data, date, phase, seen = []) => currentUpdates(data, date, phase).filter(row => !seen.includes(row.id));
 
 const weatherIcon = text => /snow|rain|shower|drizzle|cloud|overcast|fog/i.test(text ?? "") ? "cloud" : "sun";
@@ -2464,7 +2480,7 @@ function updatesWidget(view, wide = false) {
   const top = rows[0];
   const kind = top ? updateKind(top) : "";
   return `<a class="widget glass w-updates${wide ? " w-wide" : ""}${kind === "Alert" ? " has-alert" : ""}" href="#intel">
-    <div class="w-head">${icon("flag")}<span>Trip Updates</span>${unread ? `<b class="count" aria-label="${unread} new">${unread}</b>` : ""}</div>
+    <div class="w-head">${icon("flag")}<span>Trip Intelligence</span>${unread ? `<b class="count" aria-label="${unread} new">${unread}</b>` : ""}</div>
     ${top ? `<span class="w-kicker">${esc(kind)}${top.date ? ` · ${top.date === date ? "Today" : esc(niceDate(top.date))}` : ""}</span>
       <strong class="w-title">${esc(updateTitle(top))}</strong>
       <small class="w-foot">${rows.length > 1 ? `+${rows.length - 1} more` : `<span class="muse"><i class="muse-face" aria-hidden="true"></i>${checkedAt(top) ? `Muse checked ${esc(checkedAt(top)[1])}` : "From Muse"}</span>`}</small>`
@@ -2496,24 +2512,42 @@ const wb = text => `<b class="w-badge">${text}</b>`;
 function updateFacts(text) {
   const before = text.match(/\b(?:go|take|arrive|enter|visit|book|buy|be there)\b[^.;]*?\bbefore (\d{1,2}:\d{2})/i)?.[1];
   const weather = text.match(/(-?\d{1,2})\s?°C?(?:,? (clear|dry|sunny|cloudy|rain|snow|windy)\b)?/i);
-  const leave = leaveBy(text);
-  return [leave && ["clock", `Leave by ${leave}`], before && ["clock", `Before ${before}`], /\bbook (it )?now\b/i.test(text) && ["ticket", "Book now"],
+  const leave = leaveBy(text), catchIt = text.match(/\bdon['’]t miss:\s*(\d{1,2}:\d{2})/i)?.[1];
+  return [leave && ["clock", `Leave by ${leave}`], catchIt && ["ticket", `Don’t miss ${catchIt}`], before && ["clock", `Before ${before}`], /\bbook (it )?now\b/i.test(text) && ["ticket", "Book now"],
     weather && [weatherIcon(weather[2]), `${weather[1]}°${weather[2] ? ` ${weather[2]}` : ""}`]].filter(Boolean).slice(0, 3);
 }
-const updateLines = text => String(text ?? "").split(/(?<=[.!?])\s+(?=[A-Z0-9])/).filter(line => line && !/^checked\b/i.test(line));
+// One point per line if Muse used line breaks, otherwise one per sentence.
+const updateLines = text => { const raw = String(text ?? "").trim(); return (/\n/.test(raw) ? raw.split(/\n+/) : raw.split(/(?<=[.!?])\s+(?=[A-Z0-9])/))
+  .map(line => line.replace(/^\s*(?:[-*•]|#+)\s+/, "").replace(/\*\*|__/g, "").trim()).filter(line => line && !/^checked\b/i.test(line)); };
+const withLinks = text => esc(text).replace(/https:\/\/([^\s/<]+)[^\s<]*[^\s<.,;)]/g, (url, host) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${host.replace(/^www\./, "")}</a>`);
+
+// Muse may start a line with any short label ("Wear: a warm coat"). It becomes a row with an icon; anything else stays a plain line.
+const LINE_ICONS = [[/^leave|time/i, "clock", 2], [/^don['’]t miss|ticket|book/i, "ticket", 3], [/^weather/i, "sun", 2], [/^wear|pack|bring/i, "shirt", 1], [/^(backup|do|action|change|instead|plan b)/i, "flag", 3], [/./, "sparkle", 4]];
+const updateList = text => `<ul>${updateLines(text).map(line => {
+  const [, label, rest] = line.match(/^(Leave by)\s+(.+)$/i) ?? line.match(/^([A-Z][^:.!?]{1,27}):\s+(.+)$/) ?? [];
+  if (!label) return `<li>${withLinks(line)}</li>`;
+  const [, ic, tone] = LINE_ICONS.find(([find]) => find.test(label)), body = rest.replace(/(?<!\.)\.$/, "");
+  const value = ic === "clock" || ic === "ticket" ? body.replace(/^(\d{1,2}:\d{2}) (?:for )?/, "$1 · ").replace(/(· )(.)/, (all, dot, first) => dot + first.toUpperCase()) : body;
+  return `<li class="up-row">${gi(ic === "sun" ? weatherIcon(rest) : ic, tone, "sm")}<span><small>${esc(label)}</small>${withLinks(/^https:/.test(value) ? value : value.charAt(0).toUpperCase() + value.slice(1))}</span></li>`;
+}).join("")}</ul>`;
+// A real image, not a CSS background: Safari sometimes left those blank.
+const updateArt = src => `<i class="up-art"><img src="${src}" alt="" decoding="sync"></i>`;
+// Anything can happen, so warnings and news show Muse. A brief shows where you'll be that day.
+const museArt = `<i class="up-art is-muse"><i class="muse-face"></i></i>`;
 
 function updateFace(row, view, unread) {
   const kind = updateKind(row), title = updateTitle(row), facts = updateFacts(String(row.detail ?? "")), lines = updateLines(row.detail);
-  const when = !row.date ? "" : row.date === view.date ? "Today" : niceDate(row.date);
-  return `<i class="up-art" style="--art:url(${pictureFor(title, row.detail, view.data.days.find(day => day.date === row.date)?.place)})"></i>
+  const away = row.date ? offset(row.date, view.date) : 0;
+  const when = !row.date ? "" : away === 0 ? "Today" : away === 1 ? "Tomorrow" : `${niceDate(row.date)}${away > 1 && kind === "Alert" ? ` · in ${away} days` : ""}`;
+  return `${kind === "Brief" ? updateArt(pictureFor(title, "", view.data.days.find(day => day.date === row.date)?.place)) : museArt}
     <span class="up-text"><span class="up-kind">${kind === "Brief" ? "Morning brief" : kind === "Alert" ? "Heads up" : "Good to know"}${when ? `<span> · ${esc(when)}</span>` : ""}${unread ? `<b aria-label="New"></b>` : ""}</span>
-    <strong>${esc(title)}</strong>${facts.length ? `<span class="up-facts">${facts.map(([ic, text]) => `<span>${icon(ic)}${esc(text)}</span>`).join("")}</span>` : lines[0] ? `<span class="up-lead">${esc(lines[0])}</span>` : ""}</span>`;
+    <strong>${esc(title.replace(/(\w)-(\w)/g, "$1-\u2060$2"))}</strong>${facts.length ? `<span class="up-facts">${facts.map(([ic, text]) => `<span>${icon(ic)}${esc(text)}</span>`).join("")}</span>` : lines[0] ? `<span class="up-lead">${esc(lines[0].replace(/^[A-Z][^:.!?]{1,27}:\s+(.)/, (all, first) => first.toUpperCase()))}</span>` : ""}</span>`;
 }
 const updateClass = row => `up is-${updateKind(row).toLowerCase()}`;
 const updateCard = (row, view, unread) => `<a class="${updateClass(row)}" href="#${recordRoute("intel", row.id)}">${updateFace(row, view, unread)}</a>`;
-const updateDetails = (row, view) => `<details class="${updateClass(row)}" data-item="${esc(row.id)}" tabindex="-1"${view.target === row.id ? " open" : ""}><summary>${updateFace(row, view, !(view.seenUpdates ?? []).includes(row.id) && row.status !== "Resolved")}${icon("next")}</summary>
-  <ul>${updateLines(row.detail).map(line => `<li>${esc(line)}</li>`).join("")}</ul>
-  <footer><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse${checkedAt(row) ? ` checked at ${esc(checkedAt(row)[1])}` : ""}</span>${external(row.url, "Source", "link")}</footer></details>`;
+const updateDetails = (row, view, lead) => `<details class="${updateClass(row)}${lead ? " is-lead" : ""}" data-item="${esc(row.id)}" tabindex="-1"${lead || view.target === row.id ? " open" : ""}><summary>${lead ? `<span class="up-jp" lang="ja" aria-hidden="true">${{ Brief: "朝", Alert: "注意", Info: "案内" }[updateKind(row)]}</span>` : ""}${updateFace(row, view, !(view.seenUpdates ?? []).includes(row.id) && row.status !== "Resolved")}${icon("next")}</summary>
+  ${updateList(row.detail)}
+  <footer><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse${checkedAt(row) ? ` checked at ${esc(checkedAt(row)[1])}` : ""}</span>${updateKind(row) !== "Brief" && offset(row.date, view.date) > 0 ? link(`itinerary/${row.date}`, "See that day") : ""}${external(row.url, "Source", "link")}</footer></details>`;
 
 // What Muse wrote about this day, above its plan.
 const museNotes = (view, date) => view.data.advisories.filter(row => row.status !== "Resolved" && row.date === date).map(row => `<a class="pl-muse${updateKind(row) === "Alert" ? " is-alert" : ""}" href="#${recordRoute("intel", row.id)}"><i class="muse-face" aria-hidden="true"></i><span><b>${esc(updateTitle(row))}</b><small>Muse${checkedAt(row) ? ` at ${esc(checkedAt(row)[1])}` : ""}</small></span>${icon("next")}</a>`).join("");
@@ -2530,15 +2564,21 @@ function liveDashboard(view) {
   const [hello, helloHan] = greeting(hour, view.here?.country !== "CN");
   const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
   const brief = data.advisories.find(row => row.status !== "Resolved" && updateKind(row) === "Brief" && row.date === date);
-  const updates = currentUpdates(data, date, "live");
+  const current = currentUpdates(data, date, "live"), order = row => isPressing(row, view) ? 0 : updateKind(row) === "Brief" ? 1 : 2;
+  const updates = current.sort((a, b) => order(a) - order(b));
   const seen = view.seenUpdates ?? [];
+  // A warning comes before tickets and buttons.
+  const warned = updates[0] && updateKind(updates[0]) === "Alert";
+  const news = updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Intelligence</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
+      <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>` : "";
   const unread = updates.filter(row => !seen.includes(row.id)).length;
 
   // Up next: progress from the previous stop to the next one
   const timed = plan.activities.filter(a => /^\d{2}:\d{2}$/.test(a.time));
   const index = chooseNextActivity(plan.activities, time);
   const item = plan.activities[index];
-  const leave = leaveBy(brief?.detail);
+  // Muse's leave time belongs to the next stop only when they're close together.
+  const leaving = leaveBy(brief?.detail), leave = leaving && minutes(item?.time) - minutes(leaving) <= 90 ? leaving : undefined;
   const done = timed.filter(a => a.time < time).length;
 
   // Money
@@ -2564,18 +2604,17 @@ function liveDashboard(view) {
       <p class="greet-tag"><span class="wide">Day ${dayIndex + 1} of ${data.days.length} · </span>${esc(day.title)}</p>
     </section>
     ${nowCard(view, day, plan.activities, leave)}
+    ${warned ? news : ""}
     ${ticket && ticket.row.date > date ? ticketCard(ticket, { view }) : ""}
     <div class="actions" aria-label="Trip actions">
-      ${action(`#intel`, "flag", 3, "Trip Updates", unread ? `<b class="count">${unread}</b>` : "")}
+      ${action(`#intel`, "flag", 3, "Trip Intelligence", unread ? `<b class="count">${unread}</b>` : "")}
       ${action(`#${dayPath(day.date)}`, "calendar", 3, "Today’s plan")}
       ${action(`#${dayRoute("bookings", day.date)}`, "ticket", 1, "Bookings")}
       ${(demo || view.expenseEnabled) ? `<button type="button" class="act glass" data-compose="expense">${gi("plus", 2, "sm")}Log expense</button>` : action("#wallet", "wallet", 2, "Wallet")}
     </div>
-    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
-      <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
-      : ""}
+    ${warned ? "" : news}
     ${ahead ? section("Rest of today", `<div class="journey-body">${ahead}</div>`, link(dayPath(day.date), "Full day")) : ""}
-    ${updates.length ? "" : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates for today. Muse posts briefs and alerts here.</small></span></p>`}
+    ${updates.length ? "" : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>Nothing new today. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
       ${weatherWidget(view, place)}
       <a class="widget glass" href="#wallet">
@@ -2711,15 +2750,15 @@ function preDashboard(view) {
       <span class="now-main"><span class="k">First departure${flightTime ? ` · ${esc(flightTime)}` : ""}</span><span class="t">${esc(flight.title)}</span></span>
       <span class="cd">${daysLeft}<small>${daysLeft === 1 ? "day" : "days"}</small></span></a>` : ""}
     <div class="actions" aria-label="Trip actions">
-      ${action("#intel", "flag", 3, "Trip Updates", unread ? `<b class="count">${unread}</b>` : "")}
+      ${action("#intel", "flag", 3, "Trip Intelligence", unread ? `<b class="count">${unread}</b>` : "")}
       ${action(`#${dayPath(first.date)}`, "calendar", 3, "Itinerary")}
       ${action("#bookings", "ticket", 1, "Bookings")}
       ${action("#tasks", "check", 4, "Checklist")}
       ${action("#wallet", "wallet", 2, "Wallet")}
     </div>
-    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Updates</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
+    ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Intelligence</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
-      : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>No Trip Updates yet. Muse posts briefs and alerts here.</small></span></p>`}
+      : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>Nothing new yet. Muse posts briefs and alerts here.</small></span></p>`}
     <div class="widgets">
       ${weatherWidget(view, firstPlace)}
       ${checklistWidget(view)}
@@ -3057,21 +3096,24 @@ function explore(view) {
       emptyCollection(view.placeKind === "saved" ? "No saved places match. Save a place from another category to find it here." : "No places match your filters."));
 }
 
-// The Trip Updates page: what matters now by day, then everything that has passed.
-function updateDays(view) {
-  const rank = { Alert: 0, Brief: 1, Info: 2 }, old = row => row.status === "Resolved" || (row.date && row.date < view.date);
-  const rows = [...view.data.advisories].sort((a, b) => String(a.date ?? "").localeCompare(String(b.date ?? "")) || rank[updateKind(a)] - rank[updateKind(b)]);
+// The Trip Intelligence page: new warnings for any day and urgent ones first, then each day, then everything that has passed.
+// A warning about a later day moves to that day once it has been read, so today's brief isn't buried.
+function updateDays(view, quiet) {
+  const open = view.data.advisories.filter(row => !isOver(row, view.date)).sort(byUrgency), 
+    warnings = open.filter(row => isPressing(row, view));
   const days = new Map();
-  for (const row of rows.filter(row => !old(row))) days.set(row.date ?? view.date, [...(days.get(row.date ?? view.date) ?? []), row]);
-  const past = rows.filter(old).reverse();
+  for (const row of open.filter(row => !warnings.includes(row)).sort((a, b) => String(a.date ?? view.date).localeCompare(String(b.date ?? view.date)) || byUrgency(a, b))) days.set(row.date ?? view.date, [...(days.get(row.date ?? view.date) ?? []), row]);
+  const past = view.data.advisories.filter(row => isOver(row, view.date)).sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+  const next = [...days.values()][0]?.[0], lead = row => row === warnings[0] || row === next && (!warnings.length || row.date === view.date);
   const name = date => ({ 0: "Today", 1: "Tomorrow" })[offset(date, view.date)] ?? niceDate(date, { weekday: "long", day: "numeric", month: "short" });
-  return [...days].map(([date, list]) => `<h2 class="up-day">${name(date)}</h2>${list.map(row => updateDetails(row, view)).join("")}`).join("") +
-    (past.length ? `<details class="up-old"${past.some(row => row.id === view.target) || !days.size ? " open" : ""}><summary>Earlier <span>${past.length}</span></summary>${past.map(row => updateDetails(row, view)).join("")}</details>` : "");
+  const group = (title, list) => `<h2 class="up-day">${title}</h2>${list.map(row => updateDetails(row, view, lead(row))).join("")}`;
+  return (open.length ? "" : quiet) + warnings.map(row => updateDetails(row, view, lead(row))).join("") + [...days].map(([date, list]) => group(name(date), list)).join("") +
+    (past.length ? `<details class="up-old"${past.some(row => row.id === view.target) ? " open" : ""}><summary>Earlier <span>${past.length}</span></summary>${past.map(row => updateDetails(row, view)).join("")}</details>` : "");
 }
 
 // Backup plans and decisions look like updates: a picture and one line, with the rest on tap.
 const planDetails = (row, view, label) => `<details class="up is-plan" data-item="${esc(row.id)}" tabindex="-1"${view.target === row.id ? " open" : ""}><summary>
-  <i class="up-art" style="--art:url(${pictureFor(row.title, "", view.data.days.find(day => day.date === row.date)?.place)})"></i>
+  ${updateArt(pictureFor(row.title, "", view.data.days.find(day => day.date === row.date)?.place))}
   <span class="up-text"><span class="up-kind">${esc([label, row.date && niceDate(row.date)].filter(Boolean).join(" · "))}</span><strong>${esc(row.title.replace(/^Backup:\s*/i, ""))}</strong></span>${icon("next")}</summary>
   <ul>${updateLines(row.detail).map(line => `<li>${esc(line)}</li>`).join("")}</ul>${row.activities?.length ? timeline(row.activities) : ""}
   <footer>${row.date ? link(`itinerary/${row.date}`, "View day") : "<span></span>"}${view.demo && row.activities ? `<button class="text-button" data-plan="${esc(row.id)}" aria-pressed="${view.demoPlan === row.id}">${view.demoPlan === row.id ? "Clear preview" : "Preview"}</button>` : external(row.url, "Source", "link")}</footer></details>`;
@@ -3084,8 +3126,8 @@ function intel(view) {
     ...data.decisions.filter(row => row.id === view.target || !data.contingencies.some(plan => plan.status !== "Proposed" && plan.decisionId === row.id))].sort(byDate);
   const quiet = `<section class="up-quiet"><i class="muse-face" aria-hidden="true"></i><h2>All quiet</h2>
     <p>${view.date < data.trip.start ? `First morning brief: ${niceDate(data.trip.start)}` : "Muse’s briefs and alerts show up here."}</p><span lang="ja" aria-hidden="true">静か</span></section>`;
-  return heading("Trip Updates", "From Muse, plus backup plans") +
-    `<div class="main-grid"><div class="up-list">${data.advisories.length ? updateDays(view) : quiet}</div>
+  return heading("Trip Intelligence", "From Muse, plus backup plans") +
+    `<div class="main-grid"><div class="up-list">${updateDays(view, quiet)}</div>
     <div class="up-list">${backups.length ? `<h2 class="up-day">Backup plans</h2>${backups.map(row => planDetails(row, view, "If needed")).join("")}` : ""}
     ${decided.length ? `<details class="up-old is-decided"${decided.some(row => row.id === view.target) ? " open" : ""}><summary>Decided <span>${decided.length}</span></summary>${decided.map(row => planDetails(row, view, "")).join("")}</details>` : ""}</div></div>`;
 }
@@ -3172,7 +3214,7 @@ function more(view) {
     ["explore", "Explore", "compass", "Food and sights"],
     ["transport", "Transport", "train", "Routes and fares"],
     ["weather", "Weather", "sun", "Every city"],
-    ["intel", "Trip Updates", "flag", unread ? `${unread} new from Muse` : "From Muse"],
+    ["intel", "Trip Intelligence", "flag", unread ? `${unread} new from Muse` : "From Muse"],
     ["journal", "Journal", "book", "Trip memories"],
     ["resources", "Resources", "link", "Useful websites"],
   ].map(([route, title, glyph, about]) => `<a href="#${route}">${gi(glyph)}<b>${title}</b><span>${about}</span></a>`).join("")}</nav>
@@ -3219,7 +3261,7 @@ function searchEntries(view, routes) {
   add(data.transport, "transport", "Getting around", "train", row => [row.date, row.detail].filter(Boolean).join(" · "));
   add(data.places, "explore", "Explore", "pin");
   add(data.contingencies, "intel", "Backup plans", "flag");
-  add(data.advisories, "intel", "Trip Updates", "flag");
+  add(data.advisories, "intel", "Trip Intelligence", "flag");
   add(data.tasks, "tasks", "Checklist", "check");
   add([...data.journal, ...(view.demo ? view.journal : [])], "journal", "Journal", "book");
   add(data.resources, "resources", "Resources", "link");
@@ -3237,7 +3279,7 @@ const opens = (entry, cls, body) => entry.sheet ? `<button type="button" class="
 function browse(entries, view) {
   const of = label => entries.filter(entry => entry.label === label);
   const tiles = (title, rows, line) => `<h2>${title}</h2><div class="fi-tiles">${rows.map(entry => opens(entry, "fi-tile", `${artOf(entry)}<b>${esc(entry.title.replace(/ [\u3040-\u30ff\u4e00-\u9fff]+/g, ""))}</b><span>${esc(line(entry))}</span>`)).join("")}</div>`;
-  return `<nav class="fi-pages" aria-label="Pages">${of("Pages").map(entry => `<a href="#${entry.route}"><span>${icon(entry.glyph)}</span>${esc({ overview: "Home", wallet: "Wallet", intel: "Updates" }[entry.route] ?? entry.title)}</a>`).join("")}</nav>
+  return `<nav class="fi-pages" aria-label="Pages">${of("Pages").map(entry => `<a href="#${entry.route}"><span>${icon(entry.glyph)}</span>${esc({ overview: "Home", wallet: "Wallet", intel: "Intelligence" }[entry.route] ?? entry.title)}</a>`).join("")}</nav>
     <h2>Days</h2><div class="fi-days">${view.data.days.map(day => `<a href="#itinerary/${day.date}" ${day.date === view.date ? 'aria-current="date"' : ""} aria-label="${esc(`${niceDate(day.date)}, ${day.title}`)}"><span>${niceDate(day.date, { weekday: "short" })}</span><b>${+day.date.slice(8)}</b></a>`).join("")}</div>
     ${tiles("Tickets", of("Tickets").filter(entry => entry.art), entry => entry.detail.match(/^[^·]+/)[0].trim())}
     ${tiles("Hotels", of("Hotels").filter((entry, i, all) => all.findIndex(other => other.title === entry.title) === i), entry => entry.detail.split(" · ").slice(0, 2).join(", "))}
@@ -3479,11 +3521,11 @@ async function prepareBriefNotifications() {
   showNotify();
 }
 
-// Notifications are a setting (More → Display & data), never part of the Trip Updates page.
+// Notifications are a setting (More → Display & data), never part of the Trip Intelligence page.
 function showNotify() {
   notifyButton.hidden = !appCapabilities.pushPublicKey;
   notifyButton.innerHTML = `${icon("bell")}<span class="refresh-text">Notifications · ${briefEnabled ? "On" : "Off"}</span>`;
-  notifyButton.setAttribute("aria-label", "Morning brief notifications");
+  notifyButton.setAttribute("aria-label", "Trip notifications");
   notifyButton.setAttribute("aria-pressed", briefEnabled);
 }
 notifyButton.addEventListener("click", () => {
@@ -3512,7 +3554,7 @@ async function toggleBrief() {
     }
     briefEnabled = !briefEnabled;
     set("japan-os-brief", briefEnabled);
-    briefMessage = briefEnabled ? "Morning brief notifications are on." : "Morning brief notifications are off.";
+    briefMessage = briefEnabled ? "Trip notifications are on." : "Trip notifications are off.";
   } catch (failure) {
     briefMessage = Notification.permission === "denied" ?
       "Allow Japan OS notifications in your device settings, then try again." :
@@ -3654,8 +3696,9 @@ function renderSync() {
       `Shared data updated ${new Date(data.updatedAt).toLocaleString("en-GB", { timeZone: here.tz })} ${here.zone}`) : "";
 }
 
-// Trip Updates the traveller has seen on this phone. Opening the Trip Updates screen marks the current ones read.
+// Trip Intelligence the traveller has seen on this phone. Opening the Trip Intelligence screen marks the current ones read.
 const seenKey = "japanOsSeenUpdates";
+let openedSeen = null; // what was read when the screen opened, so cards don't move while you read
 function seenUpdates() {
   try { return JSON.parse(localStorage.getItem(seenKey) || "[]"); } catch { return []; }
 }
@@ -3701,7 +3744,7 @@ function viewState() {
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
     atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, target: routeTarget(),
-    contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: seenUpdates(), homeMode: get("japan-os-home"),
+    contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: route === "intel" ? (openedSeen ??= seenUpdates()) : (openedSeen = null, seenUpdates()), homeMode: get("japan-os-home"),
   };
 }
 
@@ -3838,6 +3881,9 @@ function render(keepFocus = false) {
   main.innerHTML = views[view.route](view);
   document.querySelector("#crumb").innerHTML = mobile.matches && main.querySelector(":is(.route-heading, .greet) h1")?.innerHTML ||
     (mobile.matches && view.route === "overview" ? niceDate(view.date, { weekday: "short", day: "numeric", month: "short" }) : routes.find(([key]) => key === view.route)[1]);
+  const crumb = document.querySelector("#crumb");
+  crumb.classList.remove("is-long");
+  crumb.classList.toggle("is-long", crumb.scrollWidth > crumb.clientWidth);
   (main.querySelector("#more-settings") ?? sidebar).append(settings);
   mountAtlas(view);
   showHeroSlide();
@@ -4398,6 +4444,7 @@ window.addEventListener("offline", renderSync);
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
 setInterval(() => { if (data && !loading) { renderSync(); setColours(); } }, 30_000);
 document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") openedSeen = null;
   if (document.visibilityState === "visible" && (!loadedAt || Date.now() - loadedAt >= refreshMs)) refresh();
 });
 if (demo && "serviceWorker" in navigator) navigator.serviceWorker.register("./offline.js", { updateViaCache: "none" }).catch(() => {});

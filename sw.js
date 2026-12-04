@@ -57,9 +57,9 @@ self.addEventListener("push", event => {
   try { notice = event.data?.json(); } catch {}
   const date = /^20\d\d-\d\d-\d\d$/.test(notice?.date) ? notice.date : "latest";
   event.waitUntil(self.registration.showNotification("Japan OS", {
-    body: "Your morning brief is ready.",
+    body: notice?.alert ? `Muse found something that could affect your trip.${notice.brief ? " Your morning brief is ready too." : ""}` : "Your morning brief is ready.",
     icon: "./apple-touch-icon.png",
-    tag: "morning-brief-" + date,
+    tag: notice?.alert ? "trip-alert-" + Date.now() : "morning-brief-" + date,
     data: { url: new URL("./#intel", self.registration.scope).href },
   }));
 });
