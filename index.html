@@ -1291,9 +1291,9 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 @media (prefers-reduced-motion: reduce) { #place-sheet[open] { animation: none; } }
 
 /* More */
-.panel.more-list, .panel.more-box { margin-bottom: 14px; overflow: hidden; background: var(--pl-card); } .page-heading p:empty { display: none; }
-.more-list a { display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; gap: 16px; align-items: center; min-height: 66px; padding: 8px 18px; color: var(--color-ink); text-decoration: none; } .more-list a + a { border-top: 1px solid var(--color-line); } .more-list a:active { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
-.more-list svg { width: 24px; height: 24px; color: var(--accent); } .more-list svg:last-child { width: 18px; height: 18px; color: var(--color-muted); } .more-list a > span { display: grid; } .more-list b { font: 600 1.08rem/1.3 var(--font-ui); } .more-list span span { font-size: .9rem; line-height: 1.35; color: var(--color-muted); }
+.panel.more-box { margin-bottom: 14px; overflow: hidden; background: var(--pl-card); } .page-heading p:empty { display: none; }
+.more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; } .more-grid a { display: grid; align-content: start; min-height: 116px; padding: 14px 16px; border-radius: 26px; color: var(--color-ink); background: var(--pl-card); text-decoration: none; box-shadow: var(--shadow-d); } .more-grid a:active { transform: scale(.97); }
+.more-grid .gi { --b: var(--accent) !important; } .more-grid b { margin-top: 10px; font: 600 1.08rem/1.3 var(--font-ui); } .more-grid a > span:last-child { font-size: .88rem; line-height: 1.35; color: var(--color-muted); } @media (min-width: 781px) { .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .more-box { padding: 16px 18px 18px; } .panel.more-box h2 { margin: 0 0 12px; padding: 0; font: 600 1.08rem/1.3 var(--font-ui); } .more-box .emergency { margin: 0; }
 .more-box .mobile-settings { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-line: var(--color-line); --color-rail-active: color-mix(in srgb, var(--color-ink) 7%, var(--pl-card)); --color-rail-accent: var(--accent); padding: 0; border: 0; }
 #mobile-options #theme { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options #theme .refresh-text { display: inline; font-weight: 600; font-size: .86rem; }
@@ -2870,16 +2870,16 @@ function more(view) {
   const { data } = view, left = data.tasks.filter(row => !view.complete(row)).length;
   const unread = unreadUpdates(data, view.date, view.phase, view.seenUpdates).length;
   const country = view.here?.country === "CN" ? "CN" : "JP";
-  return heading("More", "") + `<nav class="panel more-list" aria-label="All pages">${[
-    ["bookings", "Bookings", "ticket", "Flights, trains, buses and hotels"],
+  return heading("More", "") + `<nav class="more-grid" aria-label="All pages">${[
+    ["bookings", "Bookings", "ticket", "Tickets and hotels"],
     ["tasks", "Checklist", "check", left ? `${left} left to do` : "All done"],
-    ["explore", "Explore", "compass", "Food, sights and shopping"],
-    ["transport", "Transport", "train", "Routes, fares and backups"],
-    ["weather", "Weather", "sun", "Forecast for each city"],
-    ["intel", "Trip Updates", "flag", unread ? `${unread} new from Muse` : "Muse alerts and backup plans"],
+    ["explore", "Explore", "compass", "Food and sights"],
+    ["transport", "Transport", "train", "Routes and fares"],
+    ["weather", "Weather", "sun", "Every city"],
+    ["intel", "Trip Updates", "flag", unread ? `${unread} new from Muse` : "From Muse"],
     ["journal", "Journal", "book", "Trip memories"],
     ["resources", "Resources", "link", "Useful websites"],
-  ].map(([route, title, glyph, about]) => `<a href="#${route}">${icon(glyph)}<span><b>${title}</b><span>${about}</span></span>${icon("next")}</a>`).join("")}</nav>
+  ].map(([route, title, glyph, about]) => `<a href="#${route}">${gi(glyph)}<b>${title}</b><span>${about}</span></a>`).join("")}</nav>
   <section class="panel more-box"><h2>Emergency in ${country === "CN" ? "China" : "Japan"}</h2>
     <div class="emergency">${EMERGENCY[country].map(([label, number]) => `<a href="tel:${number}"><b>${number}</b><span>${label}</span></a>`).join("")}</div></section>
   <section class="panel more-box" id="more-settings"></section>`;
