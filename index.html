@@ -846,6 +846,9 @@ a.up, .up > summary { display: grid; grid-template-columns: 92px minmax(0, 1fr);
 .up ul { display: grid; gap: 9px; margin: 2px 18px 0; padding: 0; list-style: none; line-height: 1.45; } .up li { position: relative; padding-left: 16px; } .up li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
 .up footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 18px 0; padding: 0 0 14px; font-size: .88rem; color: var(--color-muted); } .up footer .text-link { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-weight: 500; } .up footer svg { width: 15px; height: 15px; }
 .up-list { display: grid; gap: 10px; align-content: start; } .up-day, .up-old > summary { margin: 14px 4px 0; font: 500 1.2rem/1.3 var(--font-ui); letter-spacing: -.02em; } .up-day:first-child { margin-top: 0; } .up-old > summary { min-height: 44px; padding-top: 8px; cursor: pointer; list-style: none; } .up-old > summary span { color: var(--color-muted); font-weight: 400; } .up-old > .up { margin-top: 10px; } .up-old .up-art { filter: saturate(.25); }
+.up.is-plan > summary { min-height: 84px; grid-template-columns: 64px minmax(0, 1fr) 18px; } .up.is-plan .up-art { min-height: 60px; border-radius: 16px; } .up.is-plan .timeline { margin: 12px 18px 0; } .up .timeline li { padding-left: 0; } .up .timeline li::before { content: none; }
+.up-quiet { position: relative; display: grid; justify-items: start; gap: 4px; min-height: 190px; padding: 22px; border-radius: 28px; overflow: hidden; isolation: isolate; align-content: end; background: var(--hero); box-shadow: var(--shadow-d); } .up-quiet .muse-face { width: 56px; height: 56px; margin-bottom: auto; } .up-quiet p { margin: 0; color: var(--color-muted); } .main-grid .up-list .up-quiet h2 { margin: 14px 0 0; font: var(--s-title) var(--w-title) calc(2.3rem * var(--fit))/1.1 var(--font-title); }
+.up-quiet > span { position: absolute; right: 12px; top: 10px; z-index: -1; font-size: 5rem; line-height: 1; font-weight: 600; color: color-mix(in srgb, var(--accent) 16%, transparent); }
 .all-clear { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-radius: 24px; }
 .all-clear span { display: grid; gap: 2px; } .all-clear small { font-size: .8rem; color: var(--color-muted); }
 
@@ -1114,7 +1117,7 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .more-grid .gi { --b: var(--accent) !important; } .more-grid b { margin-top: 10px; font: 500 1.08rem/1.3 var(--font-ui); } .more-grid a > span:last-child { font-size: .88rem; line-height: 1.35; color: var(--color-muted); } @media (min-width: 781px) { .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .more-box { padding: 16px 18px 18px; } .panel.more-box h2 { margin: 0 0 12px; padding: 0; font: 500 1.08rem/1.3 var(--font-ui); } .more-box .emergency { margin: 0; }
 .more-box .mobile-settings { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-line: var(--color-line); --color-rail-active: color-mix(in srgb, var(--color-ink) 7%, var(--pl-card)); --color-rail-accent: var(--accent); padding: 0; border: 0; }
-#mobile-options :is(#theme, #colours, #fonts) { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options :is(#theme, #colours, #fonts) .refresh-text { display: inline; font-weight: 500; font-size: .86rem; }
+#mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden])) { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden])) .refresh-text { display: inline; font-weight: 500; font-size: .86rem; }
 
 /* Wallet: what's left, who paid, and where it went. Two people get two colours; amounts are always one blue. */
 :root { --wa-a: #257de0; --wa-b: #f2a600; }
@@ -1317,7 +1320,7 @@ html[data-theme="dark"] { background: var(--n-page); }
 [data-theme="dark"] #quick-entry .field :is(input, select, textarea) { background-color: var(--n-up); }
 
 /* The cards that matter most: deep gradients with bright words */
-[data-theme="dark"] :is(.pl-now, .wa-budget, .day-cover, .departure-board) {
+[data-theme="dark"] :is(.pl-now, .wa-budget, .day-cover, .departure-board, .up-quiet) {
   --color-ink: var(--lit-ink); --color-muted: var(--lit-muted); --accent: var(--lit-accent); --color-red: var(--lit-accent); --color-green: var(--lit-accent); --lit-up: rgb(255 255 255 / .15);
   --pl-main: var(--lit-main); --n-fill: var(--lit-main); --pl-card: var(--lit-up); --n-up: var(--lit-up); --wa-a: var(--lit-main); --hair: rgb(255 255 255 / .2); --color-line: var(--hair); color: var(--lit-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12);
 }
@@ -1422,6 +1425,7 @@ const paths = {
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
   east: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  bell: '<path d="M10.3 21a2 2 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3"/>',
   cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
   yen: '<path d="M12 12v8"/><path d="m6 4 6 8 6-8"/><path d="M8 13h8"/><path d="M8 17h8"/>',
   up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
@@ -3065,22 +3069,25 @@ function updateDays(view) {
     (past.length ? `<details class="up-old"${past.some(row => row.id === view.target) || !days.size ? " open" : ""}><summary>Earlier <span>${past.length}</span></summary>${past.map(row => updateDetails(row, view)).join("")}</details>` : "");
 }
 
+// Backup plans and decisions look like updates: a picture and one line, with the rest on tap.
+const planDetails = (row, view, label) => `<details class="up is-plan" data-item="${esc(row.id)}" tabindex="-1"${view.target === row.id ? " open" : ""}><summary>
+  <i class="up-art" style="--art:url(${pictureFor(row.title, "", view.data.days.find(day => day.date === row.date)?.place)})"></i>
+  <span class="up-text"><span class="up-kind">${esc([label, row.date && niceDate(row.date)].filter(Boolean).join(" · "))}</span><strong>${esc(row.title.replace(/^Backup:\s*/i, ""))}</strong></span>${icon("next")}</summary>
+  <ul>${updateLines(row.detail).map(line => `<li>${esc(line)}</li>`).join("")}</ul>${row.activities?.length ? timeline(row.activities) : ""}
+  <footer>${row.date ? link(`itinerary/${row.date}`, "View day") : "<span></span>"}${view.demo && row.activities ? `<button class="text-button" data-plan="${esc(row.id)}" aria-pressed="${view.demoPlan === row.id}">${view.demoPlan === row.id ? "Clear preview" : "Preview"}</button>` : external(row.url, "Source", "link")}</footer></details>`;
+
 function intel(view) {
-  const { data } = view;
-  const brief = view.brief;
-  const notifications = brief ? section("Morning brief notifications", brief.supported ?
-    `<button type="button" class="button" data-brief-toggle>${brief.enabled ? "Turn off notifications" : "Enable notifications"}</button>
-    <p role="status">${esc(brief.message || "Get one alert when today’s brief is ready.")}</p>` :
-    '<p>On iPhone, add Japan OS to your Home Screen and open it there to enable notifications.</p>') : "";
-  return heading("Trip Updates", "From Muse, plus alternative plans and shared decisions") + notifications +
-    `<div class="main-grid"><div class="grid-side">${data.advisories.length ? `<div class="up-list">${updateDays(view)}</div>` : section("Trip Updates", empty("No Trip Updates yet. Muse posts briefs and alerts here."))}</div><div class="grid-side">
-    ${section("Contingency plans", data.contingencies.length ? data.contingencies.map(row => record(row,
-      `<details><summary>Alternative timeline</summary>${timeline(row.activities)}</details>
-      <div class="record-actions">${link(`itinerary/${row.date}`, "View day")}
-      ${view.demo ? `<button class="text-button" data-plan="${esc(row.id)}" aria-pressed="${view.demoPlan === row.id}">
-      ${view.demoPlan === row.id ? "Clear local preview" : "Preview on this device"}</button>` : ""}</div>`, niceDate(row.date))).join("") : empty("No alternative plans yet."))}
-    ${section("Shared decisions", data.decisions.length ? data.decisions.map(row => record(row)).join("") : empty("No shared decisions recorded."))}
-    </div></div>`;
+  const { data } = view, byDate = (a, b) => String(a.date ?? "").localeCompare(String(b.date ?? ""));
+  const backups = data.contingencies.filter(row => row.status === "Proposed" && (row.date >= view.date || row.id === view.target)).sort(byDate);
+  // A decision that a chosen plan already covers is shown once.
+  const decided = [...data.contingencies.filter(row => row.status !== "Proposed"),
+    ...data.decisions.filter(row => row.id === view.target || !data.contingencies.some(plan => plan.status !== "Proposed" && plan.decisionId === row.id))].sort(byDate);
+  const quiet = `<section class="up-quiet"><i class="muse-face" aria-hidden="true"></i><h2>All quiet</h2>
+    <p>${view.date < data.trip.start ? `First morning brief: ${niceDate(data.trip.start)}` : "Muse’s briefs and alerts show up here."}</p><span lang="ja" aria-hidden="true">静か</span></section>`;
+  return heading("Trip Updates", "From Muse, plus backup plans") +
+    `<div class="main-grid"><div class="up-list">${data.advisories.length ? updateDays(view) : quiet}</div>
+    <div class="up-list">${backups.length ? `<h2 class="up-day">Backup plans</h2>${backups.map(row => planDetails(row, view, "If needed")).join("")}` : ""}
+    ${decided.length ? `<details class="up-old is-decided"${decided.some(row => row.id === view.target) ? " open" : ""}><summary>Decided <span>${decided.length}</span></summary>${decided.map(row => planDetails(row, view, "")).join("")}</details>` : ""}</div></div>`;
 }
 
 function tasks(view) {
@@ -3447,6 +3454,7 @@ function save() { set(storageKey, localData); }
 
 let appCapabilities = {};
 let briefManager, briefEnabled = false, briefBusy = false, briefMessage = "";
+const notifyButton = document.querySelector("#notify");
 let expenseSaving = false, editingExpense, removingExpense = false;
 
 async function appPost(action, values = {}) {
@@ -3468,8 +3476,20 @@ async function prepareBriefNotifications() {
   const subscription = await manager.getSubscription();
   briefEnabled = Boolean(subscription) && get("japan-os-brief") === true;
   briefManager = manager;
-  if (data && location.hash.startsWith("#intel")) render(true);
+  showNotify();
 }
+
+// Notifications are a setting (More → Display & data), never part of the Trip Updates page.
+function showNotify() {
+  notifyButton.hidden = !appCapabilities.pushPublicKey;
+  notifyButton.innerHTML = `${icon("bell")}<span class="refresh-text">Notifications · ${briefEnabled ? "On" : "Off"}</span>`;
+  notifyButton.setAttribute("aria-label", "Morning brief notifications");
+  notifyButton.setAttribute("aria-pressed", briefEnabled);
+}
+notifyButton.addEventListener("click", () => {
+  if (briefManager) void toggleBrief();
+  else announce("On iPhone, add Japan OS to your Home Screen and open it there to turn on notifications.");
+});
 
 async function toggleBrief() {
   if (briefBusy || !briefManager || !appCapabilities.pushPublicKey) return;
@@ -3499,7 +3519,8 @@ async function toggleBrief() {
       "Could not change notifications. Check your connection and try again.";
   } finally {
     briefBusy = false;
-    render(true);
+    showNotify();
+    announce(briefMessage);
   }
 }
 
@@ -3673,7 +3694,6 @@ function viewState() {
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
     date, phase, time, expenseEnabled: Boolean(appCapabilities.expense) && today >= data.trip.start, // spending starts with the trip
-    brief: appCapabilities.pushPublicKey ? { supported: Boolean(briefManager), enabled: briefEnabled, message: briefMessage } : null,
     preview: preview !== "auto", day, finance, demo, here,
     // Rejected plans stay in the sheet as history but never show in the app.
     data: { ...data, finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
@@ -3885,6 +3905,7 @@ async function refresh(force) {
     fresh = true;
     if (!demo) {
       appCapabilities = next.appCapabilities ?? {};
+      showNotify();
       void prepareBriefNotifications().catch(() => {});
       saveSnapshot(next);
       showPhoneWeather();
@@ -4069,7 +4090,6 @@ main.addEventListener("click", event => {
     entryBody.querySelector("input")?.focus();
     return;
   }
-  if (button.hasAttribute("data-brief-toggle")) { void toggleBrief(); return; }
   if (button.dataset.compose && (demo || (appCapabilities.expense && button.dataset.compose === "expense"))) {
     editingExpense = undefined;
     removingExpense = false;
@@ -4352,7 +4372,7 @@ document.querySelector(".skip").addEventListener("click", event => {
   event.preventDefault();
   main.focus();
 });
-const optionsControls = [phaseSelect.parentElement, colourButton, fontButton, themeButton, refreshButton];
+const optionsControls = [phaseSelect.parentElement, colourButton, fontButton, notifyButton, themeButton, refreshButton];
 const desktopTools = document.querySelector(".topbar .tools");
 const mobileOptions = document.querySelector("#mobile-options");
 function layoutUtilities() {
@@ -4416,6 +4436,7 @@ refresh();
           <label class="phase-select"><span class="setting-label">Trip phase preview</span><select id="phase"><option value="auto">Auto</option><option value="pre">Pre-trip</option><option value="live">Travel</option><option value="post">Post-trip</option></select></label>
           <button class="icon-button" id="colours" aria-haspopup="dialog" aria-label="Choose colours"></button>
           <button class="icon-button" id="fonts" aria-haspopup="dialog" aria-label="Choose fonts"></button>
+          <button class="icon-button" id="notify" hidden></button>
           <button class="icon-button" id="theme" aria-label="Toggle colour theme"></button>
           <button class="icon-button" id="refresh" aria-label="Get latest trip data from the sheet"></button>
         </div>
