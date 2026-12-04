@@ -1988,7 +1988,7 @@ function dayRows(view, day, activities) {
       const stop = STOPS.find(([find]) => find.test(text));
       if (text !== plain(String(title))) [row.title, row.detail] = headline(text);
       row.icon = !by && MOVES.test(row.title) ? /\bbus\b/i.test(row.title) ? "bus" : "train" : "";
-      if (stay && !leaving) Object.assign(row, { stay, cn: stay.cn, go: stay.local || stay.address });
+      if (stay && !leaving) Object.assign(row, { stay, cn: stay.cn, go: stayPlace(stay) });
       else if (stop) Object.assign(row, { go: stop[1], cn: stop[2] === "CN" });
     }
     rows.push(row);
@@ -2022,7 +2022,9 @@ function dayFlow(view, day, activities, ahead = false) {
 
 // What you need now: where to be next, by when, and how to get there.
 const until = (from, to) => { const mins = to.slice(0, 2) * 60 + +to.slice(3) - from.slice(0, 2) * 60 - from.slice(3); return mins < 1 ? "now" : mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ""}`; };
-const stayActions = stay => `<div class="pl-acts">${stay.local || stay.address ? `<a class="pl-main" target="_blank" rel="noopener noreferrer" href="${esc(directions(stay.local || stay.address, stay.cn))}">${icon("go")}Directions</a><button type="button" class="pl-icon" data-copy="${esc(stay.local || stay.address)}" aria-label="Copy the address">${icon("copy")}</button>` : ""}${stay.tel ? `<a class="pl-icon" href="tel:${esc(stay.tel.replace(/[^+\d]/g, ""))}" aria-label="Call the hotel">${icon("phone")}</a>` : ""}</div>`;
+// Google finds a Japanese address on its own. With only the English one, the hotel name gets the pin right.
+const stayPlace = stay => stay.local || `${stay.row.title}, ${stay.address}`;
+const stayActions = stay => `<div class="pl-acts">${stay.local || stay.address ? `<a class="pl-main" target="_blank" rel="noopener noreferrer" href="${esc(directions(stayPlace(stay), stay.cn))}">${icon("go")}Directions</a><button type="button" class="pl-icon" data-copy="${esc(stay.local || stay.address)}" aria-label="Copy the address">${icon("copy")}</button>` : ""}${stay.tel ? `<a class="pl-icon" href="tel:${esc(stay.tel.replace(/[^+\d]/g, ""))}" aria-label="Call the hotel">${icon("phone")}</a>` : ""}</div>`;
 function nowCard(view, day, activities, leave = "") {
   const { rows, tonight } = dayRows(view, day, activities), { time, date } = view;
   const row = rows.find(item => clock.test(item.time) && item.time >= time), ticket = nextTicket(view), today = ticket?.row.date === date;
@@ -2049,7 +2051,7 @@ function sheetFor(button, view) {
     const row = view.data.bookings.find(item => item.id === sheetStay), stay = row && { row, ...stayInfo(row) };
     if (!stay?.out) return "";
     return `<i class="pl-art ${stay.art}" aria-hidden="true"></i><h2>${esc(row.title)}</h2><p class="pl-when">${niceDate(row.date)} to ${niceDate(stay.out)}</p>
-      ${stay.local ? `<p class="pl-say" lang="${stay.cn ? "zh-CN" : "ja"}">${esc(stay.local)}</p>` : ""}${stay.address ? `<p class="pl-en">${esc(stay.address)}</p>` : ""}${stayActions(stay)}${map(stay.local || stay.address, stay.cn)}
+      ${stay.local ? `<p class="pl-say" lang="${stay.cn ? "zh-CN" : "ja"}">${esc(stay.local)}</p>` : ""}${stay.address ? `<p class="pl-en">${esc(stay.address)}</p>` : ""}${stayActions(stay)}${map(stayPlace(stay), stay.cn)}
       ${row.notes ? `<ul>${row.notes.split(/(?<=\.)\s+/).map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}${external(row.url, "Open booking", "ticket")}`;
   }
   const names = sheetPlace.split("|"), [, name, jp, address, art, country] = SIGHTS.find(sight => sight[1] === (show ?? names[0])), cn = country === "CN";
