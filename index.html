@@ -1426,6 +1426,38 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 /* Expenses waiting to send (no signal); app.js sendOutbox */
 .wa-outbox { margin-bottom: 14px; box-shadow: var(--shadow-d), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); } .wa .wa-outbox > p { margin-top: 4px; font-size: .88rem; line-height: 1.45; color: var(--color-muted); } .wa-outbox ul { list-style: none; margin-top: 6px; } .wa-outbox li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; } .wa-outbox li + li { border-top: 1px solid var(--color-line); } .wa-outbox li > div { display: grid; justify-items: start; } .wa-outbox li > div:last-child { justify-items: end; } .wa-outbox li b { font-weight: 500; } .wa-outbox li span { font-size: .86rem; color: var(--color-muted); } .wa-outbox .wa-outbox-error { color: var(--color-red); }
 
+/* Mt Fuji visibility (views.js fujiCard, fuji.js scene): an animated scene per half-day, picked by tapping its score. */
+.fuji-card { --fj-good: #2f9e6e; --fj-fair: #d79a2b; --fj-poor: #c8594f; margin: 0 0 14px; padding: 8px 8px 14px; overflow: hidden; border-radius: 30px; color: var(--color-ink); background: var(--pl-card); box-shadow: var(--shadow-d); }
+.fj-stage { position: relative; height: 196px; overflow: hidden; border-radius: 24px; background: #cfdcec; }
+.fj-view { position: absolute; inset: 0; transition: opacity .45s ease; } .fj-scene { display: block; width: 100%; height: 100%; }
+.fuji-card:has(.fj-pick[value="morning"]:checked) .fj-afternoon, .fuji-card:has(.fj-pick[value="afternoon"]:checked) .fj-morning { opacity: 0; pointer-events: none; }
+.fj-title { position: absolute; left: 14px; top: 12px; display: grid; padding: 7px 12px 8px; border-radius: 16px; background: color-mix(in srgb, #fff 72%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #16213a; }
+.fj-title small { font-size: .74rem; color: #4c5a74; } .fj-title strong { font-size: 1.05rem; line-height: 1.2; font-weight: 650; }
+.fuji-jp { position: absolute; right: 12px; bottom: 8px; font-size: .8rem; letter-spacing: .2em; color: #fff; opacity: .85; text-shadow: 0 1px 4px rgba(20, 30, 60, .45); }
+.fj-pick { position: absolute; opacity: 0; pointer-events: none; }
+.fuji-cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+.fuji-cell { display: grid; gap: 4px; padding: 10px 12px; border-radius: 20px; cursor: pointer; background: color-mix(in srgb, var(--color-ink) 4%, transparent); box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .2s, background .2s; --fj: var(--color-muted); }
+.fj-pick:checked + .fuji-cell { background: color-mix(in srgb, var(--fj) 11%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fj) 60%, transparent); }
+.fj-pick:focus-visible + .fuji-cell { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fuji-cell.is-good { --fj: var(--fj-good); } .fuji-cell.is-fair { --fj: var(--fj-fair); } .fuji-cell.is-poor { --fj: var(--fj-poor); }
+.fuji-cell small { font-size: .8rem; color: var(--color-muted); } .fuji-cell b { font-size: 1.9rem; line-height: 1; font-weight: 500; letter-spacing: -.03em; font-feature-settings: "tnum"; color: var(--fj); } .fuji-cell b span { font-size: .9rem; color: var(--color-muted); }
+.fuji-bar { height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--color-ink) 10%, transparent); } .fuji-bar i { display: block; height: 100%; border-radius: inherit; background: var(--fj); transform-origin: left; animation: fj-grow .8s cubic-bezier(.2, .8, .2, 1); }
+.fuji-cell em { font-style: normal; font-size: .86rem; }
+.fuji-card footer { display: grid; gap: 6px; padding: 0 8px; } .fuji-card footer .muse { font-size: .82rem; color: var(--color-muted); }
+.fuji-links { display: flex; flex-wrap: wrap; gap: 2px 16px; } .fuji-links .text-link { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; }
+.date-tab { position: relative; } .fuji-chip { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; font: 700 .66rem/1 var(--font-ui); font-style: normal; color: #fff; background: var(--fj-c, #6e8fc9); }
+.fuji-chip.is-good { --fj-c: #2f9e6e; } .fuji-chip.is-fair { --fj-c: #d79a2b; } .fuji-chip.is-poor { --fj-c: #c8594f; }
+/* Motion: clouds drift, Hakone's onsen steams, Fuji blinks now and then. Still for people who ask for less motion. */
+.fj-cloud { animation: fj-drift 14s ease-in-out infinite alternate; transform-box: fill-box; } .fj-cloud.fj-b { animation-duration: 19s; animation-direction: alternate-reverse; } .fj-cloud.fj-c { animation-duration: 24s; }
+
+.fj-steam circle { opacity: 0; animation: fj-steam 4s ease-out infinite; animation-delay: var(--d); transform-box: fill-box; transform-origin: center; }
+.fj-face { animation: fj-blink 6s infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fj-drift { from { translate: -10px 0; } to { translate: 12px 0; } }
+@keyframes fj-steam { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: .75; } 100% { opacity: 0; transform: translateY(-34px) scale(1.6); } }
+@keyframes fj-blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(.15); } }
+@keyframes fj-grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .fj-cloud, .fj-steam circle, .fj-face, .fuji-bar i { animation: none; } .fj-steam circle { opacity: .4; } }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -1606,7 +1638,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.34.1";</script>
+  <script>window.__APP_VERSION__ = "1.35.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -1804,6 +1836,104 @@ function validSnapshot(data, live) {
     rows(summary.categories, row => row?.category && Number.isFinite(row.amountSgd)) &&
     rows(summary.travellers, row => row?.id && Number.isFinite(row.paidSgd) && Number.isFinite(row.shareSgd)) &&
     trip.travellers.every(person => summary.travellers.some(row => row.id === person.id));
+}
+
+// ---- fuji.js
+/* Mt Fuji visibility (v1.35). Muse copies isfujivisible.com's scores into one Advisories row per Fuji day; the app never
+ * fetches the site itself (its terms forbid scraping). This file reads Muse's row and draws a small animated scene of the
+ * mountain whose clouds, haze and sky follow the score: clear and smiling at 9–10, a cloud band at 4–6, a sleepy Fuji
+ * hidden under a cloud cap at 1–3. Pure SVG and CSS, so it shows the moment the feed arrives (no pictures to load).
+ *
+ * The row Muse writes (see the Muse Guide, "Fuji visibility"):
+ *   title  [Fuji] Morning 8 Visible · Afternoon 4 Barely visible      ("[Info] Fuji …" works too)
+ *   detail Side: North / Morning: 8 Visible / Afternoon: 4 Barely visible / Checked 06:30 JST, one per line
+ *   url    the isfujivisible.com forecast page
+ */
+const isFuji = row => /^\s*(?:\[\s*fuji\s*\]|\[\s*info\s*\]\s*fuji\b)/i.test(String(row?.title ?? ""));
+
+const FUJI_SITE = "https://isfujivisible.com/";
+const FUJI_CAMS = { north: [["Chureito cam", "chureito-live-cam"], ["Kawaguchiko cam", "kawaguchiko-live-cam"]], south: [["Lake Ashi cam", "ashinko-live-cam"]] };
+
+// "8 Visible", "8/10 Visible", "Visible (8)" → { score: 8, label: "Visible" }
+const fujiPart = text => {
+  const score = Number(String(text ?? "").match(/\b(10|[1-9])(?:\s*\/\s*10)?\b/)?.[1]);
+  const label = String(text ?? "").replace(/\(?\b(10|[1-9])(\s*\/\s*10)?\b\)?/, "").replace(/^[\s·:,-]+|[\s·:,-]+$/g, "");
+  return Number.isFinite(score) ? { score, label } : undefined;
+};
+
+/** Muse's row as { side, morning, afternoon, url, cams }; undefined for any other update. */
+function fujiForecast(row, place = "") {
+  if (!isFuji(row)) return undefined;
+  const detail = String(row.detail ?? ""), title = String(row.title ?? "");
+  const line = name => detail.match(new RegExp(`^\\s*(?:[-•]\\s*)?${name}\\s*[:：]\\s*(.+)$`, "im"))?.[1];
+  const inTitle = name => title.match(new RegExp(`${name}\\s*[:：]?\\s*([^·|;]+)`, "i"))?.[1];
+  const sideText = (line("side") ?? detail.match(/\b(north|south)\b/i)?.[1] ?? (/hakone|ashi|gotemba|mishima/i.test(place) ? "south" : "north")).toLowerCase();
+  const side = /south/.test(sideText) ? "south" : "north";
+  return { row, side, morning: fujiPart(line("morning") ?? inTitle("morning")), afternoon: fujiPart(line("afternoon") ?? inTitle("afternoon")),
+    url: row.url || `${FUJI_SITE}mt-fuji-weather?view=${side}`, cams: FUJI_CAMS[side].map(([label, path]) => [label, FUJI_SITE + path]) };
+}
+
+const fujiTone = score => score >= 7 ? "good" : score >= 4 ? "fair" : "poor";
+const fujiVerdict = ({ morning: am, afternoon: pm }) => !am && !pm ? "" : Math.min(am?.score ?? 0, pm?.score ?? 0) >= 7 ? "Good all day"
+  : Math.max(am?.score ?? 0, pm?.score ?? 0) < 4 ? "Fuji is shy today" : (am?.score ?? 0) >= (pm?.score ?? 0) ? "Best in the morning" : "Best in the afternoon";
+
+/* ---------- The scene ---------- */
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+const SKY = { morning: ["#8fbdf0", "#ffe2cc"], afternoon: ["#5f9fe6", "#d6ebfb"] };
+const GLOOM = ["#9aa6b6", "#c9d0da"];
+
+// One puffy cloud: a few round puffs with a soft underside, like the rendered art elsewhere in the app.
+const puff = (x, y, s, id, cls = "", o = 1) => `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}"><g class="fj-cloud ${cls}">
+  <ellipse cx="4" cy="20" rx="44" ry="7" fill="#2a3b5f" opacity=".12"/><ellipse cx="0" cy="10" rx="46" ry="12" fill="url(#${id}c)"/><circle cx="-24" cy="2" r="15" fill="url(#${id}c)"/>
+  <circle cx="0" cy="-6" r="21" fill="url(#${id}c)"/><circle cx="24" cy="1" r="16" fill="url(#${id}c)"/></g></g>`;
+
+const pagoda = `<g class="fj-fore" transform="translate(66 150)">
+  <rect x="-3" y="-2" width="6" height="24" fill="#7a2f2a"/>${[0, 1, 2, 3, 4].map(i => `<path d="M${-17 + i * 2} ${18 - i * 9}h${34 - i * 4}l-5 -4h${-24 + i * 4}z" fill="#3d4352"/><rect x="${-6 + i}" y="${10 - i * 9}" width="${12 - i * 2}" height="5" fill="#c9473d"/>`).join("")}
+  <path d="M0 -30v-9" stroke="#3d4352" stroke-width="1.4"/><circle cx="0" cy="-40" r="1.6" fill="#e2b34a"/></g>
+  <g class="fj-fore">${[[34, 166, 1], [96, 170, .8], [250, 170, .85]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.5" y="0" width="3" height="10" fill="#6b4b3a"/><circle cx="0" cy="-4" r="9" fill="#3f8a5a"/><circle cx="-5" cy="-1" r="6" fill="#4e9d68"/></g>`).join("")}</g>`;
+const torii = `<g class="fj-fore" transform="translate(286 158)"><rect x="-13" y="-22" width="3.4" height="24" fill="#d1453b"/><rect x="9.6" y="-22" width="3.4" height="24" fill="#d1453b"/>
+  <path d="M-20 -24q20 -5 40 0v4h-40z" fill="#d1453b"/><rect x="-15" y="-16" width="30" height="2.6" fill="#d1453b"/><rect x="-20" y="-25" width="40" height="2.4" fill="#2d2f38"/>
+  <ellipse cx="0" cy="7" rx="22" ry="2.4" fill="#d1453b" opacity=".25"/></g>
+  <g class="fj-steam">${[0, 1, 2].map(i => `<circle cx="${76 + i * 7}" cy="${150}" r="${5 + i}" fill="#fff" style="--d:${i * 1.3}s"/>`).join("")}</g>
+  <g class="fj-fore">${[[60, 166, 1], [100, 170, .8]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.5" y="0" width="3" height="10" fill="#6b4b3a"/><circle cx="0" cy="-4" r="9" fill="#3f8a5a"/><circle cx="-5" cy="-1" r="6" fill="#4e9d68"/></g>`).join("")}</g>`;
+
+/** An SVG of Fuji for one half-day. score 1–10 (or undefined: shown softly, without a face). id must be unique on the page. */
+function fujiScene({ score, half = "morning", side = "north", id = "fj" }) {
+  const s = Number.isFinite(score) ? score : 6, gloom = Math.max(0, Math.min(1, (9 - s) / 8));
+  const [top, bottom] = SKY[half].map((c, i) => mix(c, GLOOM[i], gloom * .85));
+  const sunX = half === "morning" ? 74 : 292, sunY = half === "morning" ? 62 : 44;
+  // Clouds by score. Summit cap hides the peak at 1–3, a band crosses the middle at 1–6, wisps drift at 1–8.
+  const clouds = [
+    s <= 8 && puff(70, 46, .45, id, "fj-a", .9), s <= 8 && puff(286, 70, .4, id, "fj-b", .85),
+    s <= 6 && puff(110, 112, .85, id, "fj-b"), s <= 6 && puff(252, 118, .9, id, "fj-a"),
+    s <= 5 && puff(180, 124, 1.05, id, "fj-c"),
+    s <= 3 && puff(180, 66, 1.25, id, "fj-c"), s <= 3 && puff(146, 80, .9, id, "fj-a"), s <= 3 && puff(216, 82, .95, id, "fj-b"),
+    s >= 9 && puff(312, 38, .28, id, "fj-a", .8)].filter(Boolean).join("");
+  const awake = Number.isFinite(score) && s >= 4;
+  const face = !Number.isFinite(score) ? "" : awake
+    ? `<g class="fj-face"><ellipse cx="172" cy="84" rx="2.6" ry="3.4" fill="#26324a"/><ellipse cx="190" cy="84" rx="2.6" ry="3.4" fill="#26324a"/>
+       <circle cx="166" cy="91" r="4" fill="#f4a3a8" opacity=".55"/><circle cx="196" cy="91" r="4" fill="#f4a3a8" opacity=".55"/><path d="M177 90q4 ${s >= 7 ? 4 : 2} 8 0" fill="none" stroke="#26324a" stroke-width="1.8" stroke-linecap="round"/></g>`
+    : `<g class="fj-face"><path d="M168 85q4 3 8 0M186 85q4 3 8 0" fill="none" stroke="#26324a" stroke-width="1.8" stroke-linecap="round"/><circle cx="166" cy="92" r="4" fill="#f4a3a8" opacity=".5"/><circle cx="196" cy="92" r="4" fill="#f4a3a8" opacity=".5"/></g>`;
+  return `<svg class="fj-scene" viewBox="0 0 360 190" role="img" aria-label="Fuji ${half}${Number.isFinite(score) ? `, ${score} out of 10` : ", no score yet"}" preserveAspectRatio="xMidYMid slice">
+  <defs><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f8fc4"/><stop offset=".44" stop-color="#4d6aa3"/><stop offset=".6" stop-color="#3b5488"/><stop offset="1" stop-color="#2e4373"/></linearGradient>
+    <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".44" stop-color="#f4f8ff"/><stop offset=".62" stop-color="#d9e4f5"/><stop offset="1" stop-color="#c6d4ec"/></linearGradient>
+    <linearGradient id="${id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix("#7fb2e0", GLOOM[0], gloom * .7)}"/><stop offset="1" stop-color="${mix("#4f86c0", GLOOM[0], gloom * .7)}"/></linearGradient>
+    <radialGradient id="${id}c" cx=".45" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#eef2f8"/><stop offset="1" stop-color="${mix("#d3dbe7", "#a9b3c2", gloom)}"/></radialGradient>
+    <radialGradient id="${id}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient></defs>
+  <rect width="360" height="190" fill="url(#${id}s)"/>
+  <g opacity="${(1 - gloom * .9).toFixed(2)}"><circle cx="${sunX}" cy="${sunY}" r="34" fill="url(#${id}g)"/><circle cx="${sunX}" cy="${sunY}" r="11" fill="${half === "morning" ? "#ffd9a0" : "#fff3c4"}"/></g>
+  <path d="M8 176C84 150 132 98 164 66q16 -10 34 0C230 98 278 150 352 176Z" fill="url(#${id}m)"/>
+  <path d="M164 66q16 -10 34 0C210 78 220 90 230 100l-9 -3 -7 8 -8 -9 -9 7 -6 -8 -8 7 -7 -8 -9 8 -7 -9 -8 5C142 90 152 78 164 66Z" fill="url(#${id}w)"/>
+  <path d="M150 104C136 124 116 146 92 164M172 108C168 130 160 150 150 170M196 108C204 128 214 148 232 168M214 102C232 122 256 144 286 164" fill="none" stroke="#1f2f57" stroke-opacity=".16" stroke-width="3" stroke-linecap="round"/>
+  ${face}
+  <rect y="160" width="360" height="30" fill="url(#${id}l)"/>
+  <path d="M8 176C84 150 132 98 164 66" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
+  <ellipse cx="180" cy="172" rx="120" ry="3" fill="#fff" opacity=".25"/>
+  ${side === "south" ? torii : pagoda}
+  ${clouds}
+  <rect width="360" height="190" fill="${GLOOM[1]}" opacity="${(gloom * .28).toFixed(2)}"/></svg>`;
 }
 
 // ---- trip-context.js
@@ -3167,6 +3297,7 @@ function sheetFor(button, view) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
@@ -3285,8 +3416,41 @@ const settlementText = (view) => {
 
 /* ---------- Dashboard (v1.11): a personal greeting and widgets. Trip Intelligence get a compact widget with an unread
  * count (also on the app icon), and the full list stays on the Trip Intelligence screen. ---------- */
+/* ---------- Fuji visibility (v1.35): Muse's [Fuji] rows, drawn by fuji.js. ---------- */
+const fujiFor = (data, date) => {
+  const row = data.advisories.find(item => item.status !== "Resolved" && item.date === date && isFuji(item));
+  return row && fujiForecast(row, data.days.find(day => day.date === date)?.place);
+};
+let fujiCount = 0;
+// The card on a Fuji day: an animated scene for the morning or the afternoon (tap a score to switch), Muse's check time,
+// and links to the forecast and the live cams for that side. Morning shows first, unless it is already afternoon that day.
+function fujiCard(view, date, heading = "") {
+  const fuji = fujiFor(view.data, date);
+  if (!fuji) return "";
+  const at = checkedAt(fuji.row), id = `fj${++fujiCount}`;
+  const pm = date === view.date && minutes(view.time) >= 12 * 60;
+  const half = (key, name) => {
+    const part = fuji[key];
+    return `<input type="radio" class="fj-pick" name="${id}" id="${id}-${key}" value="${key}"${(key === "afternoon") === pm ? " checked" : ""}>
+    <label class="fuji-cell${part ? ` is-${fujiTone(part.score)}` : ""}" for="${id}-${key}"><small>${name}</small>${part
+      ? `<b>${part.score}<span>/10</span></b><span class="fuji-bar"><i style="width:${part.score * 10}%"></i></span><em>${esc(part.label || "")}</em>` : `<b>—</b><em>Not yet</em>`}</label>`;
+  };
+  return `<section class="fuji-card fj-${fuji.side}" aria-label="Mt Fuji visibility">
+    <div class="fj-stage">${["morning", "afternoon"].map(key => `<div class="fj-view fj-${key}">${fujiScene({ score: fuji[key]?.score, half: key, side: fuji.side, id: `${id}${key[0]}` })}</div>`).join("")}
+      <span class="fj-title"><small>${esc(heading || "Mt Fuji")} · ${fuji.side === "south" ? "Hakone side" : "Kawaguchiko side"}</small>
+      <strong>${esc(fujiVerdict(fuji) || "Fuji forecast")}</strong></span><span class="fuji-jp" lang="ja" aria-hidden="true">富士山</span></div>
+    <div class="fuji-cells" role="radiogroup" aria-label="Show">${half("morning", "Morning")}${half("afternoon", "Afternoon")}</div>
+    <footer><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse${at ? ` checked ${esc(at[1])}` : ""} · isfujivisible.com</span>
+    <span class="fuji-links">${external(fuji.url, "Forecast", "link")}${fuji.cams.map(([label, href]) => external(href, label)).join("")}</span></footer></section>`;
+}
+// A small score chip for the day strip: the better of the two halves.
+const fujiChip = (data, date) => {
+  const fuji = fujiFor(data, date), best = Math.max(fuji?.morning?.score ?? 0, fuji?.afternoon?.score ?? 0);
+  return best ? `<i class="fuji-chip is-${fujiTone(best)}" aria-label="Fuji ${best} of 10">${best}</i>` : "";
+};
+
 // Muse writes freely. Only [Brief] and [Info] are calm; any other label, like [Urgent], is a warning. No label is information.
-const updateKind = row => { const label = String(row.title).match(/^\s*\[([^\]]+)\]/)?.[1].trim().toLowerCase(); return !label || label === "info" ? "Info" : label === "brief" ? "Brief" : "Alert"; };
+const updateKind = row => { const label = String(row.title).match(/^\s*\[([^\]]+)\]/)?.[1].trim().toLowerCase(); return isFuji(row) ? "Fuji" : !label || label === "info" ? "Info" : label === "brief" ? "Brief" : "Alert"; };
 const updateTitle = row => String(row.title ?? "").replace(/^\s*\[[^\]]*\]\s*/, "") || "From Muse";
 const checkedAt = row => String(row.detail ?? "").match(/checked\s+(?:at\s+)?(\d{1,2}:\d{2})(?:\s*(JST|CST|SGT))?/i);
 const leaveBy = text => String(text ?? "").match(/\bleave\b[^.]*?\bby\s+(\d{1,2}:\d{2})/i)?.[1];
@@ -3302,7 +3466,7 @@ const inTime = (from, to) => {
 // Warnings and information show as soon as Muse posts them, however far ahead. A brief is only for its own day.
 // A warning that is still open stays for a day after its date, in case it isn't over.
 const isOver = (row, date) => row.status === "Resolved" || Boolean(row.date) && offset(row.date, date) < (updateKind(row) === "Alert" ? -1 : 0);
-const updateRank = { Alert: 0, Brief: 1, Info: 2 };
+const updateRank = { Alert: 0, Brief: 1, Fuji: 2, Info: 3 };
 const byUrgency = (a, b) => updateRank[updateKind(a)] - updateRank[updateKind(b)] || String(a.date ?? "").localeCompare(String(b.date ?? ""));
 function currentUpdates(data, date, phase) {
   return data.advisories.filter(row => !isOver(row, date) && (phase === "pre" || updateKind(row) !== "Brief" || !row.date || row.date === date)).sort(byUrgency);
@@ -3379,17 +3543,17 @@ function updateFace(row, view, unread) {
   const away = row.date ? offset(row.date, view.date) : 0;
   const when = !row.date ? "" : away === 0 ? "Today" : away === 1 ? "Tomorrow" : `${niceDate(row.date)}${away > 1 && kind === "Alert" ? ` · in ${away} days` : ""}`;
   return `${kind === "Brief" ? updateArt(pictureFor(title, "", view.data.days.find(day => day.date === row.date)?.place)) : museArt}
-    <span class="up-text"><span class="up-kind">${kind === "Brief" ? "Morning brief" : kind === "Alert" ? "Heads up" : "Good to know"}${when ? `<span> · ${esc(when)}</span>` : ""}${unread ? `<b aria-label="New"></b>` : ""}</span>
+    <span class="up-text"><span class="up-kind">${kind === "Brief" ? "Morning brief" : kind === "Alert" ? "Heads up" : kind === "Fuji" ? "Fuji forecast" : "Good to know"}${when ? `<span> · ${esc(when)}</span>` : ""}${unread ? `<b aria-label="New"></b>` : ""}</span>
     <strong>${esc(title.replace(/(\w)-(\w)/g, "$1-\u2060$2"))}</strong>${facts.length ? `<span class="up-facts">${facts.map(([ic, text]) => `<span>${icon(ic)}${esc(text)}</span>`).join("")}</span>` : lines[0] ? `<span class="up-lead">${esc(lines[0].replace(/^[A-Z][^:.!?]{1,27}:\s+(.)/, (all, first) => first.toUpperCase()))}</span>` : ""}</span>`;
 }
 const updateClass = row => `up is-${updateKind(row).toLowerCase()}`;
 const updateCard = (row, view, unread) => `<a class="${updateClass(row)}" href="#${recordRoute("intel", row.id)}">${updateFace(row, view, unread)}</a>`;
-const updateDetails = (row, view, lead) => `<details class="${updateClass(row)}${lead ? " is-lead" : ""}" data-item="${esc(row.id)}" tabindex="-1"${lead || view.target === row.id ? " open" : ""}><summary>${lead ? `<span class="up-jp" lang="ja" aria-hidden="true">${{ Brief: "朝", Alert: "注意", Info: "案内" }[updateKind(row)]}</span>` : ""}${updateFace(row, view, !(view.seenUpdates ?? []).includes(row.id) && row.status !== "Resolved")}${icon("next")}</summary>
+const updateDetails = (row, view, lead) => `<details class="${updateClass(row)}${lead ? " is-lead" : ""}" data-item="${esc(row.id)}" tabindex="-1"${lead || view.target === row.id ? " open" : ""}><summary>${lead ? `<span class="up-jp" lang="ja" aria-hidden="true">${{ Brief: "朝", Alert: "注意", Info: "案内", Fuji: "富士" }[updateKind(row)]}</span>` : ""}${updateFace(row, view, !(view.seenUpdates ?? []).includes(row.id) && row.status !== "Resolved")}${icon("next")}</summary>
   ${updateList(row.detail)}
   <footer><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse${checkedAt(row) ? ` checked at ${esc(checkedAt(row)[1])}` : ""}</span>${updateKind(row) !== "Brief" && offset(row.date, view.date) > 0 ? link(`itinerary/${row.date}`, "See that day") : ""}${external(row.url, "Source", "link")}</footer></details>`;
 
 // What Muse wrote about this day, above its plan.
-const museNotes = (view, date) => view.data.advisories.filter(row => row.status !== "Resolved" && row.date === date).map(row => `<a class="pl-muse${updateKind(row) === "Alert" ? " is-alert" : ""}" href="#${recordRoute("intel", row.id)}"><i class="muse-face" aria-hidden="true"></i><span><b>${esc(updateTitle(row))}</b><small>Muse${checkedAt(row) ? ` at ${esc(checkedAt(row)[1])}` : ""}</small></span>${icon("next")}</a>`).join("");
+const museNotes = (view, date) => view.data.advisories.filter(row => row.status !== "Resolved" && row.date === date && !isFuji(row)).map(row => `<a class="pl-muse${updateKind(row) === "Alert" ? " is-alert" : ""}" href="#${recordRoute("intel", row.id)}"><i class="muse-face" aria-hidden="true"></i><span><b>${esc(updateTitle(row))}</b><small>Muse${checkedAt(row) ? ` at ${esc(checkedAt(row)[1])}` : ""}</small></span>${icon("next")}</a>`).join("");
 
 function liveDashboard(view) {
   const { data, date, time, finance, demo } = view;
@@ -3403,7 +3567,7 @@ function liveDashboard(view) {
   const [hello, helloHan] = greeting(hour, view.here?.country !== "CN");
   const name = String(trip.travellers?.[0]?.name ?? "").split(" ")[0];
   const brief = data.advisories.find(row => row.status !== "Resolved" && updateKind(row) === "Brief" && row.date === date);
-  const current = currentUpdates(data, date, "live"), order = row => isPressing(row, view) ? 0 : updateKind(row) === "Brief" ? 1 : 2;
+  const current = currentUpdates(data, date, "live").filter(row => !isFuji(row) || offset(row.date, date) > 1), order = row => isPressing(row, view) ? 0 : updateKind(row) === "Brief" ? 1 : 2;
   const updates = current.sort((a, b) => order(a) - order(b));
   const seen = view.seenUpdates ?? [];
   // A warning comes before tickets and buttons.
@@ -3444,6 +3608,7 @@ function liveDashboard(view) {
     </section>
     ${nowCard(view, day, plan.activities, leave)}
     ${warned ? news : ""}
+    ${fujiCard(view, date, "Today") || (hour >= 15 && nextBase ? fujiCard(view, nextBase.date, "Tomorrow") : "")}
     ${ticket && ticket.row.date > date ? ticketCard(ticket, { view }) : ""}
     <div class="actions" aria-label="Trip actions">
       ${action(`#intel`, "flag", 3, "Trip Intelligence", unread ? `<b class="count">${unread}</b>` : "")}
@@ -3733,7 +3898,7 @@ function itinerary(view) {
     <div class="day-toolbar">${dayControl(prevDay, "back", "Previous day")}
       <nav class="date-strip" aria-label="Trip days">${data.days.map(entry => `<a class="date-tab" href="#${dayPath(entry.date)}"
         ${entry.date === day.date ? 'aria-current="date"' : ""}><span>${niceDate(entry.date, {weekday:"short"})}</span>
-        <b>${niceDate(entry.date, {day:"numeric"})}</b><small>${niceDate(entry.date, {month:"short"})}</small></a>`).join("")}</nav>
+        <b>${niceDate(entry.date, {day:"numeric"})}</b><small>${niceDate(entry.date, {month:"short"})}</small>${fujiChip(data, entry.date)}</a>`).join("")}</nav>
       ${dayControl(nextDay, "next", "Next day")}
     </div>
     <section class="day-cover"><div><p class="date-label">${dateLong(day.date)} · <span>Day ${dayIndex + 1} of ${data.days.length}</span></p>
@@ -3746,7 +3911,7 @@ function itinerary(view) {
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
       ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
     </div>
-    ${museNotes(view, day.date)}
+    ${fujiCard(view, day.date)}${museNotes(view, day.date)}
     <div class="main-grid"><div class="grid-side">
       ${decision ? alternativesPanel : ""}
       ${section(active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities) || empty("No activities scheduled.")}
