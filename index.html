@@ -819,6 +819,26 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .desk-empty { padding: 28px 12px; color: var(--color-muted); text-align: center; } .desk-wipe { margin-top: 4px; }
 @keyframes tomo-up { from { transform: translateY(30px) scale(.8); opacity: 0; } } @keyframes tomo-hop { 50% { transform: translateY(-6px) scaleY(1.05); } } @keyframes desk-dot { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tomo, .desk-wait i { animation: none !important; } }
+/* Plan change card (B-28): what Tomo would change, Confirm / Not now, then Undo. */
+.desk-edit-card { margin-top: 12px; padding: 14px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 7%, var(--pl-card)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); font-size: .95rem; line-height: 1.4; }
+.desk-edit-card.is-saved { background: color-mix(in srgb, var(--color-green) 9%, var(--pl-card)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-green) 35%, transparent); }
+.desk-edit-card:is(.is-undone, .is-dismissed, .is-failed) { background: var(--pl-card); box-shadow: 0 0 0 1px var(--hair); } .desk-edit-card:is(.is-undone, .is-dismissed) .desk-edit-day { opacity: .6; }
+.desk-edit-head { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: .8rem; letter-spacing: .02em; color: var(--color-muted); } .desk-edit-card.is-proposed .desk-edit-head b { color: var(--accent); } .desk-edit-card.is-saved .desk-edit-head b { color: var(--color-green); }
+.desk-edit-sum { margin: 4px 0 0; font-weight: 600; }
+.desk-edit-day { margin-top: 10px; } .desk-edit-day h4 { margin: 0 0 4px; font: 600 .86rem/1.3 var(--font-ui); color: var(--color-muted); } .desk-edit-day h4 small { font-weight: 400; }
+.desk-answer .desk-edit-day ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; } .desk-edit-day li { display: flex; gap: 8px; align-items: baseline; }
+.desk-edit-day li > i { flex: none; width: 1.1em; font-style: normal; font-weight: 700; text-align: center; } .desk-edit-day li.is-add > i { color: var(--color-green); } .desk-edit-day li.is-drop > i { color: var(--color-red); } .desk-edit-day li:is(.is-move, .is-field) > i { color: var(--accent); }
+.desk-edit-day li.is-drop span { text-decoration: line-through; color: var(--color-muted); } .desk-edit-day s { margin-left: 4px; color: var(--color-muted); font-size: .85em; }
+.desk-edit-day details { margin-top: 6px; font-size: .88rem; } .desk-edit-day summary { min-height: 32px; padding: 6px 0; color: var(--accent); cursor: pointer; } .desk-answer .desk-edit-day details ul { padding-left: 1.6em; } .desk-edit-day details small { color: var(--color-muted); }
+.desk-edit-error { margin: 10px 0 0; color: var(--color-red); font-size: .9rem; }
+.desk-edit-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .desk-edit-acts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); font: 600 .95rem var(--font-ui); } .desk-edit-acts button svg { width: 17px; }
+.desk-edit-acts button.is-primary { background: var(--accent); color: #fff; } .desk-edit-acts button:active { transform: scale(.97); } .desk-edit-wait { min-height: 44px; display: inline-flex; align-items: center; color: var(--color-muted); }
+/* Photos for Tomo: a camera button beside the box, thumbnails above it until sent. */
+.desk .desk-photo { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted); } .desk-photo svg { width: 21px; }
+.desk-photos { flex: 1 0 100%; display: flex; gap: 8px; padding: 4px 6px 2px; } .desk-photos span { position: relative; }
+.desk-photos img { display: block; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); }
+.desk-photos button { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--color-ink); color: #fff; } .desk-photos button svg { width: 14px; }
+.desk-thumb { display: block; width: 72px; height: 72px; margin-bottom: 6px; border-radius: 12px; object-fit: cover; }
 
 /* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
  * These are fallbacks: palettes.js sets the real colours (More → Colours), an accent and four hues
@@ -1505,6 +1525,7 @@ const paths = {
   history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
   compose: '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
   slash: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m15 7-6 10"/>',
+  camera: '<path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   sparkle: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>',
   food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
@@ -1920,7 +1941,9 @@ function fontTokens([key, , , title, weight, fit, text, places]) {
 
 // ---- desk.js
 // Tomo 友 ("friend, companion"), the trip assistant (B-06): ask questions about the trip. Answers come from Claude through the
-// sheet script (doPost), which reads the trip sheet and uses cited web search. Read-only: it never edits the sheet.
+// sheet script (doPost), which reads the trip sheet and uses cited web search.
+// v1.28 (B-28): Tomo can propose a change to the day plan. The answer carries a card with the exact change; nothing is saved
+// until someone taps Confirm. A saved change can be undone from the card, or from /changes on either phone.
 // v1.27: a full chat. Every chat is kept on this phone (a list to reopen, rename, search or delete), answers can be retried,
 // shared or stopped, and slash commands answer common questions straight from the trip data, offline and outside the daily limit.
 
@@ -1952,7 +1975,7 @@ const tomoFace = `<svg class="tomo" viewBox="3 18 58 38" aria-hidden="true"><pat
 /* ---------- Saved chats (this phone only) ---------- */
 const deskId = () => `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 const deskStore = deskLoad();
-const deskState = { draft: "", busy: null, error: "", panel: false, query: "", renaming: "", confirm: "", pick: 0 };
+const deskState = { draft: "", busy: null, error: "", panel: false, query: "", renaming: "", confirm: "", pick: 0, photos: [] };
 
 function deskLoad() {
   let store;
@@ -2182,6 +2205,7 @@ const deskCommands = [
   ["rain", "Ask Tomo: rainy-day backup", "Rainy-day backup for tomorrow"],
   ["route", "Ask Tomo: getting to our next stop", "How do we get to our next stop, and when should we leave?"],
   ["near", "Ask Tomo: what's good around here", "What's worth seeing within a short walk of where we are now?"],
+  ["changes", "Plan and expense changes made with Tomo, with Undo", deskCmdChanges],
   ["help", "List these commands", () => ["### Commands", ...deskCommands.map(([name, about]) => `- \`/${name}\` ${about}`),
     "", "Commands without “Ask Tomo” answer at once from your trip plan, work offline and don't count toward Tomo's daily limit."].join("\n")],
 ];
@@ -2198,6 +2222,161 @@ function deskCommand(text) {
 }
 // For tests: the text a local command answers with.
 const deskLocalAnswer = (view, text) => { const found = deskCommand(text); return found && typeof found.command[2] === "function" ? found.command[2](view, found.words) : null; };
+
+/* ---------- Plan changes (B-28) ---------- */
+const deskEditFate = { proposed: "not saved yet", saving: "not saved yet", saved: "saved to the plan", undoing: "saved to the plan",
+  undone: "saved, then undone", dismissed: "not saved (they said not now)", failed: "not saved" };
+const deskValidProposal = p => Boolean(p && typeof p.id === "string" && typeof p.summary === "string" && Array.isArray(p.changes) && p.changes.length &&
+  p.changes.every(c => c && typeof c === "object" && (c.kind !== "expense" || (c.op === "add" ? c.after : c.before))));
+const deskEditErrors = {
+  edit_expired: "This suggestion is more than 6 hours old. Ask Tomo again so it starts from the latest plan.",
+  edit_conflict: "The plan changed after Tomo suggested this, so nothing was saved. Ask Tomo again.",
+  edit_undone: "This change was already saved and undone.",
+  edit_missing: "This change isn't in the sheet's Tomo Edits log.",
+  edit_partial: "Only part of this change was saved.",
+  invalid_expense: "The sheet refused this expense. Ask Tomo to check the amount, date and split.",
+  expense_date: "That date is outside the trip or in the future.",
+  expense_rate: "There's no exchange rate for that currency yet. Give the SGD charged.",
+  busy: "The trip sheet is busy. Try again in a moment.",
+  disabled: "Plan changes from Tomo are switched off.",
+  locked: `Open your personal Japan OS link to unlock ${assistant.name}.`,
+};
+const deskItem = item => `${/^\d/.test(item?.time ?? "") ? `<b>${deskEsc(item.time)}</b> ` : item?.time ? `<b>${deskEsc(item.time)}</b> · ` : ""}${deskEsc(deskClean(item?.title))}`;
+
+// What changes on one day: items taken out, put in, or moved to a new time. Items are matched by title.
+function deskEditDiff(change, travellers = []) {
+  if (change.kind === "expense") return deskExpenseDiff(change, travellers);
+  const before = change.before?.activities, after = change.after?.activities, lines = [];
+  if (Array.isArray(before) && Array.isArray(after)) {
+    const left = [...before];
+    for (const item of after) {
+      const at = left.findIndex(old => deskClean(old.title) === deskClean(item.title));
+      if (at < 0) { lines.push(["add", deskItem(item)]); continue; }
+      const [old] = left.splice(at, 1);
+      if ((old.time ?? "") !== (item.time ?? "")) lines.push(["move", `${deskItem(item)} <s>${deskEsc(old.time || "no time")}</s>`]);
+      else if ((old.detail ?? "") !== (item.detail ?? "")) lines.push(["move", `${deskItem(item)} <small>(new detail)</small>`]);
+    }
+    for (const old of left) lines.push(["drop", deskItem(old)]);
+    if (!lines.length) lines.push(["move", "Same items, new order"]);
+  }
+  for (const field of ["title", "notes", "food", "move"]) {
+    if (change.after?.[field] === undefined) continue;
+    lines.push(["field", `<em>${{ title: "Title", notes: "Notes", food: "Food", move: "Getting around" }[field]}:</em> ${deskEsc(change.after[field]) || "<i>cleared</i>"}`]);
+  }
+  return lines;
+}
+
+// One expense change: what is added or removed, or which fields of an entry are corrected.
+const deskAmount = e => e && Number.isFinite(e.amount) ? money(e.amount, e.currency) : "";
+function deskExpenseDiff(change, travellers) {
+  const name = id => travellers.find(t => t.id === id)?.name ?? id;
+  const split = e => e.shareA === 0.5 ? "split evenly" : `${name("you")} ${Math.round(e.shareA * 100)}% · ${name("friend")} ${Math.round((1 - e.shareA) * 100)}%`;
+  const line = e => `<b>${deskEsc(e.merchant)}</b> ${deskEsc(deskAmount(e))} · ${deskEsc(e.category)} · ${deskEsc(deskDate(e.date))}<br><small>${deskEsc(name(e.payer))} paid · ${deskEsc(split(e))}${Number.isFinite(e.bankSgd) ? ` · card ${deskEsc(money(e.bankSgd))}` : ""}${Number.isFinite(e.rate) && e.currency !== "SGD" ? ` · rate ${deskEsc(String(e.rate))}` : ""}${e.items ? `<br>${deskEsc(e.items)}` : ""}</small>`;
+  if (change.op === "add") return [["add", line(change.after)]];
+  if (change.op === "void") return [["drop", line(change.before)]];
+  const labels = { date: "Date", merchant: "Where", category: "Category", amount: "Amount", currency: "Currency", payer: "Paid by", shareA: "Split", rate: "Bank rate", bankSgd: "Card charge", items: "Items" };
+  const show = (f, e) => f === "amount" ? deskAmount(e) : f === "payer" ? name(e.payer) : f === "shareA" ? split(e) : f === "date" ? deskDate(e.date)
+    : f === "bankSgd" ? (Number.isFinite(e.bankSgd) ? money(e.bankSgd) : "day's rate")
+    : f === "rate" ? (Number.isFinite(e.rate) ? String(e.rate) : "day's rate") : f === "items" ? (e.items || "none") : String(e[f] ?? "");
+  const fields = Object.keys(labels).filter(f => JSON.stringify(change.before[f]) !== JSON.stringify(change.after[f]));
+  return [["field", `<b>${deskEsc(change.before.merchant)}</b> ${deskEsc(deskAmount(change.before))}`],
+    ...fields.map(f => ["move", `<em>${labels[f]}:</em> ${deskEsc(show(f, change.after))} <s>${deskEsc(show(f, change.before))}</s>`])];
+}
+
+function deskEditCard(view, edit, ref) {
+  const days = view?.data?.days ?? [], state = edit.state ?? "saved";
+  const busy = state === "saving" || state === "undoing";
+  const what = edit.kind === "expense" ? "wallet" : "plan";
+  const head = { proposed: `Change to your ${what} · not saved yet`, saving: "Saving…", saved: `Saved to your ${what}`, undoing: "Undoing…",
+    undone: `Undone · ${what} put back`, dismissed: "Not saved", failed: "Not saved" }[state] ?? "Change";
+  const travellers = view?.data?.trip?.travellers ?? [];
+  const body = edit.kind === "expense" ? `<div class="desk-edit-day"><h4>Shared wallet</h4><ul>${edit.changes.flatMap(change => deskEditDiff(change, travellers))
+    .map(([kind, html]) => `<li class="is-${kind}"><i aria-hidden="true">${{ add: "+", drop: "−", move: "↻", field: "✎" }[kind]}</i><span>${html}</span></li>`).join("")}</ul></div>`
+    : edit.changes.map(change => {
+    const day = days.find(d => d.date === change.date);
+    const full = Array.isArray(change.after?.activities) ? `<details><summary>Whole day after the change</summary><ul>${change.after.activities.map(item =>
+      `<li>${deskItem(item)}${item.detail ? ` <small>${deskEsc(deskClean(item.detail))}</small>` : ""}</li>`).join("")}</ul></details>` : "";
+    return `<div class="desk-edit-day"><h4>${deskEsc(deskDate(change.date))}${day?.place ? ` · ${deskEsc(deskClean(day.place))}` : ""}${change.tab === "Contingencies" ? ` <small>(backup plan)</small>` : ""}</h4>
+      <ul>${deskEditDiff(change).map(([kind, html]) => `<li class="is-${kind}"><i aria-hidden="true">${{ add: "+", drop: "−", move: "↻", field: "✎" }[kind]}</i><span>${html}</span></li>`).join("")}</ul>${full}</div>`;
+  }).join("");
+  const when = edit.at && state === "saved" ? ` <time>${deskEsc(deskWhen(Date.parse(edit.at)))}</time>` : "";
+  const acts = state === "proposed" || (state === "failed" && edit.retry)
+    ? `<button type="button" class="is-primary" data-desk-confirm="${ref}">${icon("check")}Confirm</button><button type="button" data-desk-dismiss="${ref}">Not now</button>`
+    : state === "saved" ? `<button type="button" data-desk-undo="${ref}">${icon("refresh")}Undo</button>`
+    : busy ? `<span class="desk-edit-wait" role="status">One moment…</span>` : "";
+  return `<div class="desk-edit-card is-${state}" data-edit-id="${deskEsc(edit.id)}"><p class="desk-edit-head"><b>${head}</b>${when}</p>
+    <p class="desk-edit-sum">${deskEsc(edit.summary)}</p>${body}
+    ${edit.error ? `<p class="desk-edit-error" role="alert">${deskEsc(edit.error)}</p>` : ""}
+    ${acts ? `<div class="desk-edit-acts">${acts}</div>` : ""}</div>`;
+}
+
+async function deskPost(action, values) {
+  if (!deskEndpoint()) throw new Error(`${assistant.name} changes the plan in the live app only.`);
+  const response = await fetch(deskEndpoint(), {
+    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: AbortSignal.timeout(45_000),
+    body: JSON.stringify({ action, key: localStorage.getItem("japanOsKey") || "", ...values }),
+  });
+  return response.json();
+}
+
+const deskEditAt = ref => {
+  const [m, j] = String(ref).split(":").map(Number), message = deskChat()?.messages[m];
+  return j >= 0 ? message?.edits?.[j] : message?.edit;
+};
+
+// Confirm, Undo or Not now on a card. The card shows the result; the app re-reads the sheet straight after a save or undo.
+async function deskEditAct(button) {
+  const ref = button.dataset.deskConfirm ?? button.dataset.deskUndo ?? button.dataset.deskDismiss;
+  const edit = deskEditAt(ref), chat = deskChat();
+  if (!edit || ["saving", "undoing"].includes(edit.state)) return;
+  if (button.dataset.deskDismiss !== undefined) { edit.state = "dismissed"; edit.error = ""; deskSave(); deskPaint(false); return; }
+  const undo = button.dataset.deskUndo !== undefined;
+  const was = edit.state;
+  edit.state = undo ? "undoing" : "saving"; edit.error = "";
+  deskSave(); deskPaint(false);
+  try {
+    const result = await deskPost(undo ? "tomoUndo" : "tomoConfirm", { id: edit.id });
+    if (result.error) {
+      const detail = result.detail ? ` (${result.detail})` : "";
+      edit.state = undo ? "saved" : result.error === "edit_undone" ? "undone" : "failed";
+      edit.retry = !undo && result.error === "busy";
+      edit.error = (deskEditErrors[result.error] ?? `${assistant.name} couldn't ${undo ? "undo" : "save"} that. Try again.`) + detail;
+    } else {
+      edit.state = result.status === "undone" ? "undone" : "saved";
+      if (result.at) edit.at = result.at;
+      edit.retry = false;
+      window.dispatchEvent(new CustomEvent("japan-os-refresh"));
+    }
+  } catch {
+    // No answer: the change may or may not have been saved. Both actions are safe to repeat.
+    edit.state = was === "failed" ? "proposed" : was;
+    edit.error = `No connection to ${assistant.name}. Check your signal and try again. Tapping again is safe.`;
+  }
+  if (chat) chat.updated = Date.now();
+  deskSave(); deskPaint(false);
+}
+
+function deskCmdChanges() { return ""; }
+async function deskListChanges(text) {
+  const chat = deskOpenChat("Plan changes"), at = Date.now();
+  chat.messages.push({ role: "user", content: text?.trim() || "/changes", local: true, at });
+  const answer = { role: "assistant", content: "Checking the trip sheet…", local: true, at };
+  chat.messages.push(answer);
+  chat.updated = at; deskState.error = ""; deskState.panel = false;
+  deskClearInput(); deskSave(); deskPaint();
+  try {
+    if (!deskNowView?.data?.appCapabilities?.tomoEdits && !deskEndpoint()) throw new Error("off");
+    const result = await deskPost("tomoEdits", {});
+    if (result.error) throw new Error(deskEditErrors[result.error] ?? "error");
+    const edits = (result.edits ?? []).filter(deskValidProposal);
+    answer.content = edits.length ? "### Changes made with Tomo\nNewest first. Undo puts the plan or wallet back as it was, if nothing else changed it since."
+      : "No plan changes have been made with Tomo yet.";
+    answer.edits = edits.map(edit => ({ ...edit, state: edit.status === "undone" ? "undone" : "saved" }));
+  } catch (error) {
+    answer.content = Object.values(deskEditErrors).includes(error.message) ? error.message : `Couldn't read the change log. Check your signal and try again.`;
+  }
+  deskSave(); deskPaint();
+}
 
 /* ---------- Drawing ---------- */
 const deskClock = at => at ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at) : "";
@@ -2221,8 +2400,9 @@ function deskThread(view) {
   const lastUser = messages.findLastIndex(m => m.role === "user"), lastAnswer = messages.length - 1;
   const canShare = typeof navigator !== "undefined" && Boolean(navigator.share);
   return messages.map((message, index) => message.role === "user"
-    ? `<div class="desk-me-row">${index === lastUser && !deskState.busy && !message.local ? `<button type="button" class="desk-edit" data-desk-edit aria-label="Edit and resend">${icon("pencil")}</button>` : ""}<p class="desk-me${message.local ? " is-cmd" : ""}">${deskEsc(message.content)}</p></div>`
+    ? `<div class="desk-me-row">${index === lastUser && !deskState.busy && !message.local ? `<button type="button" class="desk-edit" data-desk-edit aria-label="Edit and resend">${icon("pencil")}</button>` : ""}<p class="desk-me${message.local ? " is-cmd" : ""}">${(message.thumbs ?? []).map(t => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? `<img class="desk-thumb" src="${t}" alt="Photo">` : "").join("")}${deskEsc(message.content)}</p></div>`
     : `<div class="desk-tomo">${tomoFace}<div class="desk-answer${message.local ? " is-local" : ""}">${deskMarkup(message.content)}
+        ${message.edit ? deskEditCard(view, message.edit, String(index)) : ""}${(message.edits ?? []).map((edit, j) => deskEditCard(view, edit, `${index}:${j}`)).join("")}
         <div class="desk-foot">${message.local ? `<span class="desk-tag">From your plan</span>` : ""}${(message.sources ?? []).map(source => `<a href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer" title="${deskEsc(source.title)}">${deskEsc(deskHost(source.url))}</a>`).join("")}
         <span class="desk-acts"><time>${deskClock(message.at)}</time>${index === lastAnswer && !deskState.busy && !message.local ? `<button type="button" data-desk-retry aria-label="Ask again">${icon("refresh")}</button>` : ""}${canShare ? `<button type="button" data-desk-share="${index}" aria-label="Share answer">${icon("share")}</button>` : ""}<button type="button" data-desk-copy="${index}" aria-label="Copy answer">${icon("copy")}</button></span></div></div></div>`).join("")
     + (busyHere ? `<div class="desk-tomo desk-wait" role="status">${tomoFace}<div class="desk-answer">Checking your plan and the web<i></i><i></i><i></i><span class="desk-secs"></span></div></div>` : "")
@@ -2276,7 +2456,7 @@ const deskSendButton = () => deskState.busy ? `<button type="button" class="desk
 function deskView(view) {
   return `<div class="page-heading route-heading"><div><h1>${assistant.name}</h1><p></p></div></div>
     <section class="desk">${deskBar()}<div id="desk-thread" aria-live="polite">${deskState.panel ? deskList() : deskThread(view)}</div>
-      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}</div><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}, or type /" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}${deskPhotoStrip()}</div><button type="button" class="desk-photo" data-desk-photo aria-label="Add a photo or screenshot">${icon("camera")}</button><input type="file" id="desk-file" accept="image/*" multiple hidden><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}, or type /" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
         ${deskSendButton()}</form></section>`;
 }
 
@@ -2296,7 +2476,7 @@ function deskPaint(scroll = true) {
   root.querySelector("#desk-thread").innerHTML = deskState.panel ? deskList() : deskThread(deskNowView);
   const form = root.querySelector("#desk-form");
   form.hidden = deskState.panel;
-  form.querySelector("#desk-menu-slot").innerHTML = deskMenu();
+  form.querySelector("#desk-menu-slot").innerHTML = deskMenu() + deskPhotoStrip();
   form.querySelector(".desk-send").outerHTML = deskSendButton();
   root.querySelector("[data-desk-rename]")?.select();
   deskTick();
@@ -2316,6 +2496,7 @@ function deskClearInput() {
 
 function deskRunCommand({ command: [name, about, run], words }, text) {
   if (typeof run === "string") return deskAsk(words ? `${run}. ${words}` : run, about.replace(/^Ask Tomo: /, ""));
+  if (run === deskCmdChanges) return deskListChanges(text);
   let answer;
   try { answer = run(deskNowView, words); } catch (error) { console.error(error); answer = "I couldn't read that from the trip data. Try Get latest, then ask again."; }
   const chat = deskOpenChat(about), at = Date.now();
@@ -2325,24 +2506,59 @@ function deskRunCommand({ command: [name, about, run], words }, text) {
   deskClearInput(); deskSave(); deskPaint();
 }
 
+// The newest question carries the photos as image blocks; earlier ones were sent once and are not resent.
+function deskWithPhotos(turns, photos) {
+  const last = turns.at(-1);
+  if (!photos.length || last?.role !== "user") return turns;
+  return [...turns.slice(0, -1), { role: "user", content: [...photos.map(p => ({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.data } })),
+    { type: "text", text: last.content }] }];
+}
+
 // What Claude sees: the real questions and answers, not slash-command results (the server reads the sheet itself).
 function deskTurns(chat) {
   const turns = [];
-  for (const { role, content, local } of chat.messages) {
-    if (local || !content) continue;
+  for (const { role, content: text, local, edit } of chat.messages) {
+    if (local || !text) continue;
+    // Tomo sees what became of a change it proposed, so a follow-up ("actually make it 4pm") starts from the right plan.
+    const content = edit ? `${text}\n\n[Proposed change “${edit.summary}”: ${deskEditFate[edit.state] ?? "not saved"}.]` : text;
     if (turns.at(-1)?.role === role) turns.at(-1).content += `\n\n${content}`; else turns.push({ role, content });
   }
   while (turns.length && turns[0].role !== "user") turns.shift();
   return turns;
 }
 
+/* ---------- Photos: a receipt or a screenshot goes with the next question (not kept on the phone, only a thumbnail) ---------- */
+async function deskShrink(file, side, quality) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return canvas.toDataURL("image/jpeg", quality);
+}
+async function deskAddPhotos(files) {
+  for (const file of [...files].filter(f => /^image\//.test(f.type)).slice(0, 3 - deskState.photos.length)) {
+    try {
+      const full = await deskShrink(file, 1600, .82), thumb = await deskShrink(file, 120, .6);
+      deskState.photos.push({ data: full.split(",")[1], thumb });
+    } catch { deskState.error = "That picture couldn't be read. Try a screenshot or a JPEG."; }
+  }
+  deskPaint(false);
+}
+const deskPhotoStrip = () => deskState.photos.length ? `<div class="desk-photos">${deskState.photos.map((p, i) =>
+  `<span><img src="${p.thumb}" alt="Photo ${i + 1}"><button type="button" data-desk-unphoto="${i}" aria-label="Remove photo ${i + 1}">${icon("close")}</button></span>`).join("")}</div>` : "";
+
 async function deskAsk(question, title) {
   question = String(question ?? "").trim();
+  if (!question && deskState.photos.length && !deskState.busy) question = "Here's a photo.";
   if (!question || deskState.busy) return;
   const found = deskCommand(question);
   if (found) return deskRunCommand(found, question);
   const chat = deskOpenChat(title ?? question);
-  chat.messages.push({ role: "user", content: question, at: Date.now() });
+  const photos = deskState.photos.splice(0);
+  chat.messages.push({ role: "user", content: question, at: Date.now(), ...(photos.length ? { thumbs: photos.map(p => p.thumb) } : {}) });
+  deskState.sending = photos;
   chat.updated = Date.now();
   deskState.error = ""; deskState.panel = false;
   deskClearInput();
@@ -2358,25 +2574,27 @@ async function deskSend(chat, question) {
     if (!deskEndpoint()) throw new Error(`${assistant.name} answers in the live app. Commands like /today work here too.`);
     const response = await fetch(deskEndpoint(), {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: controller.signal,
-      body: JSON.stringify({ key: localStorage.getItem("japanOsKey") || "", now: deskNow(deskNowView), messages: deskTurns(chat) }),
+      body: JSON.stringify({ key: localStorage.getItem("japanOsKey") || "", now: deskNow(deskNowView), messages: deskWithPhotos(deskTurns(chat), deskState.sending ?? []) }),
     });
     const result = await response.json();
     if (result.error) throw new Error(({ locked: `Open your personal Japan OS link to unlock ${assistant.name}.`,
       daily_limit: `Today's ${assistant.name} limit is used up. Commands like /today still work. Ask Muse instead, or try again tomorrow.`,
       not_configured: `${assistant.name} is deployed but its key isn't set yet.`,
       busy: `${assistant.name} is answering the other phone. Try again in a few seconds.` })[result.error] ?? `${assistant.name} couldn't answer. Try again.`);
-    chat.messages.push({ role: "assistant", content: result.text + (result.truncated ? "\n\n(Answer cut short. Ask me to continue.)" : ""), sources: result.sources ?? [], at: Date.now() });
+    chat.messages.push({ role: "assistant", content: result.text + (result.truncated ? "\n\n(Answer cut short. Ask me to continue.)" : ""), sources: result.sources ?? [], at: Date.now(),
+      ...(deskValidProposal(result.proposal) ? { edit: { ...result.proposal, state: "proposed" } } : {}) });
     chat.updated = Date.now();
     deskState.error = "";
   } catch (error) {
-    // The question goes back into the box, so nothing typed is lost.
+    // The question goes back into the box, so nothing typed is lost, and the photos go back above it.
     if (chat.messages.at(-1)?.role === "user" && chat.messages.at(-1).content === question) chat.messages.pop();
+    if (deskState.sending?.length) deskState.photos = deskState.sending.concat(deskState.photos).slice(0, 3);
     const stopped = error.name === "AbortError" && !busy.timedOut;
     deskState.error = stopped ? "" : busy.timedOut || error.name === "TypeError" ? `No connection to ${assistant.name}. Check your signal and try again.` : error.message;
     if (deskStore.current === chat.id || !deskStore.current) deskState.draft = question;
   } finally {
     clearTimeout(timer);
-    deskState.busy = null;
+    deskState.busy = null; deskState.sending = null;
     if (!chat.messages.length && deskStore.current === chat.id) deskStore.current = "";
     deskSave(); deskPaint();
     const input = deskRoot?.isConnected && deskRoot.querySelector("#desk-input");
@@ -2421,7 +2639,14 @@ function mountDesk(root, view, opened) {
   deskTick();
   const input = form.querySelector("#desk-input");
   const grow = () => { input.style.height = ""; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; };
-  const menu = () => { form.querySelector("#desk-menu-slot").innerHTML = deskMenu(); };
+  const menu = () => { form.querySelector("#desk-menu-slot").innerHTML = deskMenu() + deskPhotoStrip(); };
+  const file = form.querySelector("#desk-file");
+  file.addEventListener("change", () => { void deskAddPhotos(file.files).then(() => { file.value = ""; }); });
+  form.addEventListener("click", event => {
+    if (event.target.closest("[data-desk-photo]")) { if (deskState.photos.length < 3) file.click(); return; }
+    const drop = event.target.closest("[data-desk-unphoto]");
+    if (drop) { deskState.photos.splice(+drop.dataset.deskUnphoto, 1); menu(); }
+  });
   if (input.value) grow();
   input.addEventListener("input", () => {
     const had = deskMatches(deskState.draft).length;
@@ -2462,6 +2687,8 @@ function mountDesk(root, view, opened) {
     }).catch(() => {});
     const share = target.closest("[data-desk-share]");
     if (share) return navigator.share?.({ title: `${assistant.name} · Japan OS`, text: deskChat()?.messages[+share.dataset.deskShare]?.content ?? "" }).catch(() => {});
+    const editButton = target.closest("[data-desk-confirm], [data-desk-undo], [data-desk-dismiss]");
+    if (editButton) return deskEditAct(editButton);
     if (target.closest("[data-desk-retry]")) return deskRetry();
     if (target.closest("[data-desk-edit]")) return deskEdit();
     if (target.closest("[data-desk-again]")) return deskAsk(deskState.draft);
@@ -5107,6 +5334,8 @@ phaseSelect.addEventListener("change", () => {
 });
 refreshButton.innerHTML = `${icon("refresh")}<span class="refresh-text">Get latest</span>`;
 refreshButton.addEventListener("click", () => refresh(true));
+// Tomo saved or undid a plan change (desk.js): read the sheet now, past the script's 60 s copy.
+addEventListener("japan-os-refresh", () => refresh(true));
 window.addEventListener("online", () => { void sendOutbox(); refresh(); });
 window.addEventListener("offline", renderSync);
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
