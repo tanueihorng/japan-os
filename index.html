@@ -1585,7 +1585,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.33.0";</script>
+  <script>window.__APP_VERSION__ = "1.33.1";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2378,7 +2378,7 @@ function deskExpenseDiff(change, travellers) {
   const line = e => `<b>${deskEsc(e.merchant)}</b> ${deskEsc(deskAmount(e))} · ${deskEsc(e.category)} · ${deskEsc(deskDate(e.date))}<br><small>${deskEsc(name(e.payer))} paid · ${deskEsc(split(e))}${Number.isFinite(e.bankSgd) ? ` · card ${deskEsc(money(e.bankSgd))}` : ""}${Number.isFinite(e.rate) && e.currency !== "SGD" ? ` · rate ${deskEsc(String(e.rate))}` : ""}${e.items ? `<br>${deskEsc(e.items)}` : ""}</small>`;
   if (change.op === "add") return [["add", line(change.after)]];
   if (change.op === "void") return [["drop", line(change.before)]];
-  const labels = { date: "Date", merchant: "Where", category: "Category", amount: "Amount", currency: "Currency", payer: "Paid by", shareA: "Split", rate: "Bank rate", bankSgd: "Card charge", items: "Items" };
+  const labels = { date: "Date", merchant: "What for", category: "Category", amount: "Amount", currency: "Currency", payer: "Paid by", shareA: "Split", rate: "Bank rate", bankSgd: "Card charge", items: "Items" };
   const show = (f, e) => f === "amount" ? deskAmount(e) : f === "payer" ? name(e.payer) : f === "shareA" ? split(e) : f === "date" ? deskDate(e.date)
     : f === "bankSgd" ? (Number.isFinite(e.bankSgd) ? money(e.bankSgd) : "day's rate")
     : f === "rate" ? (Number.isFinite(e.rate) ? String(e.rate) : "day's rate") : f === "items" ? (e.items || "none") : String(e[f] ?? "");
@@ -4040,7 +4040,7 @@ function entryForm(view, type, expense) {
       <label class="ef-big"><span class="ef-sym" data-cur-sym aria-hidden="true">${symbols[currency] ?? esc(currency)}</span><input name="amount" aria-label="Amount" type="number" inputmode="${currency === "JPY" ? "numeric" : "decimal"}" enterkeyhint="next" min="0.01" max="100000000" step="0.01" placeholder="0" value="${esc(expense?.amount ?? "")}" required></label>
       <output class="ef-sgd" data-expense-sgd aria-live="polite"></output>
     </section>
-    <label class="field wide ef-merchant">Where<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Shop, restaurant or ticket" value="${esc(expense?.merchant ?? "")}" required></label>
+    <label class="field wide ef-merchant">What for<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Takoyaki, Uber, clothes…" value="${esc(expense?.merchant ?? "")}" required></label>
     <fieldset class="wide ef-pick"><legend>Paid by</legend><div class="seg ef-payer" role="radiogroup">${radios("payer", people.map(([id, name], i) => [id, `${avatar(name, i)}${esc(shortName(name))}`]), expense?.payer ?? people[0][0])}</div></fieldset>
     <fieldset class="wide ef-pick"><legend>Category</legend><div class="ef-cats" role="radiogroup">${radios("category", categories.map(name => [name, `<b aria-hidden="true">${icons[name] ?? "🏷️"}</b>${esc(name)}`]), expense?.category ?? categories[0])}</div></fieldset>
     <fieldset class="wide expense-split"><legend>Split</legend>
