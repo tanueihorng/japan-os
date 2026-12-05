@@ -504,38 +504,112 @@ td small { display: block; color: var(--color-muted); }
 #quick-entry .form-actions { justify-content: end; border-top: 1px solid var(--color-line); padding-top: var(--space-md); }
 #quick-entry .form-actions .text-button { min-height: 44px; padding-inline: var(--space-sm); }
 .entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
-/* Add / edit expense (v1.32): amount first, one-tap choices, a sticky bar with the SGD preview and Save. */
-.ef { gap: 14px var(--space-md); padding-top: 4px; padding-bottom: 0 !important; }
+/* Add / edit expense (v1.32): a big amount card, one-tap choices, a live split card, a sticky Save. */
+.ef { --ef-a: var(--wa-a, #257de0); --ef-b: var(--wa-b, #f2a600); --ef-card: var(--pl-card, var(--color-panel)); --ef-hair: var(--hair, var(--color-line));
+  gap: 18px var(--space-md); padding-top: 2px; padding-bottom: 0 !important; }
 .ef fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-.ef legend { padding: 0; margin-bottom: 4px; color: var(--color-muted); font-size: .86rem; font-weight: 500; }
-.ef-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; }
-.ef-amount input { font-size: 1.6rem !important; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-.ef-amount .ef-pick legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border: 1px solid var(--color-line); border-radius: 14px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
-.seg label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 11px; font-size: .92rem; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
-.seg label:has(input:checked) { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
-.seg label:has(input:focus-visible) { outline: 2px solid var(--color-red); outline-offset: 1px; }
-.ef-currency .seg label { min-height: 48px; }
-.ef-amount input { min-height: 56px !important; }
-.ef-currency .seg label { padding: 0 8px; font-size: .85rem; }
-.ef-chips .seg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.split-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
-#expense-form[data-split="amount"] .split-amount, #expense-form[data-split="percent"] .split-percent { display: grid; }
-#expense-form[data-currency="SGD"] .expense-rate { visibility: hidden; }
-.ef-date input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; width: 100%; text-align: left; }
-.ef-date input::-webkit-date-and-time-value { text-align: left; }
+.ef legend, .ef .field { padding: 0; color: var(--color-muted); font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.ef legend { margin-bottom: 8px; }
+.ef .field input { color: var(--color-ink); font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; text-overflow: ellipsis; }
 .ef .field { white-space: nowrap; }
-.ef .field input { text-overflow: ellipsis; }
-.ef-remove { justify-self: start; color: var(--color-red); }
-.ef-bar { position: sticky; bottom: 0; z-index: 1; display: grid !important; gap: 6px; margin: 0 calc(-1 * var(--space-lg)); padding: 10px var(--space-lg) max(10px, env(safe-area-inset-bottom)) !important;
-  background: var(--glass-strong, var(--color-panel)); border-top: 1px solid var(--color-line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-#quick-entry.has-keyboard .ef-bar { padding-bottom: 10px !important; }
-.ef-buttons { display: flex; justify-content: end; align-items: center; gap: var(--space-sm); }
-.ef-buttons .button { min-height: 46px; padding-inline: 22px; }
-.expense-preview { color: var(--color-ink); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.expense-preview:empty { display: none; }
-.expense-preview .warn { color: var(--color-red); }
+/* Amount card */
+.ef-hero { position: relative; display: grid; gap: 4px; padding: 14px 16px 16px; border-radius: 24px; overflow: hidden;
+  background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent, var(--ef-a)) 26%, transparent), transparent 60%),
+              linear-gradient(160deg, color-mix(in srgb, var(--accent, var(--ef-a)) 12%, var(--ef-card)), var(--ef-card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--ef-a)) 22%, transparent), 0 14px 30px -22px color-mix(in srgb, var(--accent, var(--ef-a)) 80%, transparent); }
+.ef-big { display: flex; align-items: baseline; gap: 6px; min-width: 0; margin-top: 6px; cursor: text; }
+.ef-sym { flex: none; color: var(--accent, var(--ef-a)); font: 600 2rem/1 var(--font-num, var(--font-ui)); }
+.ef-big input { flex: 1; min-width: 0; width: 100%; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0; background: none !important; box-shadow: none !important;
+  color: var(--color-ink); font: 650 3rem/1.1 var(--font-num, var(--font-ui)) !important; font-variant-numeric: tabular-nums; letter-spacing: -.03em; caret-color: var(--accent, var(--ef-a)); }
+.ef-big input::placeholder { color: color-mix(in srgb, var(--color-ink) 22%, transparent); }
+.ef-big input::-webkit-inner-spin-button, .ef-big input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ef-sgd { min-height: 1.3em; color: var(--color-muted); font-size: .95rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ef-sgd:empty::before { content: "\00a0"; }
+/* Segmented controls */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.seg label { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 10px; border-radius: 12px; color: var(--color-muted);
+  font-size: .95rem; font-weight: 500; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast); }
+.seg label > span { display: flex; align-items: center; gap: 8px; }
+.ef-cats label > span { display: grid; justify-items: center; gap: 2px; }
+.ef input[type="radio"] { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--ef-card); color: var(--color-ink); font-weight: 650; box-shadow: 0 1px 2px rgb(0 0 0 / .08), 0 6px 14px -8px rgb(0 0 0 / .35), inset 0 0 0 1px var(--ef-hair); }
+.ef label:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--accent, var(--ef-a)); outline-offset: 1px; }
+.ef-cur { background: color-mix(in srgb, var(--color-ink) 7%, transparent); justify-self: start; }
+.ef-cur label { min-height: 34px; padding: 0 12px; font-size: .85rem; }
+.ef-cur label:has(input:checked) { background: var(--accent, var(--ef-a)); color: var(--on-accent, #fff); box-shadow: 0 6px 14px -8px var(--accent, var(--ef-a)); }
+/* Paid by: initials */
+.ef-payer label { min-height: 50px; }
+.ef-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font: 700 .8rem/1 var(--font-ui); font-style: normal; opacity: .55; transition: opacity var(--dur-fast); }
+.ef-av-0 { background: var(--ef-a); } .ef-av-1 { background: var(--ef-b); }
+.ef-payer label:has(input:checked) .ef-av { opacity: 1; }
+/* Category tiles */
+.ef-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ef-cats label { position: relative; display: grid; justify-items: center; gap: 2px; padding: 10px 4px 9px; border-radius: 16px; background: var(--ef-card); box-shadow: inset 0 0 0 1px var(--ef-hair);
+  color: var(--color-muted); font-size: .85rem; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast); }
+.ef-cats b { font-size: 1.45rem; line-height: 1.2; font-weight: 400; filter: grayscale(.5); opacity: .8; transition: filter var(--dur-fast), opacity var(--dur-fast); }
+.ef-cats label:active { transform: scale(.96); }
+.ef-cats label:has(input:checked) { background: color-mix(in srgb, var(--accent, var(--ef-a)) 12%, var(--ef-card)); box-shadow: inset 0 0 0 2px var(--accent, var(--ef-a)); color: var(--color-ink); font-weight: 650; }
+.ef-cats label:has(input:checked) b { filter: none; opacity: 1; }
+/* Split */
+.split-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: 12px; }
+#expense-form[data-split="amount"] .split-amount, #expense-form[data-split="percent"] .split-percent { display: grid; }
+.ef-share { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border-radius: 18px; background: var(--ef-card); box-shadow: inset 0 0 0 1px var(--ef-hair); font-variant-numeric: tabular-nums; }
+.ef-share:empty { display: none; }
+.ef-bar-viz { display: flex; gap: 3px; height: 10px; }
+.ef-bar-viz i { min-width: 0; border-radius: 99px; background: var(--ef-a); transition: width .25s var(--ease-out); }
+.ef-bar-viz i + i { background: var(--ef-b); }
+.ef-bar-viz i[style*="width:0%"] { display: none; }
+.ef-parts { display: flex; justify-content: space-between; gap: 12px; }
+.ef-parts span { display: grid; color: var(--color-ink); font-size: 1.05rem; font-weight: 600; }
+.ef-parts span + span { text-align: right; }
+.ef-parts b { display: flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: .8rem; font-weight: 600; }
+.ef-parts span + span b { justify-content: end; }
+.ef-parts b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ef-a); }
+.ef-parts span + span b::before { background: var(--ef-b); }
+.ef-owes { margin: 0; padding-top: 8px; border-top: 1px solid var(--ef-hair); color: var(--color-muted); font-size: .9rem; }
+.ef-owes strong { color: var(--color-ink); }
+.ef-share .warn { margin: 0; color: var(--color-red); font-size: .9rem; }
+/* Date, bank rate, extras: one grouped card of rows */
+.ef-details { display: grid; border-radius: 18px; background: var(--ef-card); box-shadow: inset 0 0 0 1px var(--ef-hair); overflow: hidden; }
+.ef-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 54px; padding: 0 14px; color: var(--color-ink); font-size: .98rem; font-weight: 500; }
+.ef-row + .ef-row, .ef-details details { border-top: 1px solid var(--ef-hair); }
+.ef-row input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; width: 100%; min-height: 40px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; outline: 0;
+  color: var(--accent, var(--ef-a)); font: 600 1rem var(--font-ui); text-align: right; font-variant-numeric: tabular-nums; }
+.ef-row input::-webkit-date-and-time-value { text-align: right; }
+.ef-row input::-webkit-calendar-picker-indicator { display: none; }
+.ef-row input::placeholder { color: color-mix(in srgb, var(--color-muted) 70%, transparent); font-weight: 500; }
+.ef-row:focus-within { background: color-mix(in srgb, var(--accent, var(--ef-a)) 7%, transparent); }
+#expense-form[data-currency="SGD"] .expense-rate { display: none; }
+#expense-form[data-currency="SGD"] .ef-details details { border-top: 1px solid var(--ef-hair); }
+.ef-details summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; color: var(--color-ink); font-size: .98rem; font-weight: 500; list-style: none; cursor: pointer; }
+.ef-details summary::-webkit-details-marker { display: none; }
+.ef-details summary::after { content: "›"; color: var(--color-muted); font-size: 1.4rem; line-height: 1; transition: transform var(--dur-fast); }
+.ef-details details[open] summary::after { transform: rotate(90deg); }
+.ef-details .entry-options { margin: 0; padding: 0 14px 14px; }
+.ef-remove { justify-self: center; color: var(--color-red); font-weight: 600; }
+/* Sticky Save */
+.ef-bar { position: sticky; bottom: 0; z-index: 1; display: grid !important; gap: 6px; margin: 0 calc(-1 * var(--space-lg)); padding: 10px var(--space-lg) max(12px, env(safe-area-inset-bottom)) !important; justify-content: stretch !important;
+  border-top: 1px solid var(--ef-hair) !important; background: color-mix(in srgb, var(--glass-strong, var(--color-panel)) 88%, transparent); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+#quick-entry.has-keyboard .ef-bar { padding-bottom: 8px !important; }
+.ef-save { width: 100%; min-height: 54px; border-radius: 18px; background: var(--accent, var(--color-green)); color: var(--on-accent, #fff); font-size: 1.05rem; font-weight: 650;
+  box-shadow: 0 12px 24px -14px var(--accent, var(--color-green)); transition: transform var(--dur-fast); }
+.ef-save:active { transform: scale(.98); }
+.ef-save:hover { text-decoration: none; }
+.ef-bar .form-feedback:empty { display: none; }
+/* The expense sheet is solid (the wallet no longer shows through the fields) with a grab handle on phones. */
+#quick-entry:has(.ef) { background: var(--pl-sheet, var(--color-panel)); background-image: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -12px 40px rgb(0 0 0 / .18); }
+#quick-entry:has(.ef) .ef-bar { background: var(--pl-sheet, var(--color-panel)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#quick-entry:has(.ef) .search-head h2 { font: 650 1.35rem/1.2 var(--font-ui); letter-spacing: -.01em; }
+@media (max-width: 780px) {
+  #quick-entry:has(.ef) { border-radius: 28px 28px 0 0; }
+  #quick-entry:has(.ef)::before { content: ""; flex: none; align-self: center; width: 38px; height: 5px; margin-top: 7px; border-radius: 3px; background: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+  #quick-entry.has-keyboard:has(.ef) { border-radius: 20px 20px 0 0; }
+  #quick-entry.has-keyboard:has(.ef)::before { display: none; }
+  #quick-entry:has(.ef) .search-head { padding-block: 8px 4px; }
+}
+#quick-entry.has-keyboard .ef-hero { padding-block: 10px 12px; }
+#quick-entry.has-keyboard .ef-big input { font-size: 2.3rem !important; }
+#quick-entry.has-keyboard .ef-sym { font-size: 1.5rem; }
 .app-feedback {
   position: fixed; z-index: 6; right: var(--space-xl); bottom: var(--space-xl); max-width: 320px;
   padding: 11px 14px; color: var(--color-rail-ink); background: var(--color-sidebar); border: 1px solid var(--color-rail-line);
@@ -1511,7 +1585,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.32.0";</script>
+  <script>window.__APP_VERSION__ = "1.33.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3952,37 +4026,42 @@ function entryForm(view, type, expense) {
   // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
   const splitMode = !expense || expense.shareA === 0.5 ? "even" : "percent";
   const rateValue = expense && expense.currency !== "SGD" && expense.rate > 0 ? Number(expense.rate) : "";
-  // Segmented choices (currency, who paid, split) and category chips: one tap each, and no picker wheel over the form.
-  const pick = (name, label, choices, current, cls = "") => `<fieldset class="${cls === "ef-currency" ? "" : "wide "}ef-pick ${cls}"><legend>${label}</legend><div class="seg" role="radiogroup">${choices.map(([value, text]) =>
-    `<label><input type="radio" name="${name}" value="${esc(value)}"${value === current ? " checked" : ""}><span>${esc(text)}</span></label>`).join("")}</div></fieldset>`;
+  // Tap-to-pick choices (currency, who paid, category, split): one tap each, no picker wheel over the form.
+  const radios = (name, choices, current) => choices.map(([value, inner]) =>
+    `<label><input type="radio" name="${name}" value="${esc(value)}"${value === current ? " checked" : ""}><span>${inner}</span></label>`).join("");
   const currency = expense?.currency ?? view.here?.currency ?? "JPY";
   const shortName = name => String(name).split(/\s+/)[0];
+  const symbols = { JPY: "¥", CNY: "元", SGD: "S$" };
+  const icons = { Food: "🍜", Transit: "🚃", Shopping: "🛍️", Stay: "🏨", Sights: "⛩️", Other: "✨" };
+  const avatar = (name, i) => `<i class="ef-av ef-av-${i}" aria-hidden="true">${esc(shortName(name).slice(0, 1).toUpperCase())}</i>`;
   return `<form id="expense-form" class="form-grid ef" data-split="${splitMode}" data-currency="${esc(currency)}">
-    <div class="wide ef-amount">
-      <label class="field">Amount<input name="amount" type="number" inputmode="${currency === "JPY" ? "numeric" : "decimal"}" enterkeyhint="next" min="0.01" max="100000000" step="0.01" placeholder="0" value="${esc(expense?.amount ?? "")}" required></label>
-      ${pick("currency", "Currency", [["JPY", "¥ JPY"], ["CNY", "元 CNY"], ["SGD", "S$ SGD"]], currency, "ef-currency")}
-    </div>
-    <label class="field wide">Merchant<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Shop or place" value="${esc(expense?.merchant ?? "")}" required></label>
-    ${pick("payer", "Paid by", people.map(([id, name]) => [id, shortName(name)]), expense?.payer ?? people[0][0])}
-    ${pick("category", "Category", categories.map(name => [name, name]), expense?.category ?? categories[0], "ef-chips")}
+    <section class="wide ef-hero">
+      <div class="seg ef-cur" role="radiogroup" aria-label="Currency">${radios("currency", [["JPY", "¥ JPY"], ["CNY", "元 CNY"], ["SGD", "S$ SGD"]], currency)}</div>
+      <label class="ef-big"><span class="ef-sym" data-cur-sym aria-hidden="true">${symbols[currency] ?? esc(currency)}</span><input name="amount" aria-label="Amount" type="number" inputmode="${currency === "JPY" ? "numeric" : "decimal"}" enterkeyhint="next" min="0.01" max="100000000" step="0.01" placeholder="0" value="${esc(expense?.amount ?? "")}" required></label>
+      <output class="ef-sgd" data-expense-sgd aria-live="polite"></output>
+    </section>
+    <label class="field wide ef-merchant">Where<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Shop, restaurant or ticket" value="${esc(expense?.merchant ?? "")}" required></label>
+    <fieldset class="wide ef-pick"><legend>Paid by</legend><div class="seg ef-payer" role="radiogroup">${radios("payer", people.map(([id, name], i) => [id, `${avatar(name, i)}${esc(shortName(name))}`]), expense?.payer ?? people[0][0])}</div></fieldset>
+    <fieldset class="wide ef-pick"><legend>Category</legend><div class="ef-cats" role="radiogroup">${radios("category", categories.map(name => [name, `<b aria-hidden="true">${icons[name] ?? "🏷️"}</b>${esc(name)}`]), expense?.category ?? categories[0])}</div></fieldset>
     <fieldset class="wide expense-split"><legend>Split</legend>
-      <div class="seg split-modes" role="radiogroup">${[["even", "Even"], ["amount", "By amount"], ["percent", "By %"]].map(([mode, label]) =>
-        `<label><input type="radio" name="split" value="${mode}"${mode === splitMode ? " checked" : ""}><span>${label}</span></label>`).join("")}</div>
+      <div class="seg split-modes" role="radiogroup">${radios("split", [["even", "Even"], ["amount", "By amount"], ["percent", "By %"]], splitMode)}</div>
       <div class="split-fields split-amount">
         <label class="field">${esc(shortName(people[0][1]))}’s part<input name="partA" type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any"></label>
         <label class="field">${esc(shortName(people[1][1]))}’s part<input name="partB" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any"></label></div>
       <div class="split-fields split-percent">
         <label class="field">${esc(shortName(people[0][1]))}’s share (%)<input name="share" type="number" inputmode="decimal" enterkeyhint="done" min="0" max="100" step="any" value="${esc(expense ? Number((expense.shareA * 100).toFixed(8)) : 50)}"></label></div>
+      <div class="ef-share" data-expense-preview aria-live="polite"></div>
     </fieldset>
-    <label class="field ef-date">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
-    <label class="field expense-rate">Bank rate<input name="rate" type="number" inputmode="decimal" enterkeyhint="done" min="0.0001" max="1000000" step="any" placeholder="¥ per S$1" data-rate-unit value="${esc(rateValue)}"></label>
-    <details class="wide expense-extra"${expense?.items || expense?.bankSgd ? " open" : ""}><summary>Items &amp; actual SGD charge</summary><div class="entry-options">
-      <label class="field wide">Items<input name="items" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
-      <label class="field wide">Actual SGD charge<input name="bank" type="number" inputmode="decimal" enterkeyhint="done" min="0.01" max="100000000" step="0.01" placeholder="Optional, from your card app" value="${esc(expense?.bankSgd ?? "")}"></label>
-    </div></details>
+    <div class="wide ef-details">
+      <label class="ef-row ef-date"><span>📅 Date</span><input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
+      <label class="ef-row expense-rate"><span>🏦 Bank rate</span><input name="rate" type="number" inputmode="decimal" enterkeyhint="done" min="0.0001" max="1000000" step="any" placeholder="¥ per S$1" data-rate-unit value="${esc(rateValue)}"></label>
+      <details class="expense-extra"${expense?.items || expense?.bankSgd ? " open" : ""}><summary><span>🧾 Items &amp; actual SGD charge</span></summary><div class="entry-options">
+        <label class="field wide">Items<input name="items" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
+        <label class="field wide">Actual SGD charge<input name="bank" type="number" inputmode="decimal" enterkeyhint="done" min="0.01" max="100000000" step="0.01" placeholder="Optional, from your card app" value="${esc(expense?.bankSgd ?? "")}"></label>
+      </div></details>
+    </div>
     ${expense ? '<button type="button" class="text-button ef-remove" data-ask-void>Remove from wallet</button>' : ""}
-    <div class="form-actions ef-bar"><output class="expense-preview" data-expense-preview aria-live="polite"></output>${feedback}
-      <div class="ef-buttons"><button type="button" class="text-button" data-close-entry>Cancel</button><button class="button">${expense ? "Save changes" : "Save expense"}</button></div></div></form>`;
+    <div class="form-actions ef-bar">${feedback}<button class="button ef-save">${expense ? "Save changes" : "Save expense"}</button></div></form>`;
 }
 
 // More: every page that isn't in the bottom bar. app.js moves the display settings into #more-settings.
@@ -5136,16 +5215,27 @@ function updateExpenseForm(form, changed) {
       field("partB").value = String(roundTo(amount - +field("partA").value, places));
     }
   }
+  form.querySelector("[data-cur-sym]").textContent = { JPY: "¥", CNY: "元", SGD: "S$" }[currency] ?? currency;
   const read = readExpenseForm(form);
-  const preview = form.querySelector("[data-expense-preview]");
-  const [a, b] = data.trip.travellers;
-  if (!(read.amount > 0)) { preview.textContent = ""; return; }
-  if (read.splitError || read.rateError) { preview.innerHTML = `<span class="warn">${esc(read.splitError || read.rateError)}</span>`; return; }
-  if (!Number.isFinite(read.sgd)) { preview.innerHTML = '<span class="warn">No exchange rate. Enter the bank rate or the actual SGD charge.</span>'; return; }
-  const total = roundTo(read.sgd, 2), mine = roundTo(total * read.shareA, 2);
-  const source = read.currency === "SGD" ? "" : read.bankSgd !== null ? " · actual charge" : read.typedRate !== null ? " · bank rate" : ` · at ${roundTo(read.rate, 3)}`;
-  const first = name => String(name).split(/\s+/)[0];
-  preview.textContent = `${read.currency === "SGD" ? "" : "≈ "}${money(total)} · ${first(a.name)} ${money(mine)}, ${first(b.name)} ${money(roundTo(total - mine, 2))}${source}`;
+  const preview = form.querySelector("[data-expense-preview]"), sgdLine = form.querySelector("[data-expense-sgd]");
+  const [a, b] = data.trip.travellers, first = name => esc(String(name).split(/\s+/)[0]);
+  const warn = text => { preview.innerHTML = `<p class="warn">${esc(text)}</p>`; };
+  sgdLine.textContent = "";
+  if (!(read.amount > 0)) { preview.innerHTML = ""; return; }
+  if (read.splitError || read.rateError) return warn(read.splitError || read.rateError);
+  if (!Number.isFinite(read.sgd)) return warn("No exchange rate. Enter the bank rate or the actual SGD charge.");
+  const total = roundTo(read.sgd, 2), mine = roundTo(total * read.shareA, 2), theirs = roundTo(total - mine, 2);
+  if (read.currency !== "SGD") {
+    const source = read.bankSgd !== null ? "actual charge" : read.typedRate !== null ? "bank rate" : `at ${roundTo(read.rate, 3)}`;
+    sgdLine.textContent = `≈ ${money(total)} · ${source}`;
+  }
+  // Who owes whom for this bill: the one who didn't pay owes the payer their part.
+  const payerIsA = form.elements.payer.value === a.id;
+  const owed = payerIsA ? theirs : mine, debtor = payerIsA ? b.name : a.name, creditor = payerIsA ? a.name : b.name;
+  const pct = Math.round(read.shareA * 1000) / 10;
+  preview.innerHTML = `<div class="ef-bar-viz" aria-hidden="true"><i style="width:${pct}%"></i><i style="width:${100 - pct}%"></i></div>
+    <div class="ef-parts"><span><b>${first(a.name)}</b>${money(mine)}</span><span><b>${first(b.name)}</b>${money(theirs)}</span></div>
+    <p class="ef-owes">${owed > 0 ? `${first(debtor)} owes ${first(creditor)} <strong>${money(owed)}</strong>` : `${first(creditor)} covers it all`}</p>`;
 }
 // The entry sheet sits on the visible part of the screen: on a phone the keyboard shrinks the visual viewport but not
 // the layout one, so without this the keyboard covers the form and its Save button.
