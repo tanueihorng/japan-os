@@ -1147,8 +1147,8 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 
 .wa-total { margin-bottom: 4px; } .wa-total strong { font-size: 2rem; line-height: 1.2; font-weight: 500; letter-spacing: -.035em; } .wa-day { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--color-line); } .wa-day h3 { font: 500 1rem/1.3 var(--font-ui); } .wa .wa-day button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--accent); font-weight: 500; }
 .wa-days { --plot: 120px; position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0 -4px; padding-top: 22px; }
-.wa-days button { display: grid; grid-template-rows: var(--plot) 22px 16px; justify-items: center; padding: 0; border: 0; background: none; } .wa-days button > i { align-self: end; width: min(24px, calc(100% - 5px)); height: max(2px, calc(var(--h) * var(--plot))); border-radius: 4px 4px 0 0; background: var(--wa-a); }
-.wa-days button > i[style="--h:0"] { background: var(--color-line); } .wa-days span { align-self: end; font-size: .82rem; } .wa-days small { font-size: .82rem; color: var(--color-muted); } .wa-days [aria-current] span { font-weight: 500; color: var(--accent); }
+.wa-days button { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--plot) 22px 16px; justify-items: center; padding: 0; border: 0; background: none; } .wa-days button > i { align-self: end; width: min(24px, calc(100% - 5px)); height: max(2px, calc(var(--h) * var(--plot))); border-radius: 4px 4px 0 0; background: var(--wa-a); }
+.wa-days button > i[style="--h:0"] { background: var(--color-line); } .wa-days span { align-self: end; font-size: min(.82rem, calc((100vw - 60px) / var(--n) * .6)); font-variant-numeric: tabular-nums; } .wa-days small { white-space: nowrap; justify-self: start; } .wa-days small { font-size: .82rem; color: var(--color-muted); } .wa-days [aria-current] span { font-weight: 500; color: var(--accent); }
 .wa-days:has([aria-pressed="true"]) button:not([aria-pressed="true"]) > i { opacity: .3; } .wa-days [aria-pressed="true"] span { font-weight: 500; }
 .wa-line { position: absolute; inset: calc(22px + var(--plot) * (1 - var(--at))) 4px auto; border-top: 1px solid var(--color-line); pointer-events: none; } .wa-line span { position: absolute; right: 0; bottom: 3px; color: var(--color-muted); }
 .wa-kinds button { display: grid; grid-template-columns: 40px 1fr auto; gap: 5px 12px; align-items: end; width: 100%; padding: 9px 6px; margin: 0 -6px; width: calc(100% + 12px); border: 0; border-radius: 16px; background: none; text-align: left; } .wa-kinds .gi, .wa-ledger .gi { --b: var(--accent) !important; }
@@ -3072,7 +3072,7 @@ function weather(view) {
     ${weather.hourly?.length ? `<h3>Hourly</h3><div class="hours">${weather.hourly.map(row =>
       `<div><span>${esc(row.time)}</span><b>${validTemp(row.temp)}C</b></div>`).join("")}</div>` : ""}
     ${forecast.length ? `<h3>Destination forecast</h3>${forecast.map(row => `<div class="value-row">
-      <span>${esc(row.date)} · ${esc(row.condition)}</span><strong>${validTemp(row.low)} / ${validTemp(row.high)}</strong></div>`).join("")}` : ""}
+      <span>${esc(niceDate(row.date, { weekday: "short", day: "numeric", month: "short" }))} · ${esc(row.condition)}</span><strong>${validTemp(row.low)} / ${validTemp(row.high)}</strong></div>`).join("")}` : ""}
     ${external(weather.url, "Weather source")}</div>` : empty("Forecast unavailable for this destination."),
     link(dayPath(view.contextDay?.date ?? view.data.trip.destinations.find(place => place.id === location[0]).from), view.contextDay ? "Back to day plan" : "Day plan"));
 }
@@ -3566,7 +3566,7 @@ async function toggleBrief() {
   }
 }
 
-let data, loadedAt, cachedPreview, error, loading, previousRoute, previousDay, fresh = false;
+let data, loadedAt, cachedPreview, error, lockedOut = false, loading, previousRoute, previousDay, fresh = false;
 let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
@@ -3853,7 +3853,10 @@ function placeAtlasLabels() {
 function render(keepFocus = false) {
   renderSync();
   if (!data) {
-    main.innerHTML = error ? "<h1>Trip data unavailable</h1><p>Use Refresh to retry the connection.</p>" :
+    // Locked: the passcode prompt was skipped or wrong. Say how to unlock, and let the person type it again.
+    main.innerHTML = error && lockedOut ? `<h1>Trip data locked</h1><p>Open your personal Japan OS link, or enter the passcode.</p>
+      <p><button type="button" class="text-button" data-unlock>Enter passcode</button></p>` :
+      error ? "<h1>Trip data unavailable</h1><p>Use Refresh to retry the connection.</p>" :
       '<p class="loading">Loading trip…</p>';
     return;
   }
@@ -3948,6 +3951,7 @@ async function refresh(force) {
     data = next;
     loadedAt = Date.now();
     error = false;
+    lockedOut = false;
     fresh = true;
     if (!demo) {
       appCapabilities = next.appCapabilities ?? {};
@@ -3958,6 +3962,7 @@ async function refresh(force) {
     }
   } catch (failure) {
     error = true;
+    lockedOut = !demo && /unlock/i.test(failure?.message ?? "");
     // A locked feed means the passcode changed or was removed: forget the saved trip data on this phone.
     if (!demo && /unlock/i.test(failure?.message ?? "")) { forgetSnapshot(); data = undefined; shouldRender = true; }
   } finally {
@@ -4098,6 +4103,11 @@ main.addEventListener("click", event => {
   }
   if (button.dataset.copy) {
     navigator.clipboard?.writeText(button.dataset.copy).then(() => announce("Copied."), () => announce("Couldn’t copy. Press and hold the text instead."));
+    return;
+  }
+  if (button.hasAttribute("data-unlock")) {
+    try { sessionStorage.removeItem("japanOsAsked"); } catch {}
+    refresh(true);
     return;
   }
   if (button.hasAttribute("data-refresh-now")) {
