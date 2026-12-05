@@ -596,6 +596,27 @@ td small { display: block; color: var(--color-muted); }
 .ef-save:active { transform: scale(.98); }
 .ef-save:hover { text-decoration: none; }
 .ef-bar .form-feedback:empty { display: none; }
+/* Category editor */
+.ef-catpick legend { display: flex; width: 100%; justify-content: space-between; align-items: center; }
+.ef-edit-cats { min-height: 30px; margin-block: -6px; text-transform: none; letter-spacing: 0; padding: 0 12px; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--accent, var(--ef-a)) 12%, transparent);
+  color: var(--accent, var(--ef-a)); font: 600 .82rem/1 var(--font-ui); cursor: pointer; }
+#expense-form[data-cat-edit] .ef-cats, #expense-form[data-cat-edit] .ef-edit-cats, #expense-form[data-cat-edit] .ef-bar { display: none !important; }
+.ef-catedit { display: grid; gap: 10px; padding: 12px; border-radius: 18px; background: var(--ef-card); box-shadow: inset 0 0 0 1px var(--ef-hair); }
+.ef-cathint { margin: 0; color: var(--color-muted); font-size: .85rem; line-height: 1.4; }
+.ef-catlist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ef-catrow { display: grid; grid-template-columns: 48px minmax(0, 1fr) 36px 36px 36px; gap: 4px; align-items: center; }
+.ef-catrow input { min-width: 0; min-height: 44px; padding: 0 10px; border: 0; border-radius: 12px; outline: 0; background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--color-ink); font: 500 1rem var(--font-ui); }
+.ef-catrow .ef-caticon { padding: 0; font-size: 1.3rem; text-align: center; }
+.ef-catrow input:focus { box-shadow: inset 0 0 0 2px var(--accent, var(--ef-a)); }
+.ef-catrow button { height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--color-muted); font: 600 1.05rem var(--font-ui); cursor: pointer; }
+.ef-catrow button:active { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.ef-catrow:first-child [data-cat-move="-1"], .ef-catrow:last-child [data-cat-move="1"] { opacity: .25; pointer-events: none; }
+.ef-catrow .ef-catdel { color: var(--color-red); }
+.ef-catadd { justify-self: start; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--accent, var(--ef-a)); font: 600 .95rem var(--font-ui); cursor: pointer; }
+.ef-caterr { color: var(--color-red); font-size: .88rem; }
+.ef-caterr:empty { display: none; }
+.ef-catbar { display: flex; justify-content: end; align-items: center; gap: 8px; }
+.ef-catbar .button { min-height: 44px; border-radius: 14px; background: var(--accent, var(--color-green)); color: var(--on-accent, #fff); font-weight: 600; }
 /* The expense sheet is solid (the wallet no longer shows through the fields) with a grab handle on phones. */
 #quick-entry:has(.ef) { background: var(--pl-sheet, var(--color-panel)); background-image: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -12px 40px rgb(0 0 0 / .18); }
 #quick-entry:has(.ef) .ef-bar { background: var(--pl-sheet, var(--color-panel)); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1585,7 +1606,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.33.1";</script>
+  <script>window.__APP_VERSION__ = "1.34.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4002,6 +4023,22 @@ function resources({ data }) {
 const expenseCategories = finance => [...new Set(["Dining", "Transport", "Shopping", "Accommodation", "Activities", "Other",
   ...finance.categories.map(row => row.category)])];
 
+// Expense categories: a shared list both phones edit (Settings "categories"); the six defaults until someone changes it.
+const defaultExpenseCategories = [{ name: "Food", icon: "🍜" }, { name: "Transit", icon: "🚃" }, { name: "Shopping", icon: "🛍️" },
+  { name: "Stay", icon: "🏨" }, { name: "Sights", icon: "⛩️" }, { name: "Other", icon: "✨" }];
+const expenseCategoryList = finance => Array.isArray(finance?.categoryList) && finance.categoryList.length ? finance.categoryList : defaultExpenseCategories;
+const categoryIcon = c => c.icon || defaultExpenseCategories.find(d => d.name === c.name)?.icon || "🏷️";
+const categoryTiles = (list, current) => list.map(c => `<label><input type="radio" name="category" value="${esc(c.name)}"${c.name === current ? " checked" : ""}><span><b aria-hidden="true">${esc(categoryIcon(c))}</b>${esc(c.name)}</span></label>`).join("");
+/** The category editor: rename, change the emoji, add, remove and move each one. Saved for both phones. */
+const categoryRow = c => `<li class="ef-catrow"><input class="ef-caticon" aria-label="Icon" value="${esc(c.icon ?? "")}" placeholder="${esc(categoryIcon({ name: "" }))}" maxlength="16" autocomplete="off" enterkeyhint="next">
+  <input class="ef-catname" aria-label="Category name" value="${esc(c.name ?? "")}" placeholder="Name" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" data-was="${esc(c.name ?? "")}">
+  <button type="button" data-cat-move="-1" aria-label="Move up">↑</button><button type="button" data-cat-move="1" aria-label="Move down">↓</button><button type="button" class="ef-catdel" data-cat-remove aria-label="Remove">✕</button></li>`;
+const categoryEditor = list => `<p class="ef-cathint">Rename, pick an emoji, reorder or remove. Both phones get the same list. Saved expenses keep their category.</p>
+  <ol class="ef-catlist">${list.map(c => categoryRow({ ...c, icon: categoryIcon(c) })).join("")}</ol>
+  <button type="button" class="ef-catadd" data-cat-add>+ Add category</button>
+  <output class="ef-caterr" role="status"></output>
+  <div class="ef-catbar"><button type="button" class="text-button" data-cat-cancel>Cancel</button><button type="button" class="button" data-cat-save>Save categories</button></div>`;
+
 function entryForm(view, type, expense) {
   const { data, date, finance } = view;
   const feedback = '<output class="form-feedback" role="status"></output>';
@@ -4021,8 +4058,8 @@ function entryForm(view, type, expense) {
   const { expenses } = data.finance;
   const people = data.trip.travellers.map(person => [person.id, person.name]);
   const defaultDate = !view.demo ? (view.date > data.trip.end ? data.trip.end : view.date) : (view.ledgerDate !== LEDGER_BEFORE && view.ledgerDate) || (view.phase === "live" ? date : [...expenses].map(row => row.date).sort().at(-1) ?? view.day.date);
-  const categories = view.demo ? expenseCategories(finance) : ["Food", "Transit", "Shopping", "Stay", "Sights", "Other"];
-  if (expense?.category && !categories.includes(expense.category)) categories.push(expense.category);
+  const categories = view.demo ? expenseCategories(finance).map(name => ({ name, icon: "" })) : [...expenseCategoryList(data.finance)];
+  if (expense?.category && !categories.some(c => c.name === expense.category)) categories.push({ name: expense.category, icon: "" });
   // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
   const splitMode = !expense || expense.shareA === 0.5 ? "even" : "percent";
   const rateValue = expense && expense.currency !== "SGD" && expense.rate > 0 ? Number(expense.rate) : "";
@@ -4032,7 +4069,6 @@ function entryForm(view, type, expense) {
   const currency = expense?.currency ?? view.here?.currency ?? "JPY";
   const shortName = name => String(name).split(/\s+/)[0];
   const symbols = { JPY: "¥", CNY: "元", SGD: "S$" };
-  const icons = { Food: "🍜", Transit: "🚃", Shopping: "🛍️", Stay: "🏨", Sights: "⛩️", Other: "✨" };
   const avatar = (name, i) => `<i class="ef-av ef-av-${i}" aria-hidden="true">${esc(shortName(name).slice(0, 1).toUpperCase())}</i>`;
   return `<form id="expense-form" class="form-grid ef" data-split="${splitMode}" data-currency="${esc(currency)}">
     <section class="wide ef-hero">
@@ -4042,7 +4078,8 @@ function entryForm(view, type, expense) {
     </section>
     <label class="field wide ef-merchant">What for<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Takoyaki, Uber, clothes…" value="${esc(expense?.merchant ?? "")}" required></label>
     <fieldset class="wide ef-pick"><legend>Paid by</legend><div class="seg ef-payer" role="radiogroup">${radios("payer", people.map(([id, name], i) => [id, `${avatar(name, i)}${esc(shortName(name))}`]), expense?.payer ?? people[0][0])}</div></fieldset>
-    <fieldset class="wide ef-pick"><legend>Category</legend><div class="ef-cats" role="radiogroup">${radios("category", categories.map(name => [name, `<b aria-hidden="true">${icons[name] ?? "🏷️"}</b>${esc(name)}`]), expense?.category ?? categories[0])}</div></fieldset>
+    <fieldset class="wide ef-pick ef-catpick"><legend>Category${view.demo ? "" : '<button type="button" class="ef-edit-cats" data-edit-cats>Edit</button>'}</legend>
+      <div class="ef-cats" role="radiogroup">${categoryTiles(categories, expense?.category ?? categories[0].name)}</div><div class="ef-catedit" data-cat-editor hidden></div></fieldset>
     <fieldset class="wide expense-split"><legend>Split</legend>
       <div class="seg split-modes" role="radiogroup">${radios("split", [["even", "Even"], ["amount", "By amount"], ["percent", "By %"]], splitMode)}</div>
       <div class="split-fields split-amount">
@@ -5264,10 +5301,68 @@ fitEntrySheet();
 entryDialog.addEventListener("focusin", () => setTimeout(keepFieldInView, 60));
 entryDialog.addEventListener("input", event => updateExpenseForm(event.target.form, event.target.name));
 entryDialog.addEventListener("change", event => updateExpenseForm(event.target.form, event.target.name));
+// Category editor inside the expense sheet: both phones share one list, saved to the sheet's Settings.
+let categoriesSaving = false;
+function closeCategoryEditor(form) {
+  delete form.dataset.catEdit;
+  form.querySelector("[data-cat-editor]").hidden = true;
+  form.querySelector("[data-cat-editor]").replaceChildren();
+}
+entryDialog.addEventListener("click", async event => {
+  const form = event.target.closest?.("#expense-form");
+  if (!form || categoriesSaving) return;
+  const editor = form.querySelector("[data-cat-editor]");
+  const row = event.target.closest(".ef-catrow");
+  if (event.target.closest("[data-edit-cats]")) {
+    form.dataset.catEdit = "1";
+    editor.innerHTML = categoryEditor(expenseCategoryList(data.finance));
+    editor.hidden = false;
+    editor.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else if (event.target.closest("[data-cat-cancel]")) closeCategoryEditor(form);
+  else if (event.target.closest("[data-cat-add]")) {
+    editor.querySelector(".ef-catlist").insertAdjacentHTML("beforeend", categoryRow({ name: "", icon: "" }));
+    editor.querySelector(".ef-catrow:last-child .ef-catname").focus();
+  } else if (row && event.target.closest("[data-cat-remove]")) {
+    if (editor.querySelectorAll(".ef-catrow").length > 1) row.remove();
+  } else if (row && event.target.closest("[data-cat-move]")) {
+    const up = event.target.closest("[data-cat-move]").dataset.catMove === "-1";
+    const other = up ? row.previousElementSibling : row.nextElementSibling;
+    if (other) other.insertAdjacentElement(up ? "beforebegin" : "afterend", row);
+  } else if (event.target.closest("[data-cat-save]")) {
+    const error = editor.querySelector(".ef-caterr");
+    const rows = [...editor.querySelectorAll(".ef-catrow")].map(li => ({
+      name: li.querySelector(".ef-catname").value.trim().replace(/\s+/g, " "), icon: li.querySelector(".ef-caticon").value.trim(),
+      was: li.querySelector(".ef-catname").dataset.was })).filter(c => c.name || c.was);
+    const names = rows.map(c => c.name.toLowerCase());
+    if (!rows.length || rows.some(c => !c.name)) { error.textContent = "Give every category a name, or remove it."; return; }
+    if (rows.some(c => c.name.length > 30 || /^[=+@'-]/.test(c.name))) { error.textContent = "Names are up to 30 characters and can't start with = + - @ or '."; return; }
+    if (new Set(names).size !== names.length) { error.textContent = "Two categories have the same name."; return; }
+    const list = rows.map(({ name, icon }) => ({ name, icon }));
+    categoriesSaving = true;
+    error.textContent = "Saving…";
+    let result;
+    try { result = await appPost("setCategories", { categories: list }); } catch { result = { error: "offline" }; }
+    categoriesSaving = false;
+    if (!result?.ok) {
+      error.textContent = result?.error === "offline" ? "No connection. Try again when you have signal." :
+        result?.error === "busy" ? "The sheet is busy. Try again in a moment." : "The sheet didn't save the categories. Try again.";
+      return;
+    }
+    data.finance.categoryList = result.categories;
+    // Keep the chosen tile: same row, even if it was renamed.
+    const chosen = form.elements.category?.value;
+    const kept = rows.find(c => c.was === chosen)?.name ?? (result.categories.some(c => c.name === chosen) ? chosen : result.categories[0].name);
+    const tiles = [...result.categories];
+    if (editingExpense && !tiles.some(c => c.name === editingExpense.category) && kept === editingExpense.category) tiles.push({ name: kept, icon: "" });
+    form.querySelector(".ef-cats").innerHTML = categoryTiles(tiles, kept);
+    closeCategoryEditor(form);
+  }
+});
 entryDialog.addEventListener("submit", async event => {
   event.preventDefault();
   if (expenseSaving) return;
   const form = event.target;
+  if (form.dataset.catEdit) return; // Enter in a category name doesn't save the expense
   const values = Object.fromEntries(new FormData(form));
   if (demo && form.id === "journal-form") {
     if (!values.title.trim() || !values.detail.trim()) {
