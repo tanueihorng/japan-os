@@ -9,7 +9,8 @@ const ART = ["./assets/place-castle.webp", "./assets/place-chureito.webp", "./as
 const ART_CACHE = "japan-os-art-bd52954557"; // content hash filled in by build_webapp.py
 // The page itself and the map library: the first visit loads them before this worker exists, so fetch them on install.
 const PAGE = ["./", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
-const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org"];
+// img.plazapremiumlounge.com: the lounge photos (linked from the Passes tab, never copied into this public site).
+const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org", "img.plazapremiumlounge.com"];
 // Only the font stylesheet can change at the same address; everything else from these hosts is versioned or fixed.
 const REFRESHED_HOSTS = ["fonts.googleapis.com"];
 

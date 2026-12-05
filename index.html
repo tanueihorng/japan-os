@@ -1458,6 +1458,121 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 @keyframes fj-grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .fj-cloud, .fj-steam circle, .fj-face, .fuji-bar i { animation: none; } .fj-steam circle { opacity: .4; } }
 
+/* Flights as journeys, the lounge pass and traveller mode (passes.js). */
+/* Journeys */
+.jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
+.jy { border-radius: 22px; padding: 16px; background: linear-gradient(#fff, #f5f8fc 70%, #fff); box-shadow: 0 10px 30px -18px rgba(16, 24, 43, .35), inset 0 0 0 1px rgba(16, 24, 43, .05); color: #10182b; }
+.jy > summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; list-style: none; cursor: pointer; }
+.jy > summary::-webkit-details-marker { display: none; }
+.jy-k { display: block; font-size: .8rem; color: #5a6579; }
+.jy-route { display: flex; align-items: baseline; gap: 0 10px; margin-top: 6px; color: #10182b; font: 300 2.3rem/1.05 var(--font-num, var(--font-ui)); letter-spacing: -.03em; }
+.jy-via { display: block; margin-top: 4px; color: #5a6579; font-size: .8rem; }
+.jy-route i { color: #9aa6b8; font-style: normal; font-size: .7em; }
+.jy-dur { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: #e8eef7; color: #1d3c66; font-size: .8rem; white-space: nowrap; }
+.jy-dur svg { width: 15px; height: 15px; }
+.jy-ref { margin-top: 14px; padding: 12px 14px; border-radius: 18px; color: #fff; background: linear-gradient(160deg, var(--pass-1, #1f74c9), var(--pass-2, #0e58a6)); }
+.jy-refnum { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; width: 100%; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; cursor: pointer; }
+.jy-refnum > span { font-size: .8rem; color: #dbe8fb; } .jy-refnum b { font-weight: 400; font-size: 1.25rem; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.jy-refnum svg { grid-area: 1 / 2 / 3; width: 20px; height: 20px; }
+.jy-pin { display: flex; align-items: center; gap: 10px; margin-top: 9px; padding-top: 9px; border-top: 1px dashed rgba(255, 255, 255, .4); font-size: .88rem; }
+.jy-pin b { font-weight: 500; letter-spacing: .22em; font-variant-numeric: tabular-nums; }
+.jy-pin button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 6px 12px; border: 0; border-radius: 99px; color: #fff; background: rgba(255, 255, 255, .18); font: inherit; font-size: .82rem; cursor: pointer; }
+.jy-pin svg { width: 15px; height: 15px; }
+.jy-line { margin-top: 14px; }
+.jy-leg { position: relative; display: grid; grid-template-columns: 48px 12px 1fr; column-gap: 9px; padding-bottom: 12px; }
+.jy-leg::before { content: ""; position: absolute; left: 62px; top: 12px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--pass-2, #1667b8); }
+.jy-leg.is-end::before { background: repeating-linear-gradient(#b9c6d8 0 4px, transparent 4px 8px); }
+.jy-line > .jy-leg:last-child::before { display: none; }
+.jy-t { font: 500 1.15rem/1.2 var(--font-num, var(--font-ui)); text-align: right; font-variant-numeric: tabular-nums; }
+.jy-t small { display: block; color: #c0561c; font-size: .68rem; font-weight: 500; }
+.jy-dot { position: relative; z-index: 1; width: 12px; height: 12px; margin-left: 0; margin-top: 5px; border: 2px solid var(--pass-2, #1667b8); border-radius: 50%; background: #fff; box-sizing: border-box; }
+.jy-leg > div:last-child > b { font-weight: 600; } .jy-leg > div:last-child > span { color: #5a6579; }
+.jy-leg p { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: #5a6579; font-size: .8rem; }
+.jy-leg p b { color: #10182b; font-weight: 500; } .jy-leg p svg { width: 15px; height: 15px; }
+.jy-xfer { margin: 0 0 12px 69px; padding: 11px 12px; border-radius: 16px; border: 1px solid #f6dcc0; background: #fff6ec; font-size: .84rem; }
+.jy-xfer h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: #8a3d10; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.jy-xfer h4 svg { width: 16px; height: 16px; }
+.jy-xfer ul { margin: 0; padding: 0; list-style: none; } .jy-xfer li { display: flex; gap: 7px; padding: 3px 0; color: #4a3420; }
+.jy-xfer li svg { flex: none; width: 15px; height: 15px; margin-top: 2px; color: #c0561c; } .jy-xfer li.is-ok svg { color: #1f8a5b; }
+.jy-lounge { display: flex; align-items: center; gap: 12px; margin-top: 4px; padding: 12px 14px; border-radius: 18px; color: #efe7da; text-decoration: none;
+  background: linear-gradient(150deg, #2a241c, #16130f); box-shadow: inset 0 0 0 1px rgba(201, 169, 110, .45); }
+.jy-lounge b { display: block; font: 400 1.08rem/1.2 "Newsreader", Georgia, serif; } .jy-lounge small { display: block; color: #c9a96e; font-size: .78rem; letter-spacing: .02em; }
+.jy-lounge > svg { margin-left: auto; color: #c9a96e; }
+.jy-lq { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: #c9a96e; box-shadow: inset 0 0 0 1px rgba(201, 169, 110, .45); }
+
+/* Lounge: dark, warm and quiet, champagne gold for detail */
+.lx { --gold: #c9a96e; --gold-soft: #d9bf8c; --ivory: #f1e8d8; --dim: #8f8573; position: relative; overflow: hidden; margin: 0 0 20px; border-radius: 28px; color: #efe7da; background: #12100d; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .6); }
+.lx-photos { position: relative; height: 300px; background: #1d1913; }
+.lx-strip { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.lx-strip::-webkit-scrollbar { display: none; }
+.lx-strip img { flex: none; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
+.lx-photos::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(18, 16, 13, .3) 0, rgba(18, 16, 13, 0) 28%, rgba(18, 16, 13, .25) 62%, #12100d 100%); }
+.lx-dots { position: absolute; z-index: 1; right: 18px; top: 26px; display: flex; gap: 5px; } .lx-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .5); } .lx-dots i.on { width: 16px; background: #fff; }
+.lx-back { position: absolute; z-index: 1; top: 14px; left: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: #fff; background: rgba(18, 16, 13, .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.lx-body { position: relative; z-index: 1; margin-top: -84px; padding: 0 22px 26px; }
+.lx-eyebrow { color: var(--gold); font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; }
+.lx-title { margin: 8px 0 4px; color: #f6efe2; font: 400 2.3rem/1.04 "Newsreader", Georgia, serif !important; letter-spacing: -.01em; }
+.lx-title em { color: var(--gold-soft); font-style: italic; }
+.lx-sub { margin: 0; color: #a79c8a; font-size: .82rem; }
+.lx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, auto)); margin: 20px 0 22px; border-block: 1px solid rgba(201, 169, 110, .35); }
+.lx-facts div { padding: 11px 0 11px 10px; border-left: 1px solid rgba(201, 169, 110, .2); } .lx-facts div:first-child { padding-left: 0; border-left: 0; }
+.lx-facts dt { color: var(--dim); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; }
+.lx-facts dd { margin: 3px 0 0; color: var(--ivory); font: 400 1.1rem "Newsreader", Georgia, serif; white-space: nowrap; }
+.lx-guest { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 8px 12px 8px 14px; border-radius: 99px; color: var(--gold); box-shadow: inset 0 0 0 1px rgba(201, 169, 110, .45); }
+.lx-guest > span { font-size: .6rem; letter-spacing: .22em; text-transform: uppercase; } .lx-guest b { color: var(--ivory); font: 400 1.05rem "Newsreader", Georgia, serif; }
+.lx-guest svg { width: 15px; height: 15px; }
+.lx-guest select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.lx-card { position: relative; display: block; width: 100%; padding: 16px 18px 18px; border: 0; border-radius: 22px; color: inherit; font: inherit; text-align: center; cursor: pointer;
+  background: linear-gradient(150deg, #2a241c 0%, #1a1611 55%, #231d15 100%); box-shadow: inset 0 0 0 1px rgba(201, 169, 110, .45), 0 24px 40px -20px rgba(0, 0, 0, .8); }
+.lx-card::before { content: ""; position: absolute; inset: 5px; border-radius: 18px; box-shadow: inset 0 0 0 .5px rgba(201, 169, 110, .25); pointer-events: none; }
+.lx-card-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; color: var(--gold); font-size: .58rem; letter-spacing: .2em; }
+.lx-qr { display: block; width: 168px; margin: 0 auto; padding: 8px; border-radius: 12px; background: #fff; }
+.lx-qr svg { display: block; width: 100%; height: auto; }
+.lx-name { display: block; margin-top: 12px; color: var(--ivory); font-size: .8rem; letter-spacing: .26em; }
+.lx-num { display: block; margin-top: 3px; color: var(--dim); font-size: .75rem; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+.lx-tap { display: inline-block; margin-top: 10px; color: var(--gold-soft); font: italic 400 .9rem "Newsreader", Georgia, serif; }
+.lx-code { color: var(--ivory); font-size: 1.3rem; letter-spacing: .1em; }
+.lx-h { margin: 24px 0 8px !important; color: var(--gold); font: 400 .62rem var(--font-ui) !important; letter-spacing: .22em; text-transform: uppercase; }
+.lx-steps { margin: 0; padding: 0; list-style: none; }
+.lx-steps li { display: grid; grid-template-columns: 30px 1fr; padding: 9px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); color: #d8cfc0; font-size: .88rem; }
+.lx-steps b { color: var(--gold); font: italic 400 .95rem "Newsreader", Georgia, serif; }
+.lx-credit { margin: 12px 0 0; color: #6f6656; font-size: .64rem; letter-spacing: .08em; }
+
+/* Presenting the pass: ivory, big and still */
+.lxp { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: max(56px, env(safe-area-inset-top)) 26px max(28px, env(safe-area-inset-bottom)); border: 0;
+  color: #1b1712; background: #fbf8f2; text-align: center; }
+.lxp[open] { display: flex; flex-direction: column; align-items: center; }
+.lxp::backdrop { background: #fbf8f2; }
+.lxp-x { align-self: flex-end; display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 50%; color: #3b3226; background: #f0e9dc; cursor: pointer; }
+.lxp-eb { margin: 18px 0 0; color: #a8874f; font-size: .66rem; letter-spacing: .24em; text-transform: uppercase; }
+.lxp-nm { margin: 8px 0 0 !important; color: #1b1712; font: 400 2rem "Newsreader", Georgia, serif !important; }
+.lxp-qr { width: min(78vw, 340px); margin: 24px 0 16px; padding: 12px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px #e8dcc4, 0 0 0 7px #fbf8f2, 0 0 0 8px #e3d3b4; }
+.lxp-qr svg { display: block; width: 100%; height: auto; }
+.lxp-num { margin: 0; font-size: 1.35rem; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+.lxp-meta { margin: 6px 0 0; color: #8a7b62; font-size: .86rem; }
+.lxp-note { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding: 12px 14px; border-radius: 16px; color: #5a4a30; background: #f3ecdf; font-size: .82rem; text-align: left; }
+.lxp-note svg { flex: none; }
+html.is-presenting { background: #fbf8f2; }
+
+/* Traveller mode */
+.me-dialog { width: min(100vw, 520px); max-width: none; margin: auto auto 0; padding: 0; border: 0; border-radius: 30px 30px 0 0; color: #10182b; background: #fbfcfe; }
+[data-theme="dark"] .me-dialog { color: #eef1f6; background: #1c1f26; } [data-theme="dark"] .me-person { background: #262a33; }
+.me-dialog::backdrop { background: rgba(16, 24, 43, .38); }
+.me-sheet { padding: 22px 20px max(28px, env(safe-area-inset-bottom)); }
+.me-sheet h2 { margin: 0; font-size: 1.5rem; } .me-sheet > p { margin: 6px 0 16px; color: var(--color-muted); }
+.me-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.me-person { display: grid; justify-items: start; gap: 10px; padding: 16px 14px; border: 0; border-radius: 20px; color: inherit; background: #fff; box-shadow: inset 0 0 0 1.5px var(--color-line); font: inherit; text-align: left; cursor: pointer; }
+.me-person.is-on, .me-person:focus-visible { box-shadow: inset 0 0 0 2px var(--accent, #1667b8); }
+.me-person b { font-size: 1.05rem; }
+.me-av { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; color: #fff; font: 600 1.05rem var(--font-ui); font-style: normal; background: linear-gradient(135deg, #1f74c9, #0e58a6); }
+.me-av-1 { background: linear-gradient(135deg, #d0702c, #a4481a); }
+.me-sets { margin: 16px 0 0; padding: 0; list-style: none; font-size: .88rem; }
+.me-sets li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--color-line); } .me-sets svg { color: var(--accent, #1667b8); }
+.me-box p { margin: 8px 0 0; color: var(--color-muted); font-size: .86rem; }
+.me-select { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--color-canvas, rgba(0, 0, 0, .04)); }
+.me-select select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.me-select i { display: grid; font-style: normal; }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -1638,7 +1753,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.35.0";</script>
+  <script>window.__APP_VERSION__ = "1.36.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2194,6 +2309,447 @@ function fontTokens([key, , , title, weight, fit, text, places]) {
     ...(places.includes("nums") ? { "--font-num": fontFamily(title), "--w-num": heavy, "--fit-num": Math.min(1, fit * 1.06) } : {}) };
 }
 
+// ---- qr.js
+// QR codes drawn on the phone, so pass numbers never go to a QR web service. Error correction M, versions 1–10,
+// numeric mode for digits and byte mode (UTF-8) for anything else. Follows the QR spec (ISO/IEC 18004) as laid out
+// in Project Nayuki's reference encoder (MIT). Returns an SVG string with a 4-module quiet zone.
+const QR_ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+const QR_BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+
+const qrBit = (x, i) => ((x >>> i) & 1) !== 0;
+function qrRawModules(ver) {
+  let result = (16 * ver + 128) * ver + 64;
+  if (ver >= 2) {
+    const align = Math.floor(ver / 7) + 2;
+    result -= (25 * align - 10) * align - 55;
+    if (ver >= 7) result -= 36;
+  }
+  return result;
+}
+const qrDataCodewords = ver => Math.floor(qrRawModules(ver) / 8) - QR_ECC_PER_BLOCK[ver] * QR_BLOCKS[ver];
+
+function qrMul(x, y) {
+  let z = 0;
+  for (let i = 7; i >= 0; i--) {
+    z = (z << 1) ^ ((z >>> 7) * 0x11d);
+    z ^= ((y >>> i) & 1) * x;
+  }
+  return z & 0xff;
+}
+function qrDivisor(degree) {
+  const result = new Array(degree).fill(0);
+  result[degree - 1] = 1;
+  let root = 1;
+  for (let i = 0; i < degree; i++) {
+    for (let j = 0; j < degree; j++) {
+      result[j] = qrMul(result[j], root);
+      if (j + 1 < degree) result[j] ^= result[j + 1];
+    }
+    root = qrMul(root, 0x02);
+  }
+  return result;
+}
+function qrRemainder(data, divisor) {
+  const result = divisor.map(() => 0);
+  for (const b of data) {
+    const factor = b ^ result.shift();
+    result.push(0);
+    divisor.forEach((coef, i) => { result[i] ^= qrMul(coef, factor); });
+  }
+  return result;
+}
+
+function qrSegment(text) {
+  const bits = [];
+  const put = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1); };
+  if (/^\d+$/.test(text)) {
+    for (let i = 0; i < text.length; i += 3) {
+      const chunk = text.slice(i, i + 3);
+      put(Number(chunk), chunk.length * 3 + 1);
+    }
+    return { mode: 0x1, count: text.length, bits, countBits: ver => (ver < 10 ? 10 : 12) };
+  }
+  const bytes = new TextEncoder().encode(text);
+  bytes.forEach(b => put(b, 8));
+  return { mode: 0x4, count: bytes.length, bits, countBits: ver => (ver < 10 ? 8 : 16) };
+}
+
+function qrMatrix(text) {
+  const seg = qrSegment(String(text));
+  let ver = 1;
+  for (; ver <= 10; ver++) if (4 + seg.countBits(ver) + seg.bits.length <= qrDataCodewords(ver) * 8) break;
+  if (ver > 10) throw new RangeError("Too long for a QR code here");
+  const capacity = qrDataCodewords(ver) * 8;
+  const bits = [];
+  const put = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push((value >>> i) & 1); };
+  put(seg.mode, 4);
+  put(seg.count, seg.countBits(ver));
+  bits.push(...seg.bits);
+  put(0, Math.min(4, capacity - bits.length));
+  put(0, (8 - bits.length % 8) % 8);
+  for (let pad = 0xec; bits.length < capacity; pad ^= 0xec ^ 0x11) put(pad, 8);
+  const data = [];
+  for (let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((acc, b) => (acc << 1) | b, 0));
+
+  // Split into blocks, add error correction, interleave.
+  const numBlocks = QR_BLOCKS[ver], eccLen = QR_ECC_PER_BLOCK[ver];
+  const raw = Math.floor(qrRawModules(ver) / 8);
+  const numShort = numBlocks - raw % numBlocks, shortLen = Math.floor(raw / numBlocks);
+  const divisor = qrDivisor(eccLen), blocks = [];
+  for (let i = 0, k = 0; i < numBlocks; i++) {
+    const dat = data.slice(k, k + shortLen - eccLen + (i < numShort ? 0 : 1));
+    k += dat.length;
+    const ecc = qrRemainder(dat, divisor);
+    if (i < numShort) dat.push(0);
+    blocks.push(dat.concat(ecc));
+  }
+  const codewords = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((block, j) => {
+    if (i !== shortLen - eccLen || j >= numShort) codewords.push(block[i]);
+  });
+
+  const size = ver * 4 + 17;
+  const modules = Array.from({ length: size }, () => new Array(size).fill(false));
+  const fixed = Array.from({ length: size }, () => new Array(size).fill(false));
+  const setFixed = (x, y, dark) => { modules[y][x] = dark; fixed[y][x] = true; };
+  for (let i = 0; i < size; i++) { setFixed(6, i, i % 2 === 0); setFixed(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [size - 4, 3], [3, size - 4]]) {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const dist = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size) setFixed(x, y, dist !== 2 && dist !== 4);
+    }
+  }
+  if (ver > 1) {
+    const count = Math.floor(ver / 7) + 2;
+    const step = Math.ceil((ver * 4 + 4) / (count * 2 - 2)) * 2;
+    const spots = [6];
+    for (let pos = size - 7; spots.length < count; pos -= step) spots.splice(1, 0, pos);
+    spots.forEach((x, i) => spots.forEach((y, j) => {
+      if ((i === 0 && j === 0) || (i === 0 && j === count - 1) || (i === count - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFixed(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const drawFormat = mask => {
+    const value = (0 << 3) | mask; // level M has format bits 00
+    let rem = value;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    const b = ((value << 10) | rem) ^ 0x5412;
+    for (let i = 0; i <= 5; i++) setFixed(8, i, qrBit(b, i));
+    setFixed(8, 7, qrBit(b, 6)); setFixed(8, 8, qrBit(b, 7)); setFixed(7, 8, qrBit(b, 8));
+    for (let i = 9; i < 15; i++) setFixed(14 - i, 8, qrBit(b, i));
+    for (let i = 0; i < 8; i++) setFixed(size - 1 - i, 8, qrBit(b, i));
+    for (let i = 8; i < 15; i++) setFixed(8, size - 15 + i, qrBit(b, i));
+    setFixed(8, size - 8, true);
+  };
+  drawFormat(0);
+  if (ver >= 7) {
+    let rem = ver;
+    for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+    const b = (ver << 12) | rem;
+    for (let i = 0; i < 18; i++) {
+      const a = size - 11 + i % 3, c = Math.floor(i / 3);
+      setFixed(a, c, qrBit(b, i)); setFixed(c, a, qrBit(b, i));
+    }
+  }
+  for (let right = size - 1, i = 0; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+      if (!fixed[y][x] && i < codewords.length * 8) { modules[y][x] = qrBit(codewords[i >>> 3], 7 - (i & 7)); i++; }
+    }
+  }
+
+  // Try the eight masks and keep the one with the lowest penalty (runs, 2×2 blocks, finder look-alikes, balance).
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, x => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const applyMask = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fixed[y][x] && MASKS[m](x, y)) modules[y][x] = !modules[y][x]; };
+  const penalty = () => {
+    let score = 0, dark = 0;
+    const lines = [...modules, ...modules[0].map((_, x) => modules.map(row => row[x]))];
+    for (const line of lines) {
+      let run = 1;
+      for (let i = 1; i <= line.length; i++) {
+        if (i < line.length && line[i] === line[i - 1]) run++;
+        else { if (run >= 5) score += run - 2; run = 1; }
+      }
+      const s = line.map(v => (v ? 1 : 0)).join("");
+      score += 40 * ((s.match(/(?=1011101(0000))|(?=(0000)1011101)/g) || []).length);
+    }
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      if (modules[y][x]) dark++;
+      if (x < size - 1 && y < size - 1) {
+        const c = modules[y][x];
+        if (c === modules[y][x + 1] && c === modules[y + 1][x] && c === modules[y + 1][x + 1]) score += 3;
+      }
+    }
+    const total = size * size;
+    return score + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+  };
+  let best = 0, bestScore = Infinity;
+  for (let m = 0; m < 8; m++) {
+    applyMask(m); drawFormat(m);
+    const score = penalty();
+    if (score < bestScore) { best = m; bestScore = score; }
+    applyMask(m);
+  }
+  applyMask(best); drawFormat(best);
+  return modules;
+}
+
+function qrSvg(text, label = "QR code") {
+  const modules = qrMatrix(text), size = modules.length, quiet = 4;
+  let path = "";
+  modules.forEach((row, y) => row.forEach((dark, x) => { if (dark) path += `M${x + quiet} ${y + quiet}h1v1h-1z`; }));
+  return `<svg class="qr-code" viewBox="0 0 ${size + quiet * 2} ${size + quiet * 2}" shape-rendering="crispEdges" role="img" aria-label="${label.replace(/[&<>"]/g, "")}"><rect width="100%" height="100%" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+}
+
+// ---- passes.js
+
+
+
+// Flights as journeys, lounge passes and "who is using this phone" (traveller mode).
+// Pass numbers, holder names, booking numbers and PINs come only from the private Passes tab of the sheet, through the
+// passcode-locked feed; the phone keeps them in its saved snapshot for offline use. Nothing here is in the source.
+
+/* ---------- Traveller mode: picked once per phone ---------- */
+const meKey = "japanOsMe";
+function myTraveller() {
+  try { return localStorage.getItem(meKey) || ""; } catch { return ""; }
+}
+function setMyTraveller(id) {
+  try { localStorage.setItem(meKey, id); } catch {}
+  passGuest = id;
+}
+const travellerName = (trip, id) => trip?.travellers?.find(person => person.id === id)?.name ?? "";
+const passFirst = name => String(name).split(/\s+/)[0];
+
+function travellerPicker(trip, current = "") {
+  const people = trip.travellers;
+  return `<form method="dialog" class="me-sheet">
+    <h2>Who’s using this phone?</h2><p>Pick once. You can change it any time in More.</p>
+    <div class="me-people">${people.map((person, i) => `<button class="me-person${person.id === current ? " is-on" : ""}" value="${esc(person.id)}" data-me="${esc(person.id)}">
+      <i class="me-av me-av-${i}" aria-hidden="true">${esc(passFirst(person.name).slice(0, 1).toUpperCase())}</i><b>${esc(person.name)}</b></button>`).join("")}</div>
+    <ul class="me-sets"><li>${icon("ticket")}Your lounge pass opens first</li><li>${icon("wallet")}“Paid by” starts as you</li>
+      <li>${icon("ask")}Tomo knows who “I” is</li><li>${icon("lock")}Saved on this phone only</li></ul>
+  </form>`;
+}
+
+function travellerSetting(trip) {
+  const me = myTraveller();
+  return `<section class="panel more-box me-box"><h2>This phone</h2>
+    <label class="me-select"><span>${me ? `Used by <b>${esc(travellerName(trip, me))}</b>` : "Not set yet"}</span>
+      <select data-me-select aria-label="Who uses this phone">${me ? "" : '<option value="" selected>Choose…</option>'}${trip.travellers.map(person =>
+        `<option value="${esc(person.id)}"${person.id === me ? " selected" : ""}>${esc(person.name)}</option>`).join("")}</select>
+      <i>${icon("chevron")}</i></label>
+    <p>Sets whose lounge pass opens first, who “Paid by” starts as and who Tomo means by “I”.</p></section>`;
+}
+
+/* ---------- Private passes from the feed ---------- */
+const PASS_DIGITS = /^\d{6,32}$/;
+const passText = value => String(value ?? "").trim();
+const passList = value => passText(value).split(/\s*(?:\n|\|)\s*/).filter(Boolean);
+const passIso = value => /^\d{4}-\d{2}-\d{2}$/.test(passText(value)) ? passText(value) : "";
+
+function passesOf(data) {
+  const rows = Array.isArray(data?.passes) ? data.passes : [];
+  const travellers = data?.trip?.travellers ?? [];
+  const lounges = rows.filter(row => /^lounge$/i.test(passText(row.kind)) && passText(row.id)).map(row => ({
+    id: passText(row.id), title: passText(row.title) || "Lounge", place: passText(row.place), date: passIso(row.date),
+    from: passIso(row.validFrom), to: passIso(row.validTo), hours: passText(row.hours), access: passText(row.access), near: passText(row.near),
+    directions: passList(row.directions), photos: passText(row.photos).split(/\s+/).filter(url => /^https:\/\/[^\s"'<>]+$/.test(url)).slice(0, 4),
+    credit: passText(row.credit), flight: passText(row.flights).split(/[\s,]+/)[0] ?? "",
+    guests: travellers.map(person => {
+      const key = person.id === "you" ? "You" : person.id === "friend" ? "Friend" : "";
+      const code = passText(row["code" + key]).replace(/\s+/g, "");
+      return PASS_DIGITS.test(code) || (code && code.length <= 120) ? { id: person.id, name: person.name, holder: passText(row["holder" + key]) || person.name, code } : null;
+    }).filter(Boolean),
+  }));
+  const bookingRefs = rows.filter(row => /^booking$/i.test(passText(row.kind)) && passText(row.reference)).map(row => ({
+    id: passText(row.id), title: passText(row.title), reference: passText(row.reference).replace(/\s+/g, ""), pin: passText(row.pin),
+    flights: passText(row.flights).toUpperCase().split(/[\s,]+/).filter(Boolean),
+  }));
+  return { lounges, bookingRefs };
+}
+
+/* ---------- Journeys: back-to-back flights shown as one trip with the transfer between them ---------- */
+const FLIGHT_PORTS = {
+  SIN: ["Singapore", "Changi", 8], PVG: ["Shanghai", "Pudong", 8], PEK: ["Beijing", "Capital", 8], PKX: ["Beijing", "Daxing", 8],
+  NRT: ["Tokyo", "Narita", 9], HND: ["Tokyo", "Haneda", 9], KIX: ["Osaka", "Kansai", 9], ITM: ["Osaka", "Itami", 9],
+};
+const flightUtc = (date, hhmm, zone) => Date.parse(`${date}T${hhmm}:00Z`) - zone * 3600e3;
+const flightSpan = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`; };
+const nextDayIso = date => new Date(Date.parse(date + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+
+function legOf(row) {
+  const [from, to] = passText(row.title).split(/\s*→\s*/).map(code => code.slice(0, 3).toUpperCase());
+  const times = passText(row.detail).match(/(\d{2}:\d{2})(?: (T\d))? → (\d{2}:\d{2})(?: (T\d))?/);
+  if (!FLIGHT_PORTS[from] || !FLIGHT_PORTS[to] || !times || !passIso(row.date)) return null;
+  const departs = flightUtc(row.date, times[1], FLIGHT_PORTS[from][2]);
+  let arriveDate = row.date, arrives = flightUtc(arriveDate, times[3], FLIGHT_PORTS[to][2]);
+  while (arrives <= departs) { arriveDate = nextDayIso(arriveDate); arrives = flightUtc(arriveDate, times[3], FLIGHT_PORTS[to][2]); }
+  const flight = passText(row.detail).split(" · ")[0];
+  const plane = passText(row.notes).match(/\b(Airbus|Boeing) ([A-Z]?\d{3}[\w-]*)/)?.[2] ?? "";
+  return { row, id: passText(row.id), flight, from, to, fromT: times[2] ?? "", toT: times[4] ?? "", dep: times[1], arr: times[3],
+    date: row.date, arriveDate, departs, arrives, plane: plane ? plane.replace(/^(\d)/, "A$1") : "", notes: passText(row.notes) };
+}
+
+function journeysOf(data) {
+  const legs = (data?.bookings ?? []).filter(row => row.type === "Flight").map(legOf).filter(Boolean).sort((a, b) => a.departs - b.departs);
+  const journeys = [];
+  for (const leg of legs) {
+    const last = journeys.at(-1)?.legs.at(-1);
+    if (last && last.to === leg.from && leg.departs - last.arrives > 0 && leg.departs - last.arrives < 30 * 3600e3) journeys.at(-1).legs.push(leg);
+    else journeys.push({ legs: [leg] });
+  }
+  const { bookingRefs } = passesOf(data);
+  return journeys.map((journey, i) => {
+    const first = journey.legs[0], end = journey.legs.at(-1);
+    const ref = bookingRefs.find(b => journey.legs.some(leg => b.flights.includes(leg.flight.toUpperCase()) || b.flights.includes(leg.id.toUpperCase())));
+    const label = journeys.length > 1 && i === 0 ? ["去程", "Outbound"] : journeys.length > 1 && i === journeys.length - 1 ? ["回程", "Return"] : ["航班", "Flight"];
+    return { ...journey, first, end, ref, label, total: flightSpan(end.arrives - first.departs), key: `${first.date}-${first.from}` };
+  });
+}
+
+function transferBox(prev, next) {
+  const city = FLIGHT_PORTS[prev.to][0];
+  const wait = next.departs - prev.arrives;
+  const overnight = prev.arriveDate !== next.date;
+  const text = `${prev.notes} ${next.notes}`;
+  const through = /no need to collect|bags go through|checked through/i.test(text);
+  const collect = !through && /collect (your )?bags|re-?check (your )?bags|baggage claim/i.test(text);
+  const items = through ? [["check", `Bags go through to ${FLIGHT_PORTS[next.to][0]}, no need to collect them`, "ok"],
+      ["flag", "Clear immigration with passports ready if you leave the airport"],
+      ...(/overnight bag/i.test(text) ? [["bag", "Keep an overnight bag in your carry-on"]] : []),
+      ["ticket", `Back to ${next.fromT || "departures"} for ${next.flight} at ${next.dep}`]]
+    : collect ? [["bag", "Collect your bags at the belt"], ["flag", "Clear immigration with passports and travel documents ready"],
+      ["ticket", `Check in again at ${next.fromT || "departures"} for ${next.flight}, bags too`]]
+    : [["ticket", `Connect to ${next.flight} at ${next.fromT || "departures"}`]];
+  return `<div class="jy-xfer"><h4>${icon(overnight ? "moon" : "clock")}${overnight ? "Overnight" : "Transfer"} · ${esc(city)} · ${flightSpan(wait)}</h4>
+    <ul>${items.map(([glyph, line, tone]) => `<li${tone ? ` class="is-${tone}"` : ""}>${icon(glyph)}<span>${esc(line)}</span></li>`).join("")}</ul></div>`;
+}
+
+let pinShownUntil = 0;
+function togglePin(button) {
+  pinShownUntil = pinShownUntil > Date.now() ? 0 : Date.now() + 60_000;
+  const box = button.closest(".jy-ref");
+  box?.querySelectorAll("[data-pin-value]").forEach(el => { el.textContent = pinShownUntil ? el.dataset.pinValue : "••••"; });
+  box?.querySelectorAll("[data-pin]").forEach(el => { el.innerHTML = pinShownUntil ? `${icon("lock")}Hide` : `${icon("lock")}Tap to show`; });
+}
+
+function refBox(ref) {
+  const shown = pinShownUntil > Date.now();
+  const grouped = ref.reference.replace(/(\d{4})(?=\d)/g, "$1 ");
+  return `<div class="jy-ref"><button type="button" class="jy-refnum" data-copy="${esc(ref.reference)}" aria-label="Copy booking number">
+      <span>${esc(ref.title || "Booking")} · <span lang="zh-CN">预订号</span> Booking no.</span><b>${esc(grouped)}</b>${icon("copy")}</button>
+    ${ref.pin ? `<div class="jy-pin"><span>PIN</span><b data-pin-value="${esc(ref.pin)}">${shown ? esc(ref.pin) : "••••"}</b>
+      <button type="button" data-pin>${icon("lock")}${shown ? "Hide" : "Tap to show"}</button></div>` : ""}</div>`;
+}
+
+const legLine = (leg, prev) => `<div class="jy-leg"><div class="jy-t">${prev && leg.date !== prev.arriveDate ? `<small>${esc(niceDate(leg.date))}</small>` : ""}${esc(leg.dep)}</div><i class="jy-dot"></i><div><b>${esc(leg.from)}</b> <span>${esc(FLIGHT_PORTS[leg.from][1])} ${esc(leg.fromT)}</span>
+    <p>${icon("plane")}<b>${esc(leg.flight)}</b>${leg.plane ? ` · ${esc(leg.plane)}` : ""} · ${flightSpan(leg.arrives - leg.departs)}</p></div></div>
+  <div class="jy-leg is-end"><div class="jy-t">${leg.arriveDate !== leg.date ? `<small>${esc(niceDate(leg.arriveDate))}</small>` : ""}${esc(leg.arr)}</div><i class="jy-dot"></i><div><b>${esc(leg.to)}</b> <span>${esc(FLIGHT_PORTS[leg.to][1])} ${esc(leg.toT)}</span></div></div>`;
+
+function journeyCard(journey, data, open = true) {
+  const { legs, first, end, label } = journey;
+  const lounge = passesOf(data).lounges.find(row => row.date === first.date || (row.flight && legs.some(leg => leg.flight === row.flight)));
+  const steps = legs.map((leg, i) => (i ? transferBox(legs[i - 1], leg) : "") + legLine(leg, legs[i - 1])).join("");
+  return `<details class="jy" data-item="${esc(journey.key)}" tabindex="-1"${open ? " open" : ""}>
+    <summary><div><span class="jy-k"><span lang="zh-CN">${label[0]}</span> ${label[1]} · ${esc(niceDate(first.date, { weekday: "short", day: "numeric", month: "short" }))}</span>
+      <span class="jy-route">${esc(first.from)}<i aria-hidden="true">→</i>${esc(end.to)}</span>
+      ${legs.length > 1 ? `<span class="jy-via">via ${legs.slice(1).map(leg => esc(FLIGHT_PORTS[leg.from][0])).join(", ")} · ${legs.length} flights</span>` : ""}</div>
+      <span class="jy-dur">${icon("clock")}${esc(journey.total)}</span></summary>
+    ${journey.ref ? refBox(journey.ref) : ""}
+    <div class="jy-line">${steps}</div>
+    ${lounge ? `<a class="jy-lounge" href="#lounge/${encodeURIComponent(lounge.id)}"><i class="jy-lq" aria-hidden="true">${icon("sparkle")}</i>
+      <span><b>Lounge before you fly</b><small>${esc(lounge.title)}${lounge.near ? ` · near gate ${esc(lounge.near)}` : ""}</small></span>${icon("next")}</a>` : ""}
+  </details>`;
+}
+
+function journeysSection(data, date = "") {
+  const journeys = journeysOf(data).filter(journey => !date || journey.legs.some(leg => leg.date === date || leg.arriveDate === date));
+  if (!journeys.length) return "";
+  return `<section class="panel jy-panel"><header class="panel-head"><h2>Flights</h2></header><div class="jy-list">${journeys.map(journey => journeyCard(journey, data, journeys.length < 3)).join("")}</div></section>`;
+}
+
+/* ---------- Lounge ---------- */
+let passGuest = "";
+const setPassGuest = id => { passGuest = id; };
+const guestFor = lounge => lounge.guests.find(g => g.id === passGuest) ?? lounge.guests.find(g => g.id === myTraveller()) ?? lounge.guests[0];
+const validText = lounge => lounge.from && lounge.to ? `${niceDate(lounge.from)} – ${niceDate(lounge.to)}` : "";
+const qrOrText = (code, label) => { try { return qrSvg(code, label); } catch { return `<b class="lx-code">${esc(code)}</b>`; } };
+
+let serifLoaded = false;
+function loadSerif() {
+  if (serifLoaded) return;
+  serifLoaded = true;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap";
+  document.head.append(link);
+}
+
+function loungeView(view) {
+  const { lounges } = passesOf(view.data);
+  const key = view.target;
+  const lounge = lounges.find(row => row.id === key) ?? lounges[0];
+  if (!lounge) {
+    return `<div class="page-heading route-heading"><div><h1>Lounge</h1><p>Lounge passes</p></div></div>
+      <p class="empty">No lounge passes yet. They come from the Passes tab of the trip sheet.</p>`;
+  }
+  if (typeof document !== "undefined") loadSerif();
+  const guest = guestFor(lounge);
+  const facts = [["Hours", lounge.hours], ["Stay", lounge.access], ["Gate", lounge.near], ["Valid", validText(lounge)]].filter(([, v]) => v);
+  const [title, last] = (() => { const words = lounge.title.split(" "); return words.length > 1 ? [words.slice(0, -1).join(" "), words.at(-1)] : [lounge.title, ""]; })();
+  return `<article class="lx">
+    <div class="lx-photos">${lounge.photos.length ? `<div class="lx-strip">${lounge.photos.map((src, i) => `<img src="${esc(src)}" alt="${i ? "Reception counter" : esc(lounge.title)}" referrerpolicy="no-referrer" ${i ? 'loading="lazy"' : ""}>`).join("")}</div>
+      ${lounge.photos.length > 1 ? `<span class="lx-dots">${lounge.photos.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</span>` : ""}` : ""}
+      <a class="lx-back" href="#bookings" aria-label="Back to bookings">${icon("back")}</a></div>
+    <div class="lx-body">
+      <div class="lx-eyebrow"><span lang="zh-CN">贵宾室</span> · ${esc(lounge.place || "Lounge")}</div>
+      <h1 class="lx-title">${esc(title)}${last ? ` <em>${esc(last)}</em>` : ""}</h1>
+      ${lounge.flight || lounge.date ? `<p class="lx-sub">${lounge.flight ? `Before ${esc(lounge.flight)} · ` : ""}${esc(niceDate(lounge.date, { weekday: "long", day: "numeric", month: "long" }))}</p>` : ""}
+      ${facts.length ? `<dl class="lx-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+      ${guest ? `${lounge.guests.length > 1 ? `<label class="lx-guest"><span>Guest</span><b>${esc(guest.name)}</b>${icon("chevron")}
+        <select data-pass-guest aria-label="Show the pass of">${lounge.guests.map(g => `<option value="${esc(g.id)}"${g.id === guest.id ? " selected" : ""}>${esc(g.name)}</option>`).join("")}</select></label>` : ""}
+      <button type="button" class="lx-card" data-present="${esc(lounge.id)}" aria-label="Show the pass full screen">
+        <span class="lx-card-top"><span>${esc(lounge.title.toUpperCase())}</span><span>${esc(validText(lounge))}</span></span>
+        <span class="lx-qr">${qrOrText(guest.code, `${guest.holder} lounge pass`)}</span>
+        <span class="lx-name">${esc(guest.holder.toUpperCase())}</span>
+        <span class="lx-num">${esc(guest.code.replace(/(\d{4})(?=\d)/g, "$1 "))}</span>
+        <span class="lx-tap">Tap to present</span></button>` : '<p class="lx-sub">No pass numbers in the sheet yet.</p>'}
+      ${lounge.directions.length ? `<h2 class="lx-h">The way there</h2><ol class="lx-steps">${lounge.directions.map((step, i) => `<li><b>${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][i] ?? i + 1}</b>${esc(step)}</li>`).join("")}</ol>` : ""}
+      ${lounge.photos.length && lounge.credit ? `<p class="lx-credit">Photos · ${esc(lounge.credit)}</p>` : ""}
+    </div></article>`;
+}
+
+/* ---------- Full-screen pass, to hold at the scanner ---------- */
+let wakeLock = null;
+function presentPass(data, loungeId) {
+  const lounge = passesOf(data).lounges.find(row => row.id === loungeId);
+  const guest = lounge && guestFor(lounge);
+  if (!guest) return;
+  let dialog = document.querySelector("#pass-present");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "pass-present";
+    dialog.className = "lxp";
+    document.body.append(dialog);
+    dialog.addEventListener("click", event => { if (event.target.closest("[data-close-pass]") || event.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => { wakeLock?.release().catch(() => {}); wakeLock = null; document.documentElement.classList.remove("is-presenting"); });
+  }
+  dialog.innerHTML = `<button type="button" class="lxp-x" data-close-pass aria-label="Close">${icon("close")}</button>
+    <p class="lxp-eb">${esc(lounge.title)}</p>
+    <h2 class="lxp-nm">${esc(guest.holder)}</h2>
+    <div class="lxp-qr">${qrOrText(guest.code, `${guest.holder} lounge pass`)}</div>
+    <p class="lxp-num">${esc(guest.code.replace(/(\d{4})(?=\d)/g, "$1 "))}</p>
+    <p class="lxp-meta">${[lounge.place, validText(lounge) && `Valid ${validText(lounge)}`, lounge.access && `${lounge.access} access`].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="lxp-note">${icon("sun")}<span>Turn your brightness up for the scanner. The screen stays awake while the pass is open.</span></p>`;
+  if (!dialog.open) dialog.showModal();
+  document.documentElement.classList.add("is-presenting");
+  navigator.wakeLock?.request("screen").then(lock => { wakeLock = lock; }).catch(() => {});
+}
+
 // ---- desk.js
 // Tomo 友 ("friend, companion"), the trip assistant (B-06): ask questions about the trip. Answers come from Claude through the
 // sheet script (doPost), which reads the trip sheet and uses cited web search.
@@ -2201,6 +2757,7 @@ function fontTokens([key, , , title, weight, fit, text, places]) {
 // until someone taps Confirm. A saved change can be undone from the card, or from /changes on either phone.
 // v1.27: a full chat. Every chat is kept on this phone (a list to reopen, rename, search or delete), answers can be retried,
 // shared or stopped, and slash commands answer common questions straight from the trip data, offline and outside the daily limit.
+
 
 
 
@@ -2829,7 +3386,7 @@ async function deskSend(chat, question) {
     if (!deskEndpoint()) throw new Error(`${assistant.name} answers in the live app. Commands like /today work here too.`);
     const response = await fetch(deskEndpoint(), {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, signal: controller.signal,
-      body: JSON.stringify({ key: localStorage.getItem("japanOsKey") || "", now: deskNow(deskNowView), messages: deskWithPhotos(deskTurns(chat), deskState.sending ?? []) }),
+      body: JSON.stringify({ key: localStorage.getItem("japanOsKey") || "", now: deskNow(deskNowView), me: myTraveller() || undefined, messages: deskWithPhotos(deskTurns(chat), deskState.sending ?? []) }),
     });
     const result = await response.json();
     if (result.error) throw new Error(({ locked: `Open your personal Japan OS link to unlock ${assistant.name}.`,
@@ -3291,6 +3848,7 @@ function sheetFor(button, view) {
 }
 
 // ---- views.js
+
 
 
 
@@ -3948,7 +4506,8 @@ function bookings(view) {
   const kinds = [...new Set(data.bookings.map(row => row.type).filter(Boolean))];
   const records = contextDay ? dayBookings(data.bookings, contextDay) : data.bookings;
   const choices = [["", "All types"], ...kinds.map(kind => [kind, kind === "Stay" ? "Stays" : kind === "Flight" ? "Flights" : kind])];
-  return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + section("Reservations",
+  return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") +
+    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + section("Reservations",
     collectionTools("Find a booking", "Flight number, city or hotel", choices, filters?.kind, contextDay ? clearDay("bookings", contextDay.date) : "", filters?.query) +
     records.map(row => {
       const options = { view, collection: true, extra: !contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : "" };
@@ -4242,7 +4801,7 @@ function entryForm(view, type, expense) {
       <output class="ef-sgd" data-expense-sgd aria-live="polite"></output>
     </section>
     <label class="field wide ef-merchant">What for<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="Takoyaki, Uber, clothes…" value="${esc(expense?.merchant ?? "")}" required></label>
-    <fieldset class="wide ef-pick"><legend>Paid by</legend><div class="seg ef-payer" role="radiogroup">${radios("payer", people.map(([id, name], i) => [id, `${avatar(name, i)}${esc(shortName(name))}`]), expense?.payer ?? people[0][0])}</div></fieldset>
+    <fieldset class="wide ef-pick"><legend>Paid by</legend><div class="seg ef-payer" role="radiogroup">${radios("payer", people.map(([id, name], i) => [id, `${avatar(name, i)}${esc(shortName(name))}`]), expense?.payer ?? (people.some(([id]) => id === view.me) ? view.me : people[0][0]))}</div></fieldset>
     <fieldset class="wide ef-pick ef-catpick"><legend>Category${view.demo ? "" : '<button type="button" class="ef-edit-cats" data-edit-cats>Edit</button>'}</legend>
       <div class="ef-cats" role="radiogroup">${categoryTiles(categories, expense?.category ?? categories[0].name)}</div><div class="ef-catedit" data-cat-editor hidden></div></fieldset>
     <fieldset class="wide expense-split"><legend>Split</legend>
@@ -4283,10 +4842,11 @@ function more(view) {
   ].map(([route, title, glyph, about]) => `<a href="#${route}">${gi(glyph)}<b>${title}</b><span>${about}</span></a>`).join("")}</nav>
   <section class="panel more-box"><h2>Emergency in ${country === "CN" ? "China" : "Japan"}</h2>
     <div class="emergency">${EMERGENCY[country].map(([label, number]) => `<a href="tel:${number}"><b>${number}</b><span>${label}</span></a>`).join("")}</div></section>
+  ${travellerSetting(data.trip)}
   <section class="panel more-box" id="more-settings"></section>`;
 }
 
-const views = { more, desk: deskView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
+const views = { more, desk: deskView, lounge: loungeView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
 
 // ---- search.js
 
@@ -4533,6 +5093,7 @@ async function updatePhoneWeather(destinations) {
 
 
 
+
 const main = document.querySelector("#main");
 const sync = document.querySelector("#sync");
 const phaseSelect = document.querySelector("#phase");
@@ -4677,7 +5238,7 @@ let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
-const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"]];
+const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"]];
 
 function routeParts() {
   const [route, key, context] = location.hash.slice(1).split("/");
@@ -4842,7 +5403,7 @@ function viewState() {
   const currentPlace = placeOn(data.trip.destinations, date);
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
-    date, phase, time, expenseEnabled: Boolean(appCapabilities.expense), // bookings paid before the trip count too
+    date, phase, time, me: myTraveller(), expenseEnabled: Boolean(appCapabilities.expense), // bookings paid before the trip count too
     preview: preview !== "auto", day, finance, demo, here,
     // Rejected plans stay in the sheet as history but never show in the app.
     data: { ...data, finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
@@ -5019,6 +5580,30 @@ function render(keepFocus = false) {
     main.querySelector(".destination-switch [aria-current]")?.focus({ preventScroll: true });
   }
   if (view.target && (!keepFocus || changed)) focusTarget(view.target);
+  askTraveller(view);
+}
+
+// Traveller mode: asked once per phone, the first time the live trip opens. It only changes defaults on this phone.
+function askTraveller(view) {
+  if (view.demo || myTraveller() || !data?.trip?.travellers?.length || document.querySelector("#me-dialog")?.open) return;
+  try { if (sessionStorage.getItem("japanOsMeAsked")) return; sessionStorage.setItem("japanOsMeAsked", "1"); } catch {}
+  let dialog = document.querySelector("#me-dialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "me-dialog";
+    dialog.className = "me-dialog";
+    document.body.append(dialog);
+    dialog.addEventListener("click", event => {
+      const pick = event.target.closest("[data-me]");
+      if (pick) {
+        setMyTraveller(pick.dataset.me);
+        dialog.close();
+        render(true);
+      } else if (event.target === dialog) dialog.close();
+    });
+  }
+  dialog.innerHTML = travellerPicker(data.trip, "");
+  dialog.showModal();
 }
 
 // Fast open (B-09): the live app keeps the last trip data on the phone and shows it at once, then refreshes.
@@ -5036,6 +5621,9 @@ function restoreSnapshot() {
     if (saved?.data && Number.isFinite(saved.savedAt) && validSnapshot(saved.data, true)) {
       data = saved.data;
       loadedAt = saved.savedAt;
+      // The saved copy knows what the script allows (Add expense, notifications): without this, reopening the app hid
+      // Add expense until the trip data changed, because an unchanged refresh doesn't redraw.
+      appCapabilities = saved.data.appCapabilities ?? {};
     }
   } catch {}
 }
@@ -5144,7 +5732,22 @@ main.addEventListener("input", event => {
 });
 main.addEventListener("change", event => {
   const input = event.target;
-  if (input.name === "record-kind") filterCollection();
+  if (input.name === "record-kind") {
+    filterCollection();
+    main.querySelector(".jy-panel")?.toggleAttribute("hidden", Boolean(input.value) && input.value !== "Flight");
+  }
+  if (input.hasAttribute("data-pass-guest")) {
+    setPassGuest(input.value);
+    render(true);
+    main.querySelector("[data-pass-guest]")?.focus({ preventScroll: true });
+    return;
+  }
+  if (input.hasAttribute("data-me-select") && input.value) {
+    setMyTraveller(input.value);
+    render(true);
+    announce("Saved for this phone.");
+    return;
+  }
   if (input.dataset.task && demo) {
     localData.tasks = toggleRecord(localData.tasks, input.dataset.task);
     save();
@@ -5214,6 +5817,14 @@ main.addEventListener("click", event => {
   }
   if (button.dataset.copy) {
     navigator.clipboard?.writeText(button.dataset.copy).then(() => announce("Copied."), () => announce("Couldn’t copy. Press and hold the text instead."));
+    return;
+  }
+  if (button.dataset.present && data) {
+    presentPass(data, button.dataset.present);
+    return;
+  }
+  if (button.hasAttribute("data-pin")) {
+    togglePin(button);
     return;
   }
   if (button.hasAttribute("data-unlock")) {
