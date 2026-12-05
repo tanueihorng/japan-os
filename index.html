@@ -554,6 +554,8 @@ td small { display: block; color: var(--color-muted); }
 @media (max-width: 780px) {
   .board-next strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 }
+/* Passcode changed mid-trip: the saved copy stays on screen with this note (app.js render) */
+.lock-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 16px; font-size: .9rem; color: var(--color-ink); background: color-mix(in srgb, var(--color-red) 10%, transparent); } .lock-note svg { width: 18px; height: 18px; color: var(--color-red); } .lock-note span { flex: 1 1 12rem; }
 
 /* Liquid Glass layer · loads after styles.css · tuned for iPhone 17 Pro Max (440 × 956 pt) */
 :root {
@@ -1263,6 +1265,8 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .day-cover, .departure-board { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-accent: var(--accent); --color-rail-line: var(--hair); --color-rail-active: var(--pl-card); background: var(--hero); color: var(--color-ink); border: 0; border-radius: 26px; }
 .day-cover .date-label { font-family: var(--font-ui); letter-spacing: 0; text-transform: none; font-size: .92rem; } .day-cover .badge { box-shadow: none; background-image: none; }
 .breadcrumbs strong.is-long { font-size: calc(1.55rem * var(--fit)); } /* a title that doesn't fit beside the clock */
+/* Expenses waiting to send (no signal); app.js sendOutbox */
+.wa-outbox { margin-bottom: 14px; box-shadow: var(--shadow-d), inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 45%, transparent); } .wa .wa-outbox > p { margin-top: 4px; font-size: .88rem; line-height: 1.45; color: var(--color-muted); } .wa-outbox ul { list-style: none; margin-top: 6px; } .wa-outbox li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 10px 0; } .wa-outbox li + li { border-top: 1px solid var(--color-line); } .wa-outbox li > div { display: grid; justify-items: start; } .wa-outbox li > div:last-child { justify-items: end; } .wa-outbox li b { font-weight: 500; } .wa-outbox li span { font-size: .86rem; color: var(--color-muted); } .wa-outbox .wa-outbox-error { color: var(--color-red); }
 
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
@@ -1494,6 +1498,7 @@ const paths = {
   bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
   shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
 
@@ -2344,7 +2349,8 @@ async function deskSend(chat, question) {
     const result = await response.json();
     if (result.error) throw new Error(({ locked: `Open your personal Japan OS link to unlock ${assistant.name}.`,
       daily_limit: `Today's ${assistant.name} limit is used up. Commands like /today still work. Ask Muse instead, or try again tomorrow.`,
-      not_configured: `${assistant.name} is deployed but its key isn't set yet.` })[result.error] ?? `${assistant.name} couldn't answer. Try again.`);
+      not_configured: `${assistant.name} is deployed but its key isn't set yet.`,
+      busy: `${assistant.name} is answering the other phone. Try again in a few seconds.` })[result.error] ?? `${assistant.name} couldn't answer. Try again.`);
     chat.messages.push({ role: "assistant", content: result.text + (result.truncated ? "\n\n(Answer cut short. Ask me to continue.)" : ""), sources: result.sources ?? [], at: Date.now() });
     chat.updated = Date.now();
     deskState.error = "";
@@ -3515,9 +3521,17 @@ function wallet(view) {
         <div><b>${money(spentSgd(row))}</b>${row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
     <p id="ledger-empty" ${rows.length ? "hidden" : ""}>No transactions match.</p></section>`;
 
+  // Expenses added with no signal, waiting on this phone (app.js sendOutbox). Not in the totals until they're sent.
+  const waiting = view.outbox?.length ? `<section class="wa-card wa-outbox" id="wallet-outbox"><div class="wa-head"><h2>Waiting to send · ${view.outbox.length}</h2>
+      <button type="button" class="text-button" data-outbox-send>Send now</button></div>
+    <p>Saved on this phone with no signal. They're sent by themselves when you're back online, and aren't in the totals yet.</p>
+    <ul>${view.outbox.map(item => `<li><div><b>${esc(item.payload.merchant)}</b><span>${niceDate(item.payload.date)} · ${esc(personName(item.payload.payer))} paid</span>
+      ${item.error ? `<span class="wa-outbox-error">${esc(item.error)}</span>` : ""}
+      <button type="button" class="text-button" data-outbox-remove="${esc(item.requestId)}" aria-label="Remove unsent expense at ${esc(item.payload.merchant)}">Remove</button></div>
+      <div><b>${money(item.payload.amount, item.payload.currency)}</b></div></li>`).join("")}</ul></section>` : "";
   const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
   return heading("Wallet", "") +
-    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${nothing}</div>`}</div>`;
+    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${waiting}${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
 }
 
 function weather(view) {
@@ -3976,6 +3990,47 @@ async function appPost(action, values = {}) {
   return response.json();
 }
 
+// Expenses added with no signal (subway, mountains) wait on this phone and are sent when it's back online.
+// Each keeps its request ID, and the script ignores a request ID it has already saved, so sending twice is safe.
+const outboxKey = "japanOsOutbox";
+const outboxErrors = {
+  expense_date: "The date is outside the trip. Remove it and add it again.",
+  expense_rate: "No exchange rate for this date. Remove it and add it again with the SGD charge.",
+  invalid_expense: "The sheet refused this entry. Remove it and add it again.",
+  disabled: "Adding expenses from the app is switched off.",
+};
+let outbox = demo ? [] : (Array.isArray(get(outboxKey)) ? get(outboxKey) : []), outboxSending = false;
+function keepOutbox() { set(outboxKey, outbox); }
+function queueExpense(requestId, payload) {
+  if (!outbox.some(item => item.requestId === requestId)) outbox.push({ requestId, payload, queuedAt: Date.now(), error: "" });
+  keepOutbox();
+}
+async function sendOutbox() {
+  if (demo || outboxSending || !outbox.length || !navigator.onLine) return;
+  outboxSending = true;
+  let sent = 0;
+  try {
+    for (const item of [...outbox]) {
+      let result;
+      try { result = await appPost("addExpense", { ...item.payload, requestId: item.requestId }); } catch { break; }
+      if (result?.id) {
+        outbox = outbox.filter(other => other.requestId !== item.requestId);
+        sent++;
+      } else if (outboxErrors[result?.error]) item.error = outboxErrors[result.error];
+      else break; // busy or locked: try again later
+      keepOutbox();
+    }
+  } finally {
+    outboxSending = false;
+  }
+  // Redraw the Waiting to send card (not under someone typing to Tomo), then fetch the wallet with the new rows.
+  if (data && !document.activeElement?.matches?.(".desk :is(input, textarea)")) render(true);
+  if (sent) {
+    announce(`${sent === 1 ? "1 expense" : `${sent} expenses`} sent to the shared wallet.`);
+    void refresh(true);
+  }
+}
+
 async function prepareBriefNotifications() {
   if (!appCapabilities.pushPublicKey || briefManager ||
       !("Notification" in window) || !("PushManager" in window) || !navigator.serviceWorker) return;
@@ -4139,7 +4194,7 @@ function tripGlance(snapshot) {
 
 function renderSync() {
   const stale = !demo && data && (!fresh || !navigator.onLine || error || Date.now() - Math.min(loadedAt, Date.parse(data.updatedAt)) > staleMs);
-  const status = !data ? (error ? "Unavailable" : "Loading") : demo ? (cachedPreview || !navigator.onLine ? "Offline preview" : "Local preview") : !fresh ? "Saved copy" : stale ? "Cached · stale" : "Live";
+  const status = !data ? (error ? "Unavailable" : "Loading") : lockedOut ? "Locked · saved copy" : demo ? (cachedPreview || !navigator.onLine ? "Offline preview" : "Local preview") : !fresh ? "Saved copy" : stale ? "Cached · stale" : "Live";
   document.querySelector("#source-caption").textContent = status;
   refreshButton.disabled = Boolean(loading);
   refreshButton.setAttribute("aria-busy", Boolean(loading));
@@ -4210,7 +4265,7 @@ function viewState() {
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
-    atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, target: routeTarget(),
+    atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
     contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: route === "intel" ? (openedSeen ??= seenUpdates()) : (openedSeen = null, seenUpdates()), homeMode: get("japan-os-home"),
   };
 }
@@ -4348,7 +4403,9 @@ function render(keepFocus = false) {
   if (changed) document.querySelector("#navigation").innerHTML = navigation.map(([name, entries]) =>
     `<div class="nav-group"><div class="nav-label">${name}</div>${entries.map(([key, title, glyph]) =>
       `<a href="#${key}"${key === view.route ? ' aria-current="page"' : ""}>${icon(glyph)}${title}</a>`).join("")}</div>`).join("");
-  main.innerHTML = views[view.route](view);
+  // A changed passcode keeps the saved copy on screen (see refresh); say so and offer the new passcode.
+  main.innerHTML = (error && lockedOut ? `<p class="lock-note" role="status">${icon("lock")}<span>The passcode changed. You're seeing the copy saved on this phone.</span>
+      <button type="button" class="text-button" data-unlock>Enter passcode</button></p>` : "") + views[view.route](view);
   document.querySelector("#crumb").innerHTML = mobile.matches && main.querySelector(":is(.route-heading, .greet) h1")?.innerHTML ||
     (mobile.matches && view.route === "overview" ? niceDate(view.date, { weekday: "short", day: "numeric", month: "short" }) : routes.find(([key]) => key === view.route)[1]);
   const crumb = document.querySelector("#crumb");
@@ -4426,12 +4483,15 @@ async function refresh(force) {
       void prepareBriefNotifications().catch(() => {});
       saveSnapshot(next);
       showPhoneWeather();
+      void sendOutbox();
     }
   } catch (failure) {
     error = true;
     lockedOut = !demo && /unlock/i.test(failure?.message ?? "");
-    // A locked feed means the passcode changed or was removed: forget the saved trip data on this phone.
-    if (!demo && /unlock/i.test(failure?.message ?? "")) { forgetSnapshot(); data = undefined; shouldRender = true; }
+    // A locked feed means the passcode changed or was removed. Until the trip ends, keep showing the saved copy so a
+    // passcode change mid-trip doesn't empty the phone; after the trip (B-18, closing access) forget it.
+    if (lockedOut && (!data || new Date().toISOString().slice(0, 10) > data.trip.end)) { forgetSnapshot(); data = undefined; shouldRender = true; }
+    else if (lockedOut) shouldRender = true;
   } finally {
     loading = false;
     // Don't redraw Tomo under someone who is typing: it would close the keyboard.
@@ -4575,6 +4635,18 @@ main.addEventListener("click", event => {
   if (button.hasAttribute("data-unlock")) {
     try { sessionStorage.removeItem("japanOsAsked"); } catch {}
     refresh(true);
+    return;
+  }
+  if (button.hasAttribute("data-outbox-send")) {
+    if (!navigator.onLine) announce("Still no signal. The app sends these by itself when you're back online.");
+    else void sendOutbox();
+    return;
+  }
+  if (button.dataset.outboxRemove) {
+    outbox = outbox.filter(item => item.requestId !== button.dataset.outboxRemove);
+    keepOutbox();
+    render(true);
+    announce("Removed from this phone. It was not sent.");
     return;
   }
   if (button.hasAttribute("data-refresh-now")) {
@@ -4734,6 +4806,15 @@ entryDialog.addEventListener("submit", async event => {
         form.dataset.requestId = crypto.randomUUID();
         form.dataset.expenseFingerprint = fingerprint;
       }
+      const adding = !removingExpense && !editingExpense;
+      const queueHere = () => {
+        queueExpense(form.dataset.requestId, payload);
+        delete form.dataset.requestId;
+        entryDialog.close();
+        announce("No signal. The expense is kept on this phone and will be sent when you're back online.", "#wallet");
+        render(true);
+      };
+      if (adding && !navigator.onLine) { queueHere(); return; }
       expenseSaving = true;
       const fields = Array.from(form.querySelectorAll("input, select, button"));
       fields.forEach(field => { field.disabled = true; });
@@ -4742,7 +4823,9 @@ entryDialog.addEventListener("submit", async event => {
         const action = removingExpense ? "voidExpense" : editingExpense ? "editExpense" : "addExpense";
         const result = await appPost(action, { ...payload, requestId: form.dataset.requestId,
           id: editingExpense?.id, revision: editingExpense?.revision });
+        if (adding && result.error === "busy") { queueHere(); void sendOutbox(); return; }
         if (!result.id) throw new Error({
+          busy: "Someone else is saving right now. Try again in a few seconds.",
           expense_date: "Choose a trip date that is today or earlier.",
           expense_rate: "The exchange rate is unavailable. Enter the actual SGD charge.",
           locked: "Open your personal Japan OS link and try again.",
@@ -4754,6 +4837,7 @@ entryDialog.addEventListener("submit", async event => {
         else announce(editingExpense ? "Expense updated." : "Saved to the shared wallet.", "#" + recordRoute("wallet", result.id));
         void refresh(true);
       } catch (failure) {
+        if (adding && (failure instanceof TypeError || failure.name === "TimeoutError")) { queueHere(); return; }
         feedback.textContent = failure instanceof TypeError || failure.name === "TimeoutError" ?
           "Could not confirm the save. Retry this entry to avoid a duplicate." : failure.message;
         if (form.querySelector(".expense-extra")) form.querySelector(".expense-extra").open = true;
@@ -4916,7 +5000,7 @@ phaseSelect.addEventListener("change", () => {
 });
 refreshButton.innerHTML = `${icon("refresh")}<span class="refresh-text">Get latest</span>`;
 refreshButton.addEventListener("click", () => refresh(true));
-window.addEventListener("online", refresh);
+window.addEventListener("online", () => { void sendOutbox(); refresh(); });
 window.addEventListener("offline", renderSync);
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
 setInterval(() => { if (data && !loading) { renderSync(); setColours(); } }, 30_000);
