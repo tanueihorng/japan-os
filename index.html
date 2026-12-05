@@ -1482,6 +1482,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
+  <script>window.__APP_VERSION__ = "1.31.1";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4475,7 +4476,7 @@ function renderSync() {
   sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} ${here.zone}`}`;
   const dataNote = document.querySelector("#data-note");
   if (dataNote) dataNote.textContent = !data ? "" : demo ? "Sample data" :
-    `${status} · fetched ${time} ${here.zone}${error ? " · last refresh failed" : ""}. Muse changes show within about 2 minutes, or tap Get latest.`;
+    `${status}${window.__APP_VERSION__ ? ` · v${window.__APP_VERSION__}` : ""} · fetched ${time} ${here.zone}${error ? " · last refresh failed" : ""}. Muse changes show within about 2 minutes, or tap Get latest.`;
   const glance = data && !loading && !error ? tripGlance(data) : null;
   sync.innerHTML = `<span class="source-dot" data-state="${glance && !stale ? "ok" : "wait"}"></span>` + (glance ?
     `<span class="glance"><strong>${glance.clock}<small> ${glance.zone}</small></strong><span>${esc(glance.weather)}${glance.weather ? " · " : ""}${esc(glance.countdown)}</span></span><span class="sr-only">${status}</span>` :
