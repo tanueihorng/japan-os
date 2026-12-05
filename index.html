@@ -503,6 +503,20 @@ td small { display: block; color: var(--color-muted); }
 #quick-entry .form-actions { justify-content: end; border-top: 1px solid var(--color-line); padding-top: var(--space-md); }
 #quick-entry .form-actions .text-button { min-height: 44px; padding-inline: var(--space-sm); }
 .entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
+.expense-split { display: grid; gap: var(--space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
+.expense-split legend { padding: 0; margin-bottom: 4px; color: var(--color-muted); font-size: .86rem; font-weight: 500; }
+.split-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); }
+.split-modes label { position: relative; display: grid; place-items: center; min-height: 38px; border-radius: calc(var(--radius-sm) - 2px); font-size: .9rem; cursor: pointer; }
+.split-modes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.split-modes label:has(input:checked) { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
+.split-modes label:has(input:focus-visible) { outline: 2px solid var(--color-red); outline-offset: 2px; }
+.split-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+#expense-form[data-split="amount"] .split-amount, #expense-form[data-split="percent"] .split-percent { display: grid; }
+#expense-form[data-currency="SGD"] .expense-rate { visibility: hidden; }
+.expense-rate small { font-weight: 400; }
+.expense-preview { color: var(--color-ink); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.expense-preview:empty { display: none; }
+.expense-preview .warn { color: var(--color-red); }
 .app-feedback {
   position: fixed; z-index: 6; right: var(--space-xl); bottom: var(--space-xl); max-width: 320px;
   padding: 11px 14px; color: var(--color-rail-ink); background: var(--color-sidebar); border: 1px solid var(--color-rail-line);
@@ -3668,7 +3682,10 @@ function entryForm(view, type, expense) {
   const defaultDate = !view.demo ? (view.date > data.trip.end ? data.trip.end : view.date) : view.ledgerDate || (view.phase === "live" ? date : [...expenses].map(row => row.date).sort().at(-1) ?? view.day.date);
   const categories = view.demo ? expenseCategories(finance) : ["Food", "Transit", "Shopping", "Stay", "Sights", "Other"];
   if (expense?.category && !categories.includes(expense.category)) categories.push(expense.category);
-  return `<form id="expense-form" class="form-grid">
+  // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
+  const splitMode = !expense || expense.shareA === 0.5 ? "even" : "percent";
+  const rateValue = expense && expense.currency !== "SGD" && expense.rate > 0 ? Number(expense.rate) : "";
+  return `<form id="expense-form" class="form-grid" data-split="${splitMode}">
     ${view.demo ? "" : '<p class="wide">Saves to the shared wallet for both travellers.</p>'}
     <label class="field wide">Merchant<input name="merchant" maxlength="90" value="${esc(expense?.merchant ?? "")}" required></label>
     <label class="field">Amount<input name="amount" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" value="${esc(expense?.amount ?? "")}" required></label>
@@ -3676,10 +3693,21 @@ function entryForm(view, type, expense) {
     ${select("payer", "Paid by", people, expense?.payer ?? people[0][0])}
     ${select("category", "Category", categories.map(name => [name, name]), expense?.category ?? categories[0])}
     <label class="field">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(data.trip.start)}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
-    <details class="wide expense-extra"><summary>Custom split &amp; actual SGD charge</summary><div class="entry-options">
-      <label class="field">${esc(people[0][1])} share (%)<input name="share" type="number" inputmode="numeric" min="0" max="100" step="any" value="${esc(expense ? Number((expense.shareA * 100).toFixed(8)) : 50)}" required></label>
+    <label class="field expense-rate"><span>Bank rate <small data-rate-unit>per S$1</small></span><input name="rate" type="number" inputmode="decimal" min="0.0001" max="1000000" step="any" placeholder="Optional" value="${esc(rateValue)}"></label>
+    <fieldset class="wide expense-split"><legend>Split</legend>
+      <div class="split-modes" role="radiogroup">${[["even", "Even"], ["amount", "By amount"], ["percent", "By %"]].map(([mode, label]) =>
+        `<label><input type="radio" name="split" value="${mode}"${mode === splitMode ? " checked" : ""}>${label}</label>`).join("")}</div>
+      <div class="split-fields split-amount">
+        <label class="field">${esc(people[0][1])}’s part<input name="partA" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label class="field">${esc(people[1][1])}’s part<input name="partB" type="number" inputmode="decimal" min="0" step="any"></label></div>
+      <div class="split-fields split-percent">
+        <label class="field">${esc(people[0][1])} share (%)<input name="share" type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(expense ? Number((expense.shareA * 100).toFixed(8)) : 50)}"></label></div>
+    </fieldset>
+    <details class="wide expense-extra"><summary>Items &amp; actual SGD charge</summary><div class="entry-options">
+      <label class="field wide">Items<input name="items" maxlength="200" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
       <label class="field">Actual SGD charge<input name="bank" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" placeholder="Optional" value="${esc(expense?.bankSgd ?? "")}"></label>
     </div></details>
+    <output class="wide expense-preview" data-expense-preview aria-live="polite"></output>
     ${expense ? '<button type="button" class="text-button" data-ask-void>Remove from wallet</button>' : ""}
     ${feedback}${actions(expense ? "Save changes" : "Save expense")}</form>`;
 }
@@ -3965,6 +3993,8 @@ const entryBody = document.querySelector("#entry-body");
 const appFeedback = document.querySelector("#app-feedback");
 const storageKey = "japan-os-demo-v1";
 const demo = !usingLiveSource;
+// The live app saves to the shared sheet, so the demo note only shows in demo mode.
+entryDialog.querySelector(".entry-note").hidden = !demo;
 const get = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 };
@@ -4681,6 +4711,7 @@ main.addEventListener("click", event => {
     entryOpener = "expense";
     document.querySelector("#entry-title").textContent = "Edit expense";
     entryBody.innerHTML = entryForm(viewState(), "expense", editingExpense);
+    updateExpenseForm(entryBody.querySelector("#expense-form"));
     entryDialog.showModal();
     entryBody.querySelector("input")?.focus();
     return;
@@ -4691,6 +4722,7 @@ main.addEventListener("click", event => {
     entryOpener = button.dataset.compose;
     document.querySelector("#entry-title").textContent = entryOpener === "expense" ? "Add expense" : "Add memory";
     entryBody.innerHTML = entryForm(viewState(), entryOpener);
+    updateExpenseForm(entryBody.querySelector("#expense-form"));
     entryDialog.showModal();
     entryBody.querySelector("input")?.focus();
     return;
@@ -4771,6 +4803,77 @@ entryDialog.addEventListener("close", () => {
   (trigger || main.querySelector(`[data-compose="${entryOpener}"]`))?.focus({ preventScroll: true });
   entryBody.replaceChildren();
 });
+// The expense form: split (even, by each person's part, or by percent), the optional bank rate and a live SGD preview.
+const decimalsOf = currency => currency === "JPY" ? 0 : 2;
+const roundTo = (n, places) => Math.round((n + Number.EPSILON) * 10 ** places) / 10 ** places;
+// Rate for a date when none is typed: the FX Rates row on or before it for JPY, else the current rate (as the script does).
+function defaultRate(currency, date) {
+  if (currency === "SGD") return null;
+  if (currency === "JPY") {
+    const fx = [...(data.finance.fx ?? [])].filter(row => row.date <= date && row.rate > 0).sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (fx) return fx.rate;
+  }
+  return currentRate(data.finance, currency)?.rate ?? null;
+}
+function readExpenseForm(form) {
+  const values = Object.fromEntries(new FormData(form));
+  const amount = values.amount === "" ? NaN : +values.amount, currency = values.currency;
+  const places = decimalsOf(currency);
+  const typedRate = currency !== "SGD" && values.rate !== "" && values.rate !== undefined ? +values.rate : null;
+  const bankSgd = values.bank ? +values.bank : null;
+  const mode = values.split || "even";
+  let shareA = 0.5, splitError = "";
+  if (mode === "percent") {
+    shareA = values.share === "" ? NaN : +values.share / 100;
+    if (!(shareA >= 0 && shareA <= 1)) splitError = "Enter a share from 0 to 100%.";
+  } else if (mode === "amount") {
+    const a = values.partA === "" ? NaN : +values.partA, b = values.partB === "" ? NaN : +values.partB;
+    if (!(a >= 0) || !(b >= 0)) splitError = "Enter both parts of the bill.";
+    else if (Number.isFinite(amount) && Math.abs(a + b - amount) > (places ? 0.005 : 0.5)) {
+      splitError = `The parts add up to ${money(a + b, currency)}, but the bill is ${money(amount, currency)}.`;
+    } else shareA = amount > 0 ? a / amount : NaN;
+    if (!splitError && !(shareA >= 0 && shareA <= 1)) splitError = "Check the parts of the bill.";
+  }
+  if (Number.isFinite(shareA)) shareA = Math.round(shareA * 1e8) / 1e8; // keeps 1/3 tidy in the sheet
+  const rate = typedRate ?? defaultRate(currency, values.date);
+  const sgd = bankSgd ?? (currency === "SGD" ? amount : rate > 0 ? amount / rate : NaN);
+  return { values, amount, currency, typedRate, bankSgd, shareA, splitError, rate, sgd,
+    rateError: typedRate !== null && !(typedRate > 0 && typedRate <= 1e6) ? "Enter the bank rate as a positive number, or leave it empty." : "" };
+}
+function updateExpenseForm(form, changed) {
+  if (!form || form.id !== "expense-form" || removingExpense) return;
+  const field = name => form.elements[name];
+  if (!field("split")) return; // the Remove form
+  const currency = field("currency").value;
+  form.dataset.currency = currency;
+  form.dataset.split = form.querySelector('[name="split"]:checked')?.value ?? "even";
+  form.querySelector("[data-rate-unit]").textContent = `${currency === "CNY" ? "CN¥" : "¥"} per S$1`;
+  const amount = +field("amount").value, places = decimalsOf(currency);
+  const other = { partA: "partB", partB: "partA" };
+  if (form.dataset.split === "amount") {
+    // Typing one person's part fills in the other's; a new bill total keeps the first person's part.
+    const from = other[changed] ? changed : field("partA").value !== "" ? "partA" : field("partB").value !== "" ? "partB" : null;
+    if (from && field("amount").value !== "" && field(from).value !== "") {
+      field(other[from]).value = String(Math.max(0, roundTo(amount - +field(from).value, places)));
+    } else if (!from && changed === "split" && field("amount").value !== "") {
+      // Switching to By amount starts from the current percent split.
+      const share = Number.isFinite(+field("share").value) ? +field("share").value / 100 : 0.5;
+      field("partA").value = String(roundTo(amount * share, places));
+      field("partB").value = String(roundTo(amount - +field("partA").value, places));
+    }
+  }
+  const read = readExpenseForm(form);
+  const preview = form.querySelector("[data-expense-preview]");
+  const [a, b] = data.trip.travellers;
+  if (!(read.amount > 0)) { preview.textContent = ""; return; }
+  if (read.splitError || read.rateError) { preview.innerHTML = `<span class="warn">${esc(read.splitError || read.rateError)}</span>`; return; }
+  if (!Number.isFinite(read.sgd)) { preview.innerHTML = '<span class="warn">No exchange rate. Enter the bank rate or the actual SGD charge.</span>'; return; }
+  const total = roundTo(read.sgd, 2), mine = roundTo(total * read.shareA, 2);
+  const source = read.currency === "SGD" ? "" : read.bankSgd !== null ? " · actual charge" : read.typedRate !== null ? " · your bank rate" : ` · about, at ${roundTo(read.rate, 3)}`;
+  preview.textContent = `${read.currency === "SGD" ? "" : "≈ "}${money(total)} · ${a.name} ${money(mine)}, ${b.name} ${money(roundTo(total - mine, 2))}${source}`;
+}
+entryDialog.addEventListener("input", event => updateExpenseForm(event.target.form, event.target.name));
+entryDialog.addEventListener("change", event => updateExpenseForm(event.target.form, event.target.name));
 entryDialog.addEventListener("submit", async event => {
   event.preventDefault();
   if (expenseSaving) return;
@@ -4789,18 +4892,22 @@ entryDialog.addEventListener("submit", async event => {
     announce("Memory saved.", "#" + recordRoute("journal", row.id));
   }
   if (form.id === "expense-form") {
-    const feedback = form.querySelector("output");
-    const rate = values.currency === "CNY" ? currentRate(data.finance, "CNY")?.rate :
-      [...data.finance.fx].filter(row => row.date <= values.date).sort((a, b) => b.date.localeCompare(a.date))[0]?.rate;
+    const feedback = form.querySelector(".form-feedback");
+    const read = removingExpense ? null : readExpenseForm(form);
+    const rate = read?.rate;
     if (!removingExpense && (!values.merchant.trim() || (values.currency === "JPY" && !Number.isInteger(+values.amount)))) {
       feedback.textContent = "Enter a merchant and use whole yen for JPY.";
+      return;
+    }
+    if (read && (read.splitError || read.rateError)) {
+      feedback.textContent = read.splitError || read.rateError;
       return;
     }
     if (!demo) {
       if (!appCapabilities.expense) return;
       const payload = removingExpense ? {} : { date: values.date, merchant: values.merchant, category: values.category,
-        currency: values.currency, amount: +values.amount, payer: values.payer, shareA: +values.share / 100,
-        bankSgd: values.bank ? +values.bank : null };
+        currency: values.currency, amount: +values.amount, payer: values.payer, shareA: read.shareA,
+        bankSgd: read.bankSgd, rate: read.typedRate, items: values.items.trim() };
       const fingerprint = JSON.stringify(payload);
       if (!form.dataset.requestId || form.dataset.expenseFingerprint !== fingerprint) {
         form.dataset.requestId = crypto.randomUUID();
@@ -4854,8 +4961,8 @@ entryDialog.addEventListener("submit", async event => {
       return;
     }
     const row = { id: crypto.randomUUID(), date: values.date, merchant: values.merchant.trim(), category: values.category,
-      currency: values.currency, amount: +values.amount, payer: values.payer, shareA: +values.share / 100,
-      rate, bankSgd: values.bank ? +values.bank : null };
+      currency: values.currency, amount: +values.amount, payer: values.payer, shareA: read.shareA,
+      rate, bankSgd: read.bankSgd, ...(values.items.trim() ? { items: values.items.trim() } : {}) };
     const duplicate = [...data.finance.expenses, ...localData.expenses].some(item =>
       ["date", "merchant", "currency", "amount", "payer"].every(key =>
         String(item[key]).toLowerCase() === String(row[key]).toLowerCase()));
