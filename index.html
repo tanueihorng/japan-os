@@ -3690,16 +3690,26 @@ const spendIcon = name => [[/food|din|eat|drink|meal|snack|caf/i, "food"], [/tra
   [/sight|attract|ticket|activit/i, "ticket"], [/shop|gift|souvenir/i, "bag"]].find(([words]) => words.test(name))?.[1] ?? "wallet";
 const spentSgd = row => row.amountSgd ?? inSgd(row) ?? 0;
 
+// Expenses may be dated up to a year before the trip (bookings, tickets); the script refuses anything earlier.
+const expenseEarliestDate = start => `${+start.slice(0, 4) - 1}${start.slice(4)}`;
+// Spending before the trip shows as one "Before" column; selecting it shows all of those days.
+const LEDGER_BEFORE = "before";
+const ledgerLabel = (day, options) => day === LEDGER_BEFORE ? "Before the trip" : niceDate(day, options);
+const onLedgerDay = (row, day, start) => day === LEDGER_BEFORE ? row.date < start : row.date === day;
+
 // Every trip day as a column. Tapping one shows that day's categories and transactions.
 function spendingDays(view, perDay) {
-  const spent = new Map(view.finance.daily.map(row => [row.date, row.amountSgd]));
-  const dates = [...new Set([...view.data.days.map(day => day.date), ...view.finance.daily.filter(row => row.amountSgd > 0).map(row => row.date)])].sort();
+  const start = view.data.trip.start;
+  const spent = new Map(view.finance.daily.filter(row => row.date >= start).map(row => [row.date, row.amountSgd]));
+  const before = view.finance.daily.filter(row => row.date < start).reduce((sum, row) => sum + row.amountSgd, 0);
+  if (before > 0) spent.set(LEDGER_BEFORE, before);
+  const dates = [...(before > 0 ? [LEDGER_BEFORE] : []), ...[...new Set([...view.data.days.map(day => day.date), ...view.finance.daily.filter(row => row.amountSgd > 0 && row.date >= start).map(row => row.date)])].sort()];
   const max = Math.max(perDay, ...dates.map(day => spent.get(day) ?? 0), 1);
   return `<div class="wa-days" role="group" aria-label="Spending by day" style="--n:${dates.length}">
     ${perDay ? `<i class="wa-line" style="--at:${perDay / max}"><span>${whole(perDay)} a day</span></i>` : ""}
     ${dates.map((day, i) => `<button type="button" data-spending-day="${esc(day)}" aria-pressed="${view.ledgerDate === day}" ${day === view.date ? 'aria-current="date"' : ""}
-      aria-label="${niceDate(day)}, ${money(spent.get(day) ?? 0)}"><i style="--h:${Math.max(0, spent.get(day) ?? 0) / max}"></i><span>${+day.slice(8)}</span>
-      <small>${!i || day.slice(5, 7) !== dates[i - 1].slice(5, 7) ? niceDate(day).match(/[A-Z][a-z]{2}$/)?.[0] ?? "" : ""}</small></button>`).join("")}</div>`;
+      aria-label="${ledgerLabel(day)}, ${money(spent.get(day) ?? 0)}"><i style="--h:${Math.max(0, spent.get(day) ?? 0) / max}"></i><span>${day === LEDGER_BEFORE ? "Pre" : +day.slice(8)}</span>
+      <small>${day !== LEDGER_BEFORE && (!i || dates[i - 1] === LEDGER_BEFORE || day.slice(5, 7) !== dates[i - 1].slice(5, 7)) ? niceDate(day).match(/[A-Z][a-z]{2}$/)?.[0] ?? "" : ""}</small></button>`).join("")}</div>`;
 }
 
 function wallet(view) {
@@ -3729,16 +3739,16 @@ function wallet(view) {
     <p class="wa-more">${Math.abs(gap) < .5 ? "You've paid the same" : `${esc(personName((gap > 0 ? first : second).id))} paid ${whole(Math.abs(gap))} more`}</p>
     <p class="wa-owe">${owed ? `<span>${esc(owed[1])}</span><strong>${esc(owed[2])}</strong>` : `<span>${finance.balanceA === 0 ? "Nobody owes anything" : esc(settlementText(view))}</span>`}</p></section>`;
 
-  const onDay = expenses.filter(row => !ledgerDate || row.date === ledgerDate);
+  const onDay = expenses.filter(row => !ledgerDate || onLedgerDay(row, ledgerDate, data.trip.start));
   const amountOf = row => !ledgerDate ? row.amountSgd : onDay.filter(item => item.category === row.category).reduce((sum, item) => sum + spentSgd(item), 0);
   const kinds = finance.categories.filter(row => row.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd).map(row => [row.category, amountOf(row)]);
   const total = ledgerDate ? onDay.reduce((sum, row) => sum + spentSgd(row), 0) : finance.totalSgd, most = Math.max(1, ...kinds.map(([, amount]) => amount));
-  const spending = `<section class="wa-card"><h2>${ledgerDate ? `Spent on ${niceDate(ledgerDate)}` : "Where the money went"}</h2>
+  const spending = `<section class="wa-card"><h2>${ledgerDate ? `Spent ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : "Where the money went"}</h2>
     <p class="wa-total"><strong>${whole(total)}</strong></p>
     <div class="wa-kinds" role="group" aria-label="Spending by category">${kinds.map(([name, amount]) => `<button type="button" data-spending-category="${esc(name)}" aria-pressed="${ledgerCategory === name}"
       aria-label="${esc(name)}, ${money(amount)}. Show transactions">${gi(spendIcon(name))}<span>${esc(name)}</span><b>${whole(amount)}</b>
       <i><i style="width:${Math.max(0, amount) / most * 100}%"></i></i></button>`).join("")}</div>
-    <div class="wa-day"><h3>${ledgerDate ? `${niceDate(ledgerDate, { weekday: "short", day: "numeric", month: "short" })} · ${whole(total)}` : "Day by day"}</h3>
+    <div class="wa-day"><h3>${ledgerDate ? `${ledgerLabel(ledgerDate, { weekday: "short", day: "numeric", month: "short" })} · ${whole(total)}` : "Day by day"}</h3>
       ${ledgerDate ? '<button type="button" data-spending-day="">All days</button>' : ""}</div>
     ${spendingDays(view, budgetSgd ? budgetSgd / data.days.length : 0)}</section>`;
 
@@ -3752,7 +3762,7 @@ function wallet(view) {
   const ledger = `<section class="wa-card wa-ledger" id="wallet-ledger" tabindex="-1"><div class="wa-head"><h2>Transactions</h2>
       ${demo && view.localExpenseCount ? '<button type="button" class="text-button" data-reset-wallet>Reset demo additions</button>' : ""}</div>
     <label class="wa-search">${icon("search")}<input type="search" id="ledger-search" placeholder="Search" aria-label="Search transactions"></label>
-    <div class="wa-chips">${ledgerDate ? `<button type="button" data-spending-day="" aria-label="Show all days">${niceDate(ledgerDate)}${icon("close")}</button>` : ""}
+    <div class="wa-chips">${ledgerDate ? `<button type="button" data-spending-day="" aria-label="Show all days">${ledgerLabel(ledgerDate)}${icon("close")}</button>` : ""}
       ${ledgerCategory ? `<button type="button" data-spending-category="" aria-label="Show all categories">${esc(ledgerCategory)}${icon("close")}</button>` : ""}</div>
     <span id="ledger-count" class="sr-only" role="status"></span>
     ${[...new Set(rows.map(row => row.date))].map(day => `<div data-ledger-day><h3>${niceDate(day)}</h3><ul>${rows.filter(row => row.date === day).map(row =>
@@ -3906,7 +3916,7 @@ function entryForm(view, type, expense) {
   }
   const { expenses } = data.finance;
   const people = data.trip.travellers.map(person => [person.id, person.name]);
-  const defaultDate = !view.demo ? (view.date > data.trip.end ? data.trip.end : view.date) : view.ledgerDate || (view.phase === "live" ? date : [...expenses].map(row => row.date).sort().at(-1) ?? view.day.date);
+  const defaultDate = !view.demo ? (view.date > data.trip.end ? data.trip.end : view.date) : (view.ledgerDate !== LEDGER_BEFORE && view.ledgerDate) || (view.phase === "live" ? date : [...expenses].map(row => row.date).sort().at(-1) ?? view.day.date);
   const categories = view.demo ? expenseCategories(finance) : ["Food", "Transit", "Shopping", "Stay", "Sights", "Other"];
   if (expense?.category && !categories.includes(expense.category)) categories.push(expense.category);
   // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
@@ -3919,7 +3929,7 @@ function entryForm(view, type, expense) {
     ${select("currency", "Currency", [["JPY", "JPY"], ["CNY", "CNY"], ["SGD", "SGD"]], expense?.currency ?? view.here?.currency ?? "JPY")}
     ${select("payer", "Paid by", people, expense?.payer ?? people[0][0])}
     ${select("category", "Category", categories.map(name => [name, name]), expense?.category ?? categories[0])}
-    <label class="field">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(data.trip.start)}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
+    <label class="field">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
     <label class="field expense-rate"><span>Bank rate <small data-rate-unit>per S$1</small></span><input name="rate" type="number" inputmode="decimal" min="0.0001" max="1000000" step="any" placeholder="Optional" value="${esc(rateValue)}"></label>
     <fieldset class="wide expense-split"><legend>Split</legend>
       <div class="split-modes" role="radiogroup">${[["even", "Even"], ["amount", "By amount"], ["percent", "By %"]].map(([mode, label]) =>
@@ -4515,7 +4525,7 @@ function viewState() {
   const currentPlace = placeOn(data.trip.destinations, date);
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
-    date, phase, time, expenseEnabled: Boolean(appCapabilities.expense) && today >= data.trip.start, // spending starts with the trip
+    date, phase, time, expenseEnabled: Boolean(appCapabilities.expense), // bookings paid before the trip count too
     preview: preview !== "auto", day, finance, demo, here,
     // Rejected plans stay in the sheet as history but never show in the app.
     data: { ...data, finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
@@ -5160,7 +5170,7 @@ entryDialog.addEventListener("submit", async event => {
         if (adding && result.error === "busy") { queueHere(); void sendOutbox(); return; }
         if (!result.id) throw new Error({
           busy: "Someone else is saving right now. Try again in a few seconds.",
-          expense_date: "Choose a trip date that is today or earlier.",
+          expense_date: "Choose a date that is today or earlier, no more than a year before the trip.",
           expense_rate: "The exchange rate is unavailable. Enter the actual SGD charge.",
           locked: "Open your personal Japan OS link and try again.",
           invalid_expense: "Check the amount, currency, date, and split.",
