@@ -1445,6 +1445,7 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .fuji-cell em { font-style: normal; font-size: .86rem; }
 .fuji-card footer { display: grid; gap: 6px; padding: 0 8px; } .fuji-card footer .muse { font-size: .82rem; color: var(--color-muted); }
 .fuji-links { display: flex; flex-wrap: wrap; gap: 2px 16px; } .fuji-links .text-link { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; }
+.fuji-home { margin-bottom: 14px; }
 .date-tab { position: relative; } .fuji-chip { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 9px; font: 700 .66rem/1 var(--font-ui); font-style: normal; color: #fff; background: var(--fj-c, #6e8fc9); }
 .fuji-chip.is-good { --fj-c: #2f9e6e; } .fuji-chip.is-fair { --fj-c: #d79a2b; } .fuji-chip.is-poor { --fj-c: #c8594f; }
 /* Motion: clouds drift, Hakone's onsen steams, Fuji blinks now and then. Still for people who ask for less motion. */
@@ -1753,7 +1754,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.36.0";</script>
+  <script>window.__APP_VERSION__ = "1.36.2";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -1968,6 +1969,12 @@ const isFuji = row => /^\s*(?:\[\s*fuji\s*\]|\[\s*info\s*\]\s*fuji\b)/i.test(Str
 
 const FUJI_SITE = "https://isfujivisible.com/";
 const FUJI_CAMS = { north: [["Chureito cam", "chureito-live-cam"], ["Kawaguchiko cam", "kawaguchiko-live-cam"]], south: [["Lake Ashi cam", "ashinko-live-cam"]] };
+const fujiSide = (place = "") => /hakone|lake ashi|gotemba|mishima/i.test(place) ? "south" :
+  /kawaguchiko|chureito/i.test(place) ? "north" : undefined;
+const fujiLinks = side => ({
+  url: `${FUJI_SITE}mt-fuji-weather?view=${side}`,
+  cams: FUJI_CAMS[side].map(([label, path]) => [label, FUJI_SITE + path]),
+});
 
 // "8 Visible", "8/10 Visible", "Visible (8)" → { score: 8, label: "Visible" }
 const fujiPart = text => {
@@ -1982,10 +1989,11 @@ function fujiForecast(row, place = "") {
   const detail = String(row.detail ?? ""), title = String(row.title ?? "");
   const line = name => detail.match(new RegExp(`^\\s*(?:[-•]\\s*)?${name}\\s*[:：]\\s*(.+)$`, "im"))?.[1];
   const inTitle = name => title.match(new RegExp(`${name}\\s*[:：]?\\s*([^·|;]+)`, "i"))?.[1];
-  const sideText = (line("side") ?? detail.match(/\b(north|south)\b/i)?.[1] ?? (/hakone|ashi|gotemba|mishima/i.test(place) ? "south" : "north")).toLowerCase();
+  const sideText = (line("side") ?? detail.match(/\b(north|south)\b/i)?.[1] ?? fujiSide(place) ?? "north").toLowerCase();
   const side = /south/.test(sideText) ? "south" : "north";
-  return { row, side, morning: fujiPart(line("morning") ?? inTitle("morning")), afternoon: fujiPart(line("afternoon") ?? inTitle("afternoon")),
-    url: row.url || `${FUJI_SITE}mt-fuji-weather?view=${side}`, cams: FUJI_CAMS[side].map(([label, path]) => [label, FUJI_SITE + path]) };
+  const links = fujiLinks(side);
+  return { ...links, row, side, morning: fujiPart(line("morning") ?? inTitle("morning")), afternoon: fujiPart(line("afternoon") ?? inTitle("afternoon")),
+    url: row.url || links.url };
 }
 
 const fujiTone = score => score >= 7 ? "good" : score >= 4 ? "fair" : "poor";
@@ -3976,8 +3984,20 @@ const settlementText = (view) => {
  * count (also on the app icon), and the full list stays on the Trip Intelligence screen. ---------- */
 /* ---------- Fuji visibility (v1.35): Muse's [Fuji] rows, drawn by fuji.js. ---------- */
 const fujiFor = (data, date) => {
+  const place = data.days.find(day => day.date === date)?.place;
   const row = data.advisories.find(item => item.status !== "Resolved" && item.date === date && isFuji(item));
-  return row && fujiForecast(row, data.days.find(day => day.date === date)?.place);
+  if (row) return fujiForecast(row, place);
+  const side = fujiSide(place);
+  return side ? { side, ...fujiLinks(side) } : undefined;
+};
+const fujiHome = ({ data }) => {
+  const dates = data.days.filter(day => fujiSide(day.place));
+  if (!dates.length) return "";
+  return `<div class="fuji-home">${section("Mt Fuji forecast", `<div class="journey-body">
+    <div class="fuji-links">${external(fujiLinks("north").url, "Kawaguchiko forecast", "link")}
+    ${external(fujiLinks("south").url, "Hakone forecast", "link")}</div>
+    <nav class="fuji-links" aria-label="Fuji itinerary dates">${dates.map(day => link(dayPath(day.date), niceDate(day.date))).join("")}</nav>
+    </div>`)}</div>`;
 };
 let fujiCount = 0;
 // The card on a Fuji day: an animated scene for the morning or the afternoon (tap a score to switch), Muse's check time,
@@ -3985,7 +4005,7 @@ let fujiCount = 0;
 function fujiCard(view, date, heading = "") {
   const fuji = fujiFor(view.data, date);
   if (!fuji) return "";
-  const at = checkedAt(fuji.row), id = `fj${++fujiCount}`;
+  const at = fuji.row && checkedAt(fuji.row), id = `fj${++fujiCount}`;
   const pm = date === view.date && minutes(view.time) >= 12 * 60;
   const half = (key, name) => {
     const part = fuji[key];
@@ -3996,9 +4016,9 @@ function fujiCard(view, date, heading = "") {
   return `<section class="fuji-card fj-${fuji.side}" aria-label="Mt Fuji visibility">
     <div class="fj-stage">${["morning", "afternoon"].map(key => `<div class="fj-view fj-${key}">${fujiScene({ score: fuji[key]?.score, half: key, side: fuji.side, id: `${id}${key[0]}` })}</div>`).join("")}
       <span class="fj-title"><small>${esc(heading || "Mt Fuji")} · ${fuji.side === "south" ? "Hakone side" : "Kawaguchiko side"}</small>
-      <strong>${esc(fujiVerdict(fuji) || "Fuji forecast")}</strong></span><span class="fuji-jp" lang="ja" aria-hidden="true">富士山</span></div>
+      <strong>${esc(fujiVerdict(fuji) || "Trip-date scores pending")}</strong></span><span class="fuji-jp" lang="ja" aria-hidden="true">富士山</span></div>
     <div class="fuji-cells" role="radiogroup" aria-label="Show">${half("morning", "Morning")}${half("afternoon", "Afternoon")}</div>
-    <footer><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse${at ? ` checked ${esc(at[1])}` : ""} · isfujivisible.com</span>
+    <footer><span class="muse">${fuji.row ? `<i class="muse-face" aria-hidden="true"></i>Muse${at ? ` checked ${esc(at[1])}` : ""} · ` : ""}isfujivisible.com</span>
     <span class="fuji-links">${external(fuji.url, "Forecast", "link")}${fuji.cams.map(([label, href]) => external(href, label)).join("")}</span></footer></section>`;
 }
 // A small score chip for the day strip: the better of the two halves.
@@ -4166,7 +4186,7 @@ function liveDashboard(view) {
     </section>
     ${nowCard(view, day, plan.activities, leave)}
     ${warned ? news : ""}
-    ${fujiCard(view, date, "Today") || (hour >= 15 && nextBase ? fujiCard(view, nextBase.date, "Tomorrow") : "")}
+    ${fujiCard(view, date, "Today") || (hour >= 15 && nextBase ? fujiCard(view, nextBase.date, "Tomorrow") : "") || fujiHome(view)}
     ${ticket && ticket.row.date > date ? ticketCard(ticket, { view }) : ""}
     <div class="actions" aria-label="Trip actions">
       ${action(`#intel`, "flag", 3, "Trip Intelligence", unread ? `<b class="count">${unread}</b>` : "")}
@@ -4318,6 +4338,7 @@ function preDashboard(view) {
       ${action("#tasks", "check", 4, "Checklist")}
       ${action("#wallet", "wallet", 2, "Wallet")}
     </div>
+    ${fujiHome(view)}
     ${updates.length ? `<section class="dash-sec"><div class="ch"><h2>Trip Intelligence</h2><span class="ch-meta"><span class="muse"><i class="muse-face" aria-hidden="true"></i>Muse</span>${link("intel", "All")}</span></div>
       <div class="updates">${updates.map(row => updateCard(row, view, !seen.includes(row.id))).join("")}</div></section>`
       : `<p class="all-clear glass">${gi("check", 1, "sm")}<span><b>All clear</b><small>Nothing new yet. Muse posts briefs and alerts here.</small></span></p>`}
@@ -4406,6 +4427,7 @@ function overview(view) {
       ${phase === "post" ? navButton("journal", "Journal", "book") : phase === "pre" ? navButton("tasks", "Checklist", "check") : stay ? navButton(recordRoute("weather", stay.id), "Weather", "sun") : ""}
       ${(demo || view.expenseEnabled) && phase === "live" ? composeButton("expense", "Log expense") : ""}
     </div>
+    ${phase === "post" ? "" : fujiHome(view)}
     ${`<div class="feature-grid" data-phase="${phase}"><section class="hero">
       <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em>/g, "")}">${headline}</h1>
       <p class="hero-destinations">${heroDetail}</p>${phase === "pre" ? navButton(planRoute, "Open itinerary", "calendar") : ""}</div>
