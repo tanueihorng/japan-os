@@ -354,6 +354,7 @@ td small { display: block; color: var(--color-muted); }
 .hours div { display: grid; padding: var(--space-sm); }
 .hours span { color: var(--color-muted); font-size: .83rem; }
 
+@keyframes sheet-up { from { opacity: 0; transform: translateY(calc(-100% + 24px)); } to { opacity: 1; transform: translateY(-100%); } }
 @keyframes search-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
 .search-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); padding: var(--space-lg); }
 .search-head h2 { font-size: 2rem; }
@@ -503,17 +504,35 @@ td small { display: block; color: var(--color-muted); }
 #quick-entry .form-actions { justify-content: end; border-top: 1px solid var(--color-line); padding-top: var(--space-md); }
 #quick-entry .form-actions .text-button { min-height: 44px; padding-inline: var(--space-sm); }
 .entry-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
-.expense-split { display: grid; gap: var(--space-sm); min-width: 0; margin: 0; padding: 0; border: 0; }
-.expense-split legend { padding: 0; margin-bottom: 4px; color: var(--color-muted); font-size: .86rem; font-weight: 500; }
-.split-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; border: 1px solid var(--color-line); border-radius: var(--radius-sm); }
-.split-modes label { position: relative; display: grid; place-items: center; min-height: 38px; border-radius: calc(var(--radius-sm) - 2px); font-size: .9rem; cursor: pointer; }
-.split-modes input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.split-modes label:has(input:checked) { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
-.split-modes label:has(input:focus-visible) { outline: 2px solid var(--color-red); outline-offset: 2px; }
-.split-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+/* Add / edit expense (v1.32): amount first, one-tap choices, a sticky bar with the SGD preview and Save. */
+.ef { gap: 14px var(--space-md); padding-top: 4px; padding-bottom: 0 !important; }
+.ef fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ef legend { padding: 0; margin-bottom: 4px; color: var(--color-muted); font-size: .86rem; font-weight: 500; }
+.ef-amount { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm); align-items: end; }
+.ef-amount input { font-size: 1.6rem !important; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.ef-amount .ef-pick legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; border: 1px solid var(--color-line); border-radius: 14px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.seg label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 0 10px; border-radius: 11px; font-size: .92rem; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+.seg label:has(input:checked) { background: var(--color-ink); color: var(--color-bg); font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--color-red); outline-offset: 1px; }
+.ef-currency .seg label { min-height: 48px; }
+.ef-amount input { min-height: 56px !important; }
+.ef-currency .seg label { padding: 0 8px; font-size: .85rem; }
+.ef-chips .seg { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.split-fields { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); margin-top: var(--space-sm); }
 #expense-form[data-split="amount"] .split-amount, #expense-form[data-split="percent"] .split-percent { display: grid; }
 #expense-form[data-currency="SGD"] .expense-rate { visibility: hidden; }
-.expense-rate small { font-weight: 400; }
+.ef-date input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; width: 100%; text-align: left; }
+.ef-date input::-webkit-date-and-time-value { text-align: left; }
+.ef .field { white-space: nowrap; }
+.ef .field input { text-overflow: ellipsis; }
+.ef-remove { justify-self: start; color: var(--color-red); }
+.ef-bar { position: sticky; bottom: 0; z-index: 1; display: grid !important; gap: 6px; margin: 0 calc(-1 * var(--space-lg)); padding: 10px var(--space-lg) max(10px, env(safe-area-inset-bottom)) !important;
+  background: var(--glass-strong, var(--color-panel)); border-top: 1px solid var(--color-line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+#quick-entry.has-keyboard .ef-bar { padding-bottom: 10px !important; }
+.ef-buttons { display: flex; justify-content: end; align-items: center; gap: var(--space-sm); }
+.ef-buttons .button { min-height: 46px; padding-inline: 22px; }
 .expense-preview { color: var(--color-ink); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .expense-preview:empty { display: none; }
 .expense-preview .warn { color: var(--color-red); }
@@ -553,7 +572,17 @@ td small { display: block; color: var(--color-muted); }
   .field :is(input,select,textarea) { font-size: 16px; }
   .task-progress { padding-inline: 14px; }
   .app-feedback { inset: auto 14px calc(69px + env(safe-area-inset-bottom)); max-width: none; }
-  #quick-entry { margin: auto auto 0; width: 100%; max-height: calc(100dvh - 12px); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  /* A bottom sheet on the visible part of the screen (app.js fitEntrySheet sets --vv-top and --vv-h from visualViewport):
+     with the keyboard up it sits right above it, the fields scroll inside, and the Save bar stays in view. */
+  #quick-entry { inset: auto 0 auto 0; top: calc(var(--vv-top, 0px) + var(--vv-h, 100dvh)); transform: translateY(-100%);
+    margin: 0; width: 100%; max-width: 100%; max-height: calc(var(--vv-h, 100dvh) - 10px); border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  #quick-entry[open] { display: flex; flex-direction: column; overflow: hidden; animation: sheet-up var(--dur-fast) var(--ease-out) both; }
+  #quick-entry.has-keyboard { border-radius: 22px 22px 0 0; box-shadow: none; }
+  #quick-entry .search-head { flex: none; padding-block: 14px 6px; }
+  #quick-entry .search-head h2 { font-size: 1.5rem; }
+  #quick-entry.has-keyboard .search-head { padding-block: 10px 2px; }
+  #quick-entry .entry-note { flex: none; }
+  #entry-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-padding: 8px 0 112px; }
   #quick-entry .form-actions { padding-bottom: max(0px, env(safe-area-inset-bottom)); }
 }
 @media (max-width: 374px) {
@@ -1482,7 +1511,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.31.1";</script>
+  <script>window.__APP_VERSION__ = "1.32.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3923,31 +3952,37 @@ function entryForm(view, type, expense) {
   // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
   const splitMode = !expense || expense.shareA === 0.5 ? "even" : "percent";
   const rateValue = expense && expense.currency !== "SGD" && expense.rate > 0 ? Number(expense.rate) : "";
-  return `<form id="expense-form" class="form-grid" data-split="${splitMode}">
-    ${view.demo ? "" : '<p class="wide">Saves to the shared wallet for both travellers.</p>'}
-    <label class="field wide">Merchant<input name="merchant" maxlength="90" value="${esc(expense?.merchant ?? "")}" required></label>
-    <label class="field">Amount<input name="amount" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" value="${esc(expense?.amount ?? "")}" required></label>
-    ${select("currency", "Currency", [["JPY", "JPY"], ["CNY", "CNY"], ["SGD", "SGD"]], expense?.currency ?? view.here?.currency ?? "JPY")}
-    ${select("payer", "Paid by", people, expense?.payer ?? people[0][0])}
-    ${select("category", "Category", categories.map(name => [name, name]), expense?.category ?? categories[0])}
-    <label class="field">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
-    <label class="field expense-rate"><span>Bank rate <small data-rate-unit>per S$1</small></span><input name="rate" type="number" inputmode="decimal" min="0.0001" max="1000000" step="any" placeholder="Optional" value="${esc(rateValue)}"></label>
+  // Segmented choices (currency, who paid, split) and category chips: one tap each, and no picker wheel over the form.
+  const pick = (name, label, choices, current, cls = "") => `<fieldset class="${cls === "ef-currency" ? "" : "wide "}ef-pick ${cls}"><legend>${label}</legend><div class="seg" role="radiogroup">${choices.map(([value, text]) =>
+    `<label><input type="radio" name="${name}" value="${esc(value)}"${value === current ? " checked" : ""}><span>${esc(text)}</span></label>`).join("")}</div></fieldset>`;
+  const currency = expense?.currency ?? view.here?.currency ?? "JPY";
+  const shortName = name => String(name).split(/\s+/)[0];
+  return `<form id="expense-form" class="form-grid ef" data-split="${splitMode}" data-currency="${esc(currency)}">
+    <div class="wide ef-amount">
+      <label class="field">Amount<input name="amount" type="number" inputmode="${currency === "JPY" ? "numeric" : "decimal"}" enterkeyhint="next" min="0.01" max="100000000" step="0.01" placeholder="0" value="${esc(expense?.amount ?? "")}" required></label>
+      ${pick("currency", "Currency", [["JPY", "¥ JPY"], ["CNY", "元 CNY"], ["SGD", "S$ SGD"]], currency, "ef-currency")}
+    </div>
+    <label class="field wide">Merchant<input name="merchant" maxlength="90" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Shop or place" value="${esc(expense?.merchant ?? "")}" required></label>
+    ${pick("payer", "Paid by", people.map(([id, name]) => [id, shortName(name)]), expense?.payer ?? people[0][0])}
+    ${pick("category", "Category", categories.map(name => [name, name]), expense?.category ?? categories[0], "ef-chips")}
     <fieldset class="wide expense-split"><legend>Split</legend>
-      <div class="split-modes" role="radiogroup">${[["even", "Even"], ["amount", "By amount"], ["percent", "By %"]].map(([mode, label]) =>
-        `<label><input type="radio" name="split" value="${mode}"${mode === splitMode ? " checked" : ""}>${label}</label>`).join("")}</div>
+      <div class="seg split-modes" role="radiogroup">${[["even", "Even"], ["amount", "By amount"], ["percent", "By %"]].map(([mode, label]) =>
+        `<label><input type="radio" name="split" value="${mode}"${mode === splitMode ? " checked" : ""}><span>${label}</span></label>`).join("")}</div>
       <div class="split-fields split-amount">
-        <label class="field">${esc(people[0][1])}’s part<input name="partA" type="number" inputmode="decimal" min="0" step="any"></label>
-        <label class="field">${esc(people[1][1])}’s part<input name="partB" type="number" inputmode="decimal" min="0" step="any"></label></div>
+        <label class="field">${esc(shortName(people[0][1]))}’s part<input name="partA" type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any"></label>
+        <label class="field">${esc(shortName(people[1][1]))}’s part<input name="partB" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any"></label></div>
       <div class="split-fields split-percent">
-        <label class="field">${esc(people[0][1])} share (%)<input name="share" type="number" inputmode="decimal" min="0" max="100" step="any" value="${esc(expense ? Number((expense.shareA * 100).toFixed(8)) : 50)}"></label></div>
+        <label class="field">${esc(shortName(people[0][1]))}’s share (%)<input name="share" type="number" inputmode="decimal" enterkeyhint="done" min="0" max="100" step="any" value="${esc(expense ? Number((expense.shareA * 100).toFixed(8)) : 50)}"></label></div>
     </fieldset>
-    <details class="wide expense-extra"><summary>Items &amp; actual SGD charge</summary><div class="entry-options">
-      <label class="field wide">Items<input name="items" maxlength="200" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
-      <label class="field">Actual SGD charge<input name="bank" type="number" inputmode="decimal" min="0.01" max="100000000" step="0.01" placeholder="Optional" value="${esc(expense?.bankSgd ?? "")}"></label>
+    <label class="field ef-date">Date<input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
+    <label class="field expense-rate">Bank rate<input name="rate" type="number" inputmode="decimal" enterkeyhint="done" min="0.0001" max="1000000" step="any" placeholder="¥ per S$1" data-rate-unit value="${esc(rateValue)}"></label>
+    <details class="wide expense-extra"${expense?.items || expense?.bankSgd ? " open" : ""}><summary>Items &amp; actual SGD charge</summary><div class="entry-options">
+      <label class="field wide">Items<input name="items" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
+      <label class="field wide">Actual SGD charge<input name="bank" type="number" inputmode="decimal" enterkeyhint="done" min="0.01" max="100000000" step="0.01" placeholder="Optional, from your card app" value="${esc(expense?.bankSgd ?? "")}"></label>
     </div></details>
-    <output class="wide expense-preview" data-expense-preview aria-live="polite"></output>
-    ${expense ? '<button type="button" class="text-button" data-ask-void>Remove from wallet</button>' : ""}
-    ${feedback}${actions(expense ? "Save changes" : "Save expense")}</form>`;
+    ${expense ? '<button type="button" class="text-button ef-remove" data-ask-void>Remove from wallet</button>' : ""}
+    <div class="form-actions ef-bar"><output class="expense-preview" data-expense-preview aria-live="polite"></output>${feedback}
+      <div class="ef-buttons"><button type="button" class="text-button" data-close-entry>Cancel</button><button class="button">${expense ? "Save changes" : "Save expense"}</button></div></div></form>`;
 }
 
 // More: every page that isn't in the bottom bar. app.js moves the display settings into #more-settings.
@@ -5085,7 +5120,8 @@ function updateExpenseForm(form, changed) {
   const currency = field("currency").value;
   form.dataset.currency = currency;
   form.dataset.split = form.querySelector('[name="split"]:checked')?.value ?? "even";
-  form.querySelector("[data-rate-unit]").textContent = `${currency === "CNY" ? "CN¥" : "¥"} per S$1`;
+  form.querySelector("[data-rate-unit]").placeholder = `${currency === "CNY" ? "CN¥" : "¥"} per S$1`;
+  field("amount").inputMode = currency === "JPY" ? "numeric" : "decimal"; // whole yen: no decimal point on the keypad
   const amount = +field("amount").value, places = decimalsOf(currency);
   const other = { partA: "partB", partB: "partA" };
   if (form.dataset.split === "amount") {
@@ -5107,9 +5143,35 @@ function updateExpenseForm(form, changed) {
   if (read.splitError || read.rateError) { preview.innerHTML = `<span class="warn">${esc(read.splitError || read.rateError)}</span>`; return; }
   if (!Number.isFinite(read.sgd)) { preview.innerHTML = '<span class="warn">No exchange rate. Enter the bank rate or the actual SGD charge.</span>'; return; }
   const total = roundTo(read.sgd, 2), mine = roundTo(total * read.shareA, 2);
-  const source = read.currency === "SGD" ? "" : read.bankSgd !== null ? " · actual charge" : read.typedRate !== null ? " · your bank rate" : ` · about, at ${roundTo(read.rate, 3)}`;
-  preview.textContent = `${read.currency === "SGD" ? "" : "≈ "}${money(total)} · ${a.name} ${money(mine)}, ${b.name} ${money(roundTo(total - mine, 2))}${source}`;
+  const source = read.currency === "SGD" ? "" : read.bankSgd !== null ? " · actual charge" : read.typedRate !== null ? " · bank rate" : ` · at ${roundTo(read.rate, 3)}`;
+  const first = name => String(name).split(/\s+/)[0];
+  preview.textContent = `${read.currency === "SGD" ? "" : "≈ "}${money(total)} · ${first(a.name)} ${money(mine)}, ${first(b.name)} ${money(roundTo(total - mine, 2))}${source}`;
 }
+// The entry sheet sits on the visible part of the screen: on a phone the keyboard shrinks the visual viewport but not
+// the layout one, so without this the keyboard covers the form and its Save button.
+const rootStyle = document.documentElement.style;
+function fitEntrySheet() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const keyboard = document.documentElement.clientHeight - vv.height - vv.offsetTop > 80;
+  rootStyle.setProperty("--vv-h", `${Math.round(vv.height)}px`);
+  rootStyle.setProperty("--vv-top", `${Math.round(Math.max(0, vv.offsetTop))}px`);
+  entryDialog.classList.toggle("has-keyboard", keyboard);
+  if (keyboard) keepFieldInView();
+}
+// The focused field goes to the middle of the sheet's scroll area, clear of the sticky Save bar.
+function keepFieldInView() {
+  const field = document.activeElement;
+  if (!entryDialog.open || !field?.matches?.("#entry-body :is(input, textarea)")) return;
+  const scroller = entryBody, box = scroller.getBoundingClientRect(), at = field.getBoundingClientRect();
+  const bar = scroller.querySelector(".ef-bar, .form-actions")?.getBoundingClientRect().height ?? 0;
+  if (at.top < box.top + 8 || at.bottom > box.bottom - bar - 8) {
+    scroller.scrollTo({ top: scroller.scrollTop + at.top - box.top - (box.height - bar - at.height) / 2, behavior: "smooth" });
+  }
+}
+if (window.visualViewport) for (const type of ["resize", "scroll"]) visualViewport.addEventListener(type, fitEntrySheet);
+fitEntrySheet();
+entryDialog.addEventListener("focusin", () => setTimeout(keepFieldInView, 60));
 entryDialog.addEventListener("input", event => updateExpenseForm(event.target.form, event.target.name));
 entryDialog.addEventListener("change", event => updateExpenseForm(event.target.form, event.target.name));
 entryDialog.addEventListener("submit", async event => {
