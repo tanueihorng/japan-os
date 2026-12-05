@@ -11,8 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="Japan OS">
   <title>Japan OS · Winter Journey</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- The map library is only needed by the route map, so it no longer holds up the first paint: app.js redraws the map when it arrives. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" async onload="window.dispatchEvent(new Event('leaflet-ready'))"></script>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Instrument+Serif&display=swap">
   <style>
@@ -4928,6 +4929,14 @@ if (!demo && window.__OFFLINE_SW__ && "serviceWorker" in navigator) {
   navigator.serviceWorker.register(window.__OFFLINE_SW__, { updateViaCache: "none" })
     .then(() => navigator.serviceWorker.ready).then(prepareBriefNotifications).catch(() => {});
 }
+// The map library loads without blocking the page (index.html), so draw the route map once it is here.
+addEventListener("leaflet-ready", () => { if (data && main.querySelector(".atlas-map:not(.is-live)")) mountAtlas(viewState()); });
+// A new release was cached in the background (sw.js): switch to it while the app is out of sight, not under the user.
+navigator.serviceWorker?.addEventListener("message", event => {
+  if (event.data?.type !== "japan-os-updated") return;
+  const swap = () => { if (document.visibilityState === "hidden") location.reload(); };
+  document.addEventListener("visibilitychange", swap);
+});
 restoreSnapshot();
 if (data) render();
 refresh();

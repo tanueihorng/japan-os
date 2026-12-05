@@ -1,29 +1,58 @@
-// Offline shell for the GitHub Pages app (B-09). Network first, so a new release shows as soon as the phone has
-// signal; the cached copy is used only when the network fails or takes longer than 4 s. Trip data is not cached
-// here: the app keeps the last snapshot itself, and the Apps Script feed and Tomo always go to the network.
+// Offline shell for the GitHub Pages app (B-09). Opens from the cached page at once and fetches the latest page in
+// the background; when a new release arrives the app switches to it the next time it is out of sight (app.js).
+// Trip data is not cached here: the app keeps the last snapshot itself, and the Apps Script feed and Tomo always go
+// to the network.
 const CACHE = "japan-os-shell-v1";
 const ART = ["./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp", "./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp"]; // ticket, hotel and place pictures, filled in by build_webapp.py
+// The pictures keep their file names between releases, so they live in a cache named after their content: a release
+// that changes a picture gets a new cache, and the pictures are not downloaded again on every view.
+const ART_CACHE = "japan-os-art-bd52954557"; // content hash filled in by build_webapp.py
 // The page itself and the map library: the first visit loads them before this worker exists, so fetch them on install.
 const PAGE = ["./", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 const STATIC_HOSTS = ["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "upload.wikimedia.org"];
+// Only the font stylesheet can change at the same address; everything else from these hosts is versioned or fixed.
+const REFRESHED_HOSTS = ["fonts.googleapis.com"];
 
 self.addEventListener("install", event => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then(cache => Promise.allSettled([...PAGE, ...ART].map(file => cache.add(file)))));
+  event.waitUntil(Promise.all([
+    caches.open(CACHE).then(cache => Promise.allSettled(PAGE.map(file => cache.add(file)))),
+    // Pictures cached by the older worker (v1.26.1 and before) sit in the shell cache: move them over once instead of
+    // downloading them again. After that the shell cache holds no pictures, so a changed picture is never reused.
+    Promise.all([caches.open(ART_CACHE), caches.open(CACHE)]).then(([art, shell]) => Promise.allSettled(ART.map(async file => {
+      const key = new URL(file, self.location).href;
+      const old = await shell.match(key);
+      if (old) await shell.delete(key);
+      if (await art.match(key)) return;
+      return old ? art.put(key, old) : art.add(key);
+    }))),
+  ]));
 });
 self.addEventListener("activate", event => event.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith("japan-os-shell-") && key !== CACHE).map(key => caches.delete(key))))
+  caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith("japan-os-shell-") && key !== CACHE) ||
+    (key.startsWith("japan-os-art-") && key !== ART_CACHE)).map(key => caches.delete(key))))
     .then(() => self.clients.claim()),
 ));
 
-function fromNetwork(request, key) {
+function fromNetwork(request, key, name = CACHE) {
   return fetch(request).then(response => {
     if (response.ok || response.type === "opaque") {
       const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(key, copy)).catch(() => {});
+      caches.open(name).then(cache => cache.put(key, copy)).catch(() => {});
     }
     return response;
   });
+}
+
+// Fetch the page in the background; if it changed, keep it and tell the open app that a new release is ready.
+async function refreshPage(key) {
+  const response = await fetch(key, { cache: "no-store", credentials: "same-origin" });
+  if (!response.ok) return;
+  const cache = await caches.open(CACHE);
+  const [fresh, old] = await Promise.all([response.clone().text(), cache.match(key).then(hit => hit ? hit.text() : "")]);
+  if (fresh === old) return;
+  await cache.put(key, response);
+  for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "japan-os-updated" });
 }
 
 self.addEventListener("fetch", event => {
@@ -35,11 +64,24 @@ self.addEventListener("fetch", event => {
   url.hash = "";
   if (shell && request.mode === "navigate") url.search = "";
   const key = url.href;
-  if (!shell || url.pathname.includes("/assets/")) {
-    // Libraries, fonts and pictures: cached copy first, refreshed in the background.
+  if (shell && url.pathname.includes("/assets/")) {
+    event.respondWith(caches.open(ART_CACHE).then(cache => cache.match(key)).then(hit => hit || fromNetwork(request, key, ART_CACHE)));
+    return;
+  }
+  if (!shell) {
+    // Libraries, fonts and photos: cached copy first; only the font stylesheet is refreshed in the background.
     event.respondWith(caches.match(key).then(hit => {
-      const update = fromNetwork(request, key).catch(() => hit);
-      return hit || update;
+      if (!hit) return fromNetwork(request, key);
+      if (REFRESHED_HOSTS.includes(url.hostname)) event.waitUntil(fromNetwork(request, key).catch(() => {}));
+      return hit;
+    }));
+    return;
+  }
+  if (request.mode === "navigate") {
+    event.respondWith(caches.match(key).then(hit => {
+      if (!hit) return fromNetwork(request, key).catch(() => Response.error());
+      event.waitUntil(refreshPage(key).catch(() => {}));
+      return hit;
     }));
     return;
   }
