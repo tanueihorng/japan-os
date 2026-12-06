@@ -1489,6 +1489,30 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 [data-theme="dark"] .plan-chip.is-b { color: var(--on-accent); }
 .day-cover > .plan-ab { position: absolute; top: clamp(16px, 2.6vw, 34px); right: clamp(16px, 2.6vw, 34px); } .day-cover.has-plans .date-label { padding-right: 84px; }
 
+/* Explore inside the day (explore.js): quiet chips under a stop, and one card of the day's picks. */
+.pl-stop > .ex-near { grid-column: 3 / -1; display: flex; flex-wrap: wrap; gap: 6px; width: auto; margin: -6px 0 12px; padding: 0; }
+.ex-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 11px 0 9px; border: 0; border-radius: 15px; color: var(--color-ink); background: color-mix(in srgb, var(--accent) 9%, var(--pl-card)); font: 450 .84rem/1 var(--font-body); cursor: pointer; }
+.ex-chip svg { width: 15px !important; height: 15px !important; color: var(--accent); }
+.pl-stop:has(.ex-near) { grid-template-rows: auto auto; }
+.ex-card .journey-body { display: grid; gap: 18px; padding-top: 14px; }
+.ex-group h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font: 500 .8rem/1.2 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+.ex-group h3 svg { width: 16px; height: 16px; color: var(--accent); }
+.ex-group ul { list-style: none; margin: 0; padding: 0; }
+.ex-group li + li { border-top: 1px solid var(--color-line); }
+.ex-group button { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; width: 100%; padding: 10px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ex-group b { font-weight: 500; font-size: 1rem; line-height: 1.3; } .ex-jp { font-size: .84rem; color: var(--color-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ex-group small { grid-column: 1 / -1; margin-top: 2px; font-size: .88rem; line-height: 1.4; color: var(--color-muted); }
+.ex-none { margin: 0; color: var(--color-muted); }
+.ex-kind { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; font: 500 .8rem/1.2 var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); } .ex-kind svg { width: 16px; height: 16px; color: var(--accent); }
+.ex-detail { margin: 12px 0 0; line-height: 1.5; }
+#place-sheet .record-actions { margin-top: 14px; } #place-sheet .record-actions:not(:has(a)) { display: none; }
+.ex-group button.has-photo { grid-template-columns: minmax(0, 1fr) 64px; column-gap: 12px; align-items: center; }
+.ex-text { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: baseline; min-width: 0; } .ex-group button:not(.has-photo) { display: block; } .ex-group button:not(.has-photo) .ex-text { width: 100%; }
+.ex-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.ex-photo { position: relative; margin: -6px 0 14px; } .ex-photo img { display: block; width: 100%; height: 200px; border-radius: 24px; object-fit: cover; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.ex-photo figcaption { position: absolute; right: 12px; bottom: 8px; padding: 2px 8px; border-radius: 10px; font-size: .7rem; color: #fff; background: rgb(0 0 0 / .4); }
+#place-sheet:has(.ex-photo) .pl-close { background: rgb(255 255 255 / .9); }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -1785,7 +1809,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.38.0";</script>
+  <script>window.__APP_VERSION__ = "1.39.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3714,7 +3738,123 @@ function nextTicket(view) {
     .sort((a, b) => (a.row.date + a.dep).localeCompare(b.row.date + b.dep))[0];
 }
 
+// ---- explore.js
+
+
+// Explore inside the day: local food, highlights, specialties and experiences from the Places tab.
+// A row with `date` (one or more YYYY-MM-DD, comma separated) shows on those days. A row without one shows on a day in
+// its region whose plan names something rare that the row also names (Asakusa, Shibuya, Uji), so new rows find their
+// day on their own. `near` (or the same words) puts a small chip under that stop in the timeline.
+const EXPLORE_KINDS = [["Eat", "Local food", "food"], ["See", "Highlights", "compass"], ["Buy", "Specialties", "bag"], ["Do", "Experiences", "sparkle"]];
+const exploreKind = kind => EXPLORE_KINDS.find(([id]) => id.toLowerCase() === String(kind ?? "").trim().toLowerCase()) ?? EXPLORE_KINDS[1];
+const REGION_ALIAS = { kawaguchiko: "fuji", hakone: "fuji", kobe: "osaka", nara: "kyoto", uji: "kyoto", kamakura: "tokyo" };
+const regionKey = text => { const key = String(text ?? "").trim().toLowerCase(); return REGION_ALIAS[key] ?? key; };
+// Only names count: capitalised words (Asakusa, Shibuya, Uji) and the day's food line, never plain English.
+const EXPLORE_STOP = new Set("the and with from for near into your you about after before then this that there its one two each both around best book bring check collect open giant new year eve christmas dec jan station town bridge park street shrine temple market line train bus hotel back last free keep take leave walk lunch dinner breakfast quick early night morning evening optional great".split(" "));
+
+// Plain letters, no accents, plural "s" dropped, and "Kinkaku-ji" also as "kinkakuji"; "X Line" is how you travel, not where.
+function exploreWords(text, namesOnly = false) {
+  const plain = String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(?:[A-Z][\w-]* )+Lines?\b/g, " ");
+  const words = plain.split(/[^A-Za-z0-9-]+/).filter(word => !namesOnly || /^[A-Z]/.test(word)).map(word => word.toLowerCase())
+    .flatMap(word => word.includes("-") ? [...word.split("-").filter(part => part.length > 3), word.replace(/-/g, "")] : [word]);
+  return new Set(words.filter(word => word.length >= 3 && !EXPLORE_STOP.has(word) && !/^\d+$/.test(word)).map(word => word.length > 4 ? word.replace(/s$/, "") : word));
+}
+const dayWords = (day, activities) => new Set([...exploreWords([day.place, day.title, day.notes, ...(day.stops ?? []).map(stop => stop.name), ...(activities ?? []).map(row => row.title)].join(" "), true),
+  ...exploreWords(day.food)]);
+const stopWords = row => exploreWords(`${row.title} ${row.text}`, true);
+
+// How many days name each word: a word on many days (Namba, the hotel's area) proves nothing.
+const spreadCache = new WeakMap();
+function wordSpread(days) {
+  if (spreadCache.has(days)) return spreadCache.get(days);
+  const spread = new Map();
+  for (const day of days) for (const word of dayWords(day, day.activities)) spread.set(word, (spread.get(word) ?? 0) + 1);
+  spreadCache.set(days, spread);
+  return spread;
+}
+const rare = (spread, word) => (spread.get(word) ?? 1) <= 2;
+const overlap = (spread, a, b) => [...a].filter(word => b.has(word) && rare(spread, word)).reduce((sum, word) => sum + 1 / (spread.get(word) ?? 1), 0);
+const placeWords = row => new Set([...exploreWords(row.title), ...exploreWords([row.detail, row.area, row.near].join(" "), true)]);
+const datesOf = row => String(row.date ?? "").match(/\d{4}-\d{2}-\d{2}/g) ?? [];
+
+// The picks for one day, best first.
+function dayPicks(view, day, activities) {
+  const { data } = view, places = data.places ?? [];
+  if (!places.length) return [];
+  const regions = new Set((data.trip.destinations ?? []).filter(place => day.date >= place.from && day.date <= place.to)
+    .flatMap(place => [regionKey(place.id), regionKey(place.name)]));
+  const spread = wordSpread(data.days), words = dayWords(day, activities);
+  return places.filter(row => !/^\s*removed\b/i.test(row.detail ?? "")).map(row => {
+    const dated = datesOf(row);
+    if (dated.length) return dated.includes(day.date) ? { row, score: 10 } : null;
+    if (!regions.has(regionKey(row.region))) return null;
+    const score = overlap(spread, placeWords(row), words);
+    return score >= 0.5 ? { row, score } : null;
+  }).filter(Boolean).sort((a, b) => b.score - a.score).map(pick => pick.row);
+}
+
+// Which stop each pick sits under: the stop its `near` names, else the stop sharing its rarest words.
+function picksByStop(view, picks, rows) {
+  const spread = wordSpread(view.data.days), out = new Map();
+  const stops = rows.map((row, i) => [i, row]).filter(([, row]) => row.kind === "stop");
+  for (const pick of picks) {
+    const near = String(pick.near ?? "").trim().toLowerCase();
+    let best = near ? stops.find(([, row]) => `${row.title} ${row.text}`.toLowerCase().includes(near)) : null;
+    if (!best && !near) {
+      const words = placeWords(pick);
+      best = stops.map(([i, row]) => [i, row, overlap(spread, words, stopWords(row))]).filter(([, , score]) => score >= 0.5)
+        .sort((a, b) => b[2] - a[2])[0];
+    }
+    // The stop is already this sight ("Sensoji" under Sensoji): no chip for it.
+    if (best && !overlap(spread, exploreWords(pick.title), exploreWords(best[1].title))) out.set(best[0], [...(out.get(best[0]) ?? []), pick]);
+  }
+  return out;
+}
+
+// A photo from the row's `photo` URL (https, or an app picture under ./assets/). Hidden if it fails to load.
+const photoOf = row => /^(https:\/\/|\.\/assets\/)\S+$/.test(String(row.photo ?? "").trim()) ? String(row.photo).trim() : "";
+const exploreImg = (row, cls) => photoOf(row) ? `<img class="${cls}" src="${esc(photoOf(row))}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : "";
+// Google Maps: a Maps link in `address` opens as is, else a search for the address or the Japanese name.
+const mapLink = row => /^https:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|maps\.google\.)/.test(String(row.address ?? "").trim())
+  ? String(row.address).trim() : mapUrl(row.address || [row.jp, row.title, row.area].filter(Boolean).join(" "));
+
+// Under a stop: one quiet line of small chips.
+const exploreChips = picks => picks?.length ? `<div class="ex-near">${picks.map(row => `<button type="button" class="ex-chip" data-sheet-explore="${esc(row.id)}">
+  ${icon(exploreKind(row.kind)[2])}<span>${esc(row.title)}</span></button>`).join("")}</div>` : "";
+
+// The day's Explore card: grouped by kind, one line each, the rest of the region a tap away.
+function exploreCard(view, day, picks) {
+  const { data } = view;
+  const regions = new Set((data.trip.destinations ?? []).filter(place => day.date >= place.from && day.date <= place.to).map(place => regionKey(place.id)));
+  const region = [...regions].find(key => (data.places ?? []).some(row => regionKey(row.region) === key));
+  const more = region ? (data.places ?? []).filter(row => regionKey(row.region) === region).length : 0;
+  if (!picks.length && !more) return "";
+  const city = region === "fuji" ? "Fuji & Hakone" : region ? region[0].toUpperCase() + region.slice(1) : "";
+  const groups = EXPLORE_KINDS.map(([kind, label, glyph]) => [label, glyph, picks.filter(row => exploreKind(row.kind)[0] === kind)]).filter(([, , list]) => list.length);
+  const item = row => `<li><button type="button" data-sheet-explore="${esc(row.id)}"${photoOf(row) ? ' class="has-photo"' : ""}><span class="ex-text"><b>${esc(row.title)}</b>${row.jp ? `<span class="ex-jp" lang="ja">${esc(row.jp)}</span>` : ""}
+    ${row.detail ? `<small>${esc(row.detail)}</small>` : ""}</span>${exploreImg(row, "ex-thumb")}</button></li>`;
+  const body = groups.map(([label, glyph, list]) => `<div class="ex-group"><h3>${icon(glyph)}${label}</h3><ul>${list.map(item).join("")}</ul></div>`).join("");
+  const link = more ? `<a class="text-link ex-all" href="#explore/${esc(region)}">All ${esc(city)}</a>` : "";
+  return `<section class="panel ex-card" id="day-explore" tabindex="-1"><header class="panel-head"><h2>Explore</h2>${link}</header>
+    <div class="journey-body">${body || `<p class="ex-none">Nothing picked for this day yet.</p>`}</div></section>`;
+}
+
+// The sheet for one pick.
+function exploreSheet(id, view) {
+  const row = (view.data.places ?? []).find(item => item.id === id);
+  if (!row) return "";
+  const [, label, glyph] = exploreKind(row.kind);
+  const facts = [["Area", row.area], ["Hours", row.hours], ["Price", row.price]].filter(([, value]) => value);
+  return `${photoOf(row) ? `<figure class="ex-photo">${exploreImg(row, "")}${row.photoCredit ? `<figcaption>${esc(row.photoCredit)}</figcaption>` : ""}</figure>` : ""}<p class="ex-kind">${icon(glyph)}${label}</p><h2>${esc(row.title)}</h2>${row.jp ? `<p class="pl-say" lang="ja">${esc(row.jp)}</p>` : ""}
+    ${row.detail ? `<p class="ex-detail">${esc(row.detail)}</p>` : ""}
+    ${facts.length ? `<dl class="pl-facts">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>` : ""}
+    ${row.tip ? `<p class="tip">${esc(row.tip)}</p>` : ""}
+    <div class="pl-acts"><a class="pl-main" target="_blank" rel="noopener noreferrer" href="${esc(mapLink(row))}">${icon("go")}Google Maps</a>${row.jp ? `<button type="button" class="pl-icon" data-copy="${esc(/^https:/.test(row.address ?? "") ? row.jp : row.address || row.jp)}" aria-label="Copy the Japanese name">${icon("copy")}</button>` : ""}</div>
+    <div class="record-actions">${external(row.menuUrl, "Menu")}${external(row.reservationUrl, "Reserve")}${external(row.priceUrl, "Price")}${external(row.url, "Details")}</div>`;
+}
+
 // ---- places.js
+
 
 
 
@@ -3830,8 +3970,10 @@ const arrow = (row, cls = "pl-go") => row.go ? `<a class="${cls}" target="_blank
 const localName = (text, cn) => text ? `<span class="pl-local" lang="${cn ? "zh-CN" : "ja"}">${esc(text)}</span>` : "";
 
 // The day in order. `ahead` (the home page) leaves out what's already done and what the card above shows.
-function dayFlow(view, day, activities, ahead = false) {
+// `picks` (the itinerary page) puts each Explore pick as a small chip under the stop it belongs to.
+function dayFlow(view, day, activities, ahead = false, picks = []) {
   const { rows, tonight } = dayRows(view, day, activities), today = view.phase === "live" && view.date === day.date;
+  const nearby = picksByStop(view, picks, rows);
   const next = today ? rows.findIndex(row => clock.test(row.time) && row.time >= view.time) : -1;
   const from = !ahead ? 0 : next < 0 ? rows.findLastIndex(row => row.kind === "ticket" || clock.test(row.time ?? "")) + 1 : next + 1;
   const list = rows.slice(from).map((row, i) => {
@@ -3840,7 +3982,7 @@ function dayFlow(view, day, activities, ahead = false) {
     const body = `<b>${esc(row.title)}</b>${localName(row.local, row.cn)}${row.detail ? `<span>${esc(row.detail)}</span>` : ""}`, open = tap(row);
     const state = `${old ? " old" : ""}${at === next ? " next" : ""}`, node = name => name ? `<i class="pl-node">${icon(name)}</i>` : "<i></i>";
     const ride = row.by ? `<li class="pl-stop pl-move${state}"><time>${esc(row.time)}</time>${node(/\bbus\b/i.test(row.by.text) ? "bus" : "train")}<div><span>${row.by.length ? `<b>${esc(row.by.length)}</b> ` : ""}${esc(row.by.text)}</span></div></li>` : "";
-    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}</li>`;
+    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at))}</li>`;
   }).join("");
   const bed = tonight && !(ahead && from >= rows.length) ? `<button type="button" class="pl-bed ${tonight.art}" data-sheet-stay="${esc(tonight.row.id)}"><i class="pl-art" aria-hidden="true"></i><span><b>${esc(tonight.row.title)}</b><small>Tonight in ${esc(tonight.city)}</small></span>${icon("next")}</button>` : "";
   return list || bed ? `${list ? `<ol class="pl-day">${list}</ol>` : ""}${bed}` : "";
@@ -3888,6 +4030,7 @@ function sheetFor(button, view) {
 }
 
 // ---- views.js
+
 
 
 
@@ -4523,6 +4666,7 @@ function itinerary(view) {
   const alternatives = data.contingencies.filter(plan => plan.date === day.date && plan.status !== "Active" && !planLetter(plan));
   const decision = data.decisions.find(row => row.date === day.date && alternatives.some(plan => plan.decisionId === row.id));
   const contingencyDetails = contingencyPanel(view, day, active);
+  const picks = dayPicks(view, day, activities);
   const alternativesTitle = decision ? esc(decision.title) : "Backup plans";
   const alternativesPanel = alternatives.length ? `<div id="day-alternatives" tabindex="-1">${section(alternativesTitle,
     `${decision?.detail ? `<div class="journey-body"><p class="tip">${esc(decision.detail)}</p></div>` : ""}
@@ -4552,15 +4696,16 @@ function itinerary(view) {
       ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
       ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
+      ${picks.length ? `<button type="button" class="button nav-button" data-jump="day-explore">${icon("compass")}Explore</button>` : ""}
       ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
     </div>
     ${fujiCard(view, day.date)}${museNotes(view, day.date)}
     <div class="main-grid"><div class="grid-side">
       ${decision ? alternativesPanel : ""}
-      ${section(pair ? `Plan ${planLetter(active) ?? "A"} timeline` : active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities) || empty("No activities scheduled.")}
+      ${section(pair ? `Plan ${planLetter(active) ?? "A"} timeline` : active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities, false, picks) || empty("No activities scheduled.")}
         ${active && !pair ? `<details><summary>${active.dayDetails ? esc(originalDay.title) : "Original itinerary"}</summary>${timeline(originalDay.activities)}</details>` : ""}
         ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
-      ${decision ? "" : alternativesPanel}${contingencyDetails}
+      ${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
     </div><div class="grid-side">
       ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${esc(day.move) || "—"}</dd>
       <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, pair ? "Timetable" : "Visitor guide"))}
@@ -5179,6 +5324,7 @@ async function updatePhoneWeather(destinations) {
 
 
 
+
 const main = document.querySelector("#main");
 const sync = document.querySelector("#sync");
 const phaseSelect = document.querySelector("#phase");
@@ -5357,7 +5503,7 @@ function selectTarget() {
   if (place) {
     region = place.region;
     placeKind = place.kind;
-  }
+  } else if (data?.places.some(row => row.region === id)) region = id;
 }
 
 function focusTarget(id) {
@@ -6027,9 +6173,9 @@ main.addEventListener("submit", event => event.preventDefault());
 const placeSheet = document.querySelector("#place-sheet"), sheetBody = placeSheet.querySelector("div");
 placeSheet.querySelector("button").innerHTML = icon("close");
 document.addEventListener("click", event => {
-  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket]");
+  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket],[data-sheet-explore]");
   if (opener && data) {
-    const html = sheetFor(opener, viewState());
+    const html = opener.dataset.sheetExplore ? exploreSheet(opener.dataset.sheetExplore, viewState()) : sheetFor(opener, viewState());
     if (!html) return;
     sheetBody.innerHTML = html;
     if (!placeSheet.open) placeSheet.showModal();
