@@ -1513,6 +1513,66 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .ex-photo figcaption { position: absolute; right: 12px; bottom: 8px; padding: 2px 8px; border-radius: 10px; font-size: .7rem; color: #fff; background: rgb(0 0 0 / .4); }
 #place-sheet:has(.ex-photo) .pl-close { background: rgb(255 255 255 / .9); }
 
+/* Tax-free claims (taxfree.js): a small receipt with a vermilion 免税 hanko. */
+.tx-card { --tx-red: #c8433a; --tx-green: #2f9e6e; position: relative; margin: 0 0 14px; padding: 16px 18px 0; border-radius: 26px; color: var(--color-ink); background: var(--pl-card); box-shadow: var(--shadow-d); overflow: hidden; }
+.wa .tx-card { margin: 0; }
+.tx-head { display: flex; align-items: center; gap: 12px; }
+.tx-head > span { display: grid; gap: 1px; min-width: 0; }
+.tx-head small { font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+.tx-head strong { font: var(--w-num) 1.28rem/1.2 var(--font-num); font-variant-numeric: tabular-nums; }
+.tx-head em { font-style: normal; font-size: .84rem; color: var(--color-muted); }
+.tx-stamp { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border: 1.6px solid var(--tx-red); border-radius: 9px; color: var(--tx-red);
+  align-content: center; gap: 2px; font: 600 .8rem/1 'Hiragino Mincho ProN', 'Hiragino Sans', serif; transform: rotate(-6deg); opacity: .9;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tx-red) 12%, transparent); }
+.tx-rules { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.tx-rules li { padding: 4px 10px; border-radius: 99px; font-size: .8rem; color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.tx-list { margin: 12px 0 0; padding: 0; list-style: none; }
+.tx-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px dashed color-mix(in srgb, var(--color-ink) 18%, transparent); }
+.tx-list li.is-under { opacity: .6; }
+.tx-shop, .tx-back { display: grid; gap: 1px; } .tx-back { text-align: right; }
+.tx-shop b { font-weight: 500; font-size: .95rem; } .tx-shop small, .tx-back small { font-size: .76rem; color: var(--color-muted); }
+.tx-back b { font: 500 .98rem/1.2 var(--font-num); font-variant-numeric: tabular-nums; color: var(--tx-green); }
+.tx-empty { margin: 12px 0 0; font-size: .86rem; color: var(--color-muted); }
+.tx-steps { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.tx-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.tx-steps i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 .74rem/1 var(--font-ui); font-style: normal; color: var(--pl-card); background: var(--color-ink); }
+.tx-steps li > span { display: grid; gap: 1px; } .tx-steps b { font-weight: 500; font-size: .93rem; } .tx-steps small { font-size: .8rem; color: var(--color-muted); }
+.tx-light { font-style: normal; display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+.tx-light::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.tx-light.is-green { color: var(--tx-green); } .tx-light.is-red { color: var(--tx-red); }
+.tx-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 14px -18px 0; padding: 11px 18px 13px; font-size: .76rem; color: var(--color-muted);
+  background: radial-gradient(circle at 7px -1px, transparent 5px, color-mix(in srgb, var(--color-ink) 4%, transparent) 5.5px) 0 0 / 14px 100% repeat-x; }
+.tx-foot a { color: var(--pl-main, var(--color-ink)); font-weight: 500; text-decoration: none; white-space: nowrap; }
+.tx-card { margin: 14px 0 0; } .tx-stamp { width: 38px; height: 42px; }
+.tx-more { margin: 10px 0 0; } .tx-more summary { cursor: pointer; font-size: .84rem; color: var(--color-muted); padding: 4px 0; }
+.tx-more .tx-list { margin-top: 4px; }
+.ef-tax[hidden] { display: none; }
+.ef-tax { grid-template-columns: minmax(0, 1fr) auto; cursor: pointer; }
+.ef-tax > span { display: grid; gap: 2px; } .ef-tax small { font-size: .78rem; font-weight: 400; color: var(--color-muted); } .ef-tax small:empty { display: none; }
+.ef-tax input { position: absolute; opacity: 0; width: 1px !important; height: 1px; pointer-events: none; }
+.ef-switch { position: relative; width: 46px; height: 28px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 16%, transparent); transition: background .2s; }
+.ef-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
+.ef-tax input:checked + .ef-switch { background: #2f9e6e; } .ef-tax input:checked + .ef-switch::after { transform: translateX(18px); }
+.ef-tax input:focus-visible + .ef-switch { outline: 2px solid var(--pl-main, #2f9e6e); outline-offset: 2px; }
+.tx-foot span { max-width: 70%; }
+.tx-tag { margin-left: 6px; padding: 1px 5px; border: 1px solid #c8433a; border-radius: 5px; font: 500 .68rem/1.3 "Hiragino Sans", sans-serif; font-style: normal; color: #c8433a; vertical-align: 1px; }
+.tx-people { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.tx-people li { display: flex; align-items: center; gap: 8px; font-size: .88rem; }
+.tx-people li > span { margin-left: auto; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.tx-people b { font-weight: 500; }
+.tx-av { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 .7rem/1 var(--font-ui); font-style: normal; color: #fff; background: #4a7fc1; }
+.tx-av-1 { background: #e0a85a; }
+.tx-list .tx-av { margin-right: 2px; } .tx-list li { justify-content: flex-start; } .tx-list .tx-back { margin-left: auto; }
+.tx-people .tx-todo { color: #c8433a; font-weight: 500; }
+.tx-chips { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.tx-chip { padding: 3px 8px; border-radius: 99px; font-size: .74rem; color: #c8433a; background: color-mix(in srgb, #c8433a 10%, transparent); }
+.tx-chip.is-done { color: #2f9e6e; background: color-mix(in srgb, #2f9e6e 12%, transparent); }
+.tx-vjw { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 0; padding: 11px 14px; border-radius: 14px; font-weight: 500; font-size: .92rem; text-decoration: none; color: #fff; background: var(--pl-main, #1d3fb8); }
+.tx-vjw span { font-size: .85em; opacity: .85; }
+.wa-scope { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); align-self: center; }
+.wa-scope button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 99px; font: 500 .86rem/1 var(--font-ui); color: var(--color-muted); background: none; cursor: pointer; }
+.wa-scope button[aria-pressed="true"] { color: var(--color-ink); background: var(--pl-card); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -1809,7 +1869,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.39.0";</script>
+  <script>window.__APP_VERSION__ = "1.40.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4029,7 +4089,132 @@ function sheetFor(button, view) {
     ${map(`${jp} ${address}`, cn)}<p class="pl-en">${esc(note)}</p>`;
 }
 
+// ---- taxfree.js
+/* Tax-free claims (Japan's refund system from 1 Nov 2026). Shops charge the full tax-inclusive price; the shop refunds the
+ * tax after Customs confirms the goods left Japan, at the airport on the way out. A claim is a JPY expense whose "What for"
+ * or items say tax-free / 免税. Purchases count per shop per day, and only from ¥5,000 before tax (¥5,500 with 10% tax).
+ * Sources: customs.go.jp/kaigairyoko/taxrefund.htm and taxrefund/vjw.html (KIX takes the kiosk or Visit Japan Web). */
+
+const TAG = /tax[\s-]?free|免税|tax refund/i;
+// The sheet tick arrives as true (a checkbox), or as "TRUE"/"FALSE" text if the cell was ever text-formatted.
+const taxTick = value => value === true || value === false ? value : /^(true|false)$/i.test(String(value ?? "")) ? /^true$/i.test(value) : undefined;
+const TAX_RULE_URL = "https://www.customs.go.jp/kaigairyoko/taxrefund.htm";
+const TAX_VJW_URL = "https://www.customs.go.jp/kaigairyoko/taxrefund/vjw.html";
+const VJW_URL = "https://vjw.digital.go.jp/";
+const shopName = merchant => String(merchant ?? "").replace(/\s*[(\[·,-]?\s*(tax[\s-]?free|免税|tax refund)\s*[)\]]?\s*/ig, " ").trim() || "Shop";
+
+// One claim per traveller per shop per day: each person shops on their own passport and gets their own refund.
+function taxClaims(expenses = []) {
+  const groups = new Map();
+  for (const row of expenses) {
+    if (row?.currency !== "JPY" || !Number.isFinite(row.amount) || row.void) continue;
+    // The Tax-free switch decides; rows from before it existed (or from Muse) can still say tax-free / 免税 in the text.
+    const tick = taxTick(row.taxFree);
+    if (tick === false || (tick !== true && !TAG.test(`${row.merchant ?? ""} ${row.items ?? ""}`))) continue;
+    const shop = shopName(row.merchant), key = `${row.date}|${row.payer}|${shop.toLowerCase()}`;
+    const claim = groups.get(key) ?? { date: row.date, shop, payer: row.payer, paid: 0, ids: [] };
+    claim.paid += row.amount; claim.ids.push(row.id); groups.set(key, claim);
+  }
+  return [...groups.values()].map(claim => {
+    const preTax = Math.round(claim.paid / 1.1), refund = claim.paid - preTax;
+    return { ...claim, preTax, refund, counts: preTax >= 5000 };
+  }).sort((a, b) => a.date.localeCompare(b.date) || a.shop.localeCompare(b.shop));
+}
+
+// Visit Japan Web, per traveller, from Tasks named "<first name>: … passport photo / landing permission seal".
+const firstName = name => String(name ?? "").trim().split(/\s+/)[0];
+function vjwSteps(data, complete = row => row.status === "Done") {
+  const people = data.trip?.travellers ?? [];
+  return people.map(person => {
+    const mine = (data.tasks ?? []).filter(row => new RegExp(`^${firstName(person.name)}\\s*:`, "i").test(row.title ?? "") && /visit japan web/i.test(row.title ?? ""));
+    const step = re => { const row = mine.find(item => re.test(item.title)); return row ? complete(row) : undefined; };
+    return { id: person.id, name: firstName(person.name), photo: step(/passport photo|facial/i), seal: step(/landing permission seal|landing seal/i) };
+  });
+}
+
+const departureDate = days => days.find(day => (day.activities ?? []).some(item => /tax-free customs|customs check/i.test(item.title ?? "")))?.date;
+const arrivalDate = days => days.find(day => (day.activities ?? []).some(item => /landing permission seal/i.test(item.title ?? "")))?.date;
+const mentions = day => (day?.activities ?? []).some(item => TAG.test(item.title ?? "") && !/landing permission seal/i.test(item.title ?? ""));
+
+const yen = amount => "¥" + Math.round(amount).toLocaleString("en-US");
+const shortDate = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const stamp = () => `<span class="tx-stamp" lang="ja" aria-hidden="true"><span>免</span><span>税</span></span>`;
+const avatar = (name, i) => `<i class="tx-av tx-av-${i}" aria-hidden="true">${(name || "?").slice(0, 1).toUpperCase()}</i>`;
+const vjwButton = (label = "Open Visit Japan Web") => `<a class="tx-vjw" href="${VJW_URL}" target="_blank" rel="noopener">${label}<span aria-hidden="true">↗</span></a>`;
+
+// Puts this phone's traveller first.
+const ordered = (people, me) => [...people].sort((a, b) => (b.id === me) - (a.id === me));
+
+function claimList(claims, people, esc, leaving) {
+  const who = id => people.findIndex(person => person.id === id);
+  return `<ol class="tx-list">${claims.map(claim => `<li class="${claim.counts ? "" : "is-under"}">
+    ${avatar(people[who(claim.payer)]?.name, who(claim.payer))}<span class="tx-shop"><b>${esc(claim.shop)}</b><small>${shortDate(claim.date)} · ${yen(claim.paid)} paid</small></span>
+    ${claim.counts ? `<span class="tx-back"><b>+${yen(claim.refund)}</b><small>${leaving ? "after Customs" : "est. back"}</small></span>`
+      : `<span class="tx-back"><small>Under ¥5,000<br>before tax</small></span>`}</li>`).join("")}</ol>`;
+}
+
+// Each person's estimated refund, and their Visit Japan Web state when it still needs doing.
+function peopleRow(people, claims, steps, kind) {
+  return `<ul class="tx-people">${people.map(person => {
+    const i = people.indexOf(person), mine = claims.filter(claim => claim.payer === person.id && claim.counts);
+    const back = mine.reduce((sum, claim) => sum + claim.refund, 0), vjw = steps.find(step => step.id === person.id) ?? {};
+    const todo = vjw.photo === false ? "Visit Japan Web not set up" : kind !== "arrive" && vjw.seal === false ? "Landing seal not scanned" : "";
+    return `<li>${avatar(person.name, i)}<b>${person.name}</b>${todo ? `<span class="tx-todo">${todo}</span>` : `<span>${mine.length ? `${yen(back)} · ${mine.length} ${mine.length === 1 ? "shop" : "shops"}` : "No claims yet"}</span>`}</li>`;
+  }).join("")}</ul>`;
+}
+
+// The card. kind "arrive" on landing day, "shop" on a shopping day, "leave" on the departure day, "wallet" in the Wallet.
+function taxCard({ data, esc, kind, date, me, complete }) {
+  const claims = taxClaims(data.finance?.expenses ?? []), steps = vjwSteps(data, complete);
+  const people = ordered((data.trip?.travellers ?? []).map(person => ({ id: person.id, name: firstName(person.name) })), me);
+  const counted = claims.filter(claim => claim.counts), back = counted.reduce((sum, claim) => sum + claim.refund, 0);
+  if (kind === "arrive") {
+    const row = person => { const step = steps.find(item => item.id === person.id) ?? {}, i = people.indexOf(person);
+      const chip = (done, label) => done === undefined ? "" : `<span class="tx-chip${done ? " is-done" : ""}">${done ? "✓ " : ""}${label}</span>`;
+      return `<li>${avatar(person.name, i)}<b>${person.name}</b><span class="tx-chips">${chip(step.photo, "Passport photo")}${chip(step.seal, "Landing seal")}</span></li>`; };
+    return `<section class="tx-card is-arrive" aria-label="Visit Japan Web, tax-free setup"><header class="tx-head">${stamp()}<span><small>After immigration · Visit Japan Web</small>
+      <strong>Scan your landing seal</strong><em>Tax-free → Landing permission seal details, on each phone</em></span></header>
+      <ul class="tx-people">${people.map(row).join("")}</ul>${vjwButton()}
+      <footer class="tx-foot"><span>Without it, shops can't scan your tax-free QR</span><a href="${TAX_RULE_URL}" target="_blank" rel="noopener">Customs rules</a></footer></section>`;
+  }
+  const leaving = kind === "leave", leaveOn = departureDate(data.days);
+  const today = claims.filter(claim => claim.date === date), others = claims.filter(claim => claim.date !== date);
+  const fold = (list, label) => list.length ? `<details class="tx-more"><summary>${label}</summary>${claimList(list, people, esc, leaving)}</details>` : "";
+  const head = `<header class="tx-head">${stamp()}<span><small>${leaving ? "Before bag drop · KIX" : "Tax-free claims"}</small>
+    <strong>${counted.length ? `About ${yen(back)} back` : leaving ? "Customs check" : "Pay full price, claim later"}</strong>
+    ${counted.length ? `<em>${counted.length} ${counted.length === 1 ? "shop" : "shops"}${leaveOn && !leaving ? ` · Customs ${shortDate(leaveOn)}` : ""}</em>` : ""}</span></header>`;
+  const rules = leaving
+    ? `<ol class="tx-steps">
+        <li><i>1</i><span><b>Each of you scans your passport</b><small>Tax Refund Kiosk, or Visit Japan Web on the lobby Wi-Fi</small></span></li>
+        <li><i>2</i><span><b>Read the result</b><small><em class="tx-light is-green">Green</em> done · <em class="tx-light is-red">Red</em> show the goods at Customs</small></span></li>
+        <li><i>3</i><span><b>Then drop your bags</b><small>The shops refund to the method you registered</small></span></li></ol>`
+    : `<ul class="tx-rules"><li>Show your tax-free QR or passport</li><li>Register a refund method</li><li>Keep it unused till KIX</li></ul>`;
+  const list = kind === "wallet" ? (claims.length ? claimList(claims, people, esc, false) : "")
+    : leaving ? fold(claims, `All claims · ${claims.length}`)
+    : `${today.length ? claimList(today, people, esc, false) : ""}${fold(others, today.length ? `Other days · ${others.length}` : `All claims · ${others.length}`)}`;
+  const empty = !claims.length ? `<p class="tx-empty">No claims yet. In Add expense, yen shopping of ¥5,500+ turns on <b>Tax-free</b> by itself.</p>` : "";
+  const foot = `<footer class="tx-foot"><span>Estimate: 10% tax; shops may keep a fee. ¥5,000+ before tax, per shop, per day</span>
+    <a href="${leaving ? TAX_VJW_URL : TAX_RULE_URL}" target="_blank" rel="noopener">${leaving ? "KIX help" : "Customs rules"}</a></footer>`;
+  return `<section class="tx-card is-${kind}" aria-label="Tax-free claims">${head}${peopleRow(people, claims, steps, kind)}${rules}${list}${empty}
+    ${vjwButton(leaving ? "Open Visit Japan Web" : "Tax-free QR in Visit Japan Web")}${foot}</section>`;
+}
+
+// Which card a day shows: landing-seal reminder (until both have done it), departure steps, or claims.
+function taxCardFor(view, date, esc) {
+  const { data } = view, day = data.days.find(item => item.date === date);
+  if (!day) return "";
+  const base = { data, esc, date, me: view.me, complete: view.complete };
+  if (arrivalDate(data.days) === date) {
+    const steps = vjwSteps(data, view.complete);
+    return steps.some(step => step.seal === false || step.photo === false) ? taxCard({ ...base, kind: "arrive" }) : "";
+  }
+  if (departureDate(data.days) === date) return taxCard({ ...base, kind: "leave" });
+  const claims = taxClaims(data.finance?.expenses ?? []);
+  return mentions(day) || claims.some(claim => claim.date === date) ? taxCard({ ...base, kind: "shop" }) : "";
+}
+
 // ---- views.js
+
 
 
 
@@ -4705,7 +4890,7 @@ function itinerary(view) {
       ${section(pair ? `Plan ${planLetter(active) ?? "A"} timeline` : active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities, false, picks) || empty("No activities scheduled.")}
         ${active && !pair ? `<details><summary>${active.dayDetails ? esc(originalDay.title) : "Original itinerary"}</summary>${timeline(originalDay.activities)}</details>` : ""}
         ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
-      ${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
+      ${taxCardFor(view, day.date, esc)}${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
     </div><div class="grid-side">
       ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${esc(day.move) || "—"}</dd>
       <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, pair ? "Timetable" : "Visitor guide"))}
@@ -4791,7 +4976,32 @@ function spendingDays(view, perDay) {
       <small>${day !== LEDGER_BEFORE && (!i || dates[i - 1] === LEDGER_BEFORE || day.slice(5, 7) !== dates[i - 1].slice(5, 7)) ? niceDate(day).match(/[A-Z][a-z]{2}$/)?.[0] ?? "" : ""}</small></button>`).join("")}</div>`;
 }
 
+// Together / Me (Wallet): "Me" is this phone's traveller. Each expense counts at that person's share of it, so shared
+// bills count by half (or their split) and personal buys in full. Who paid and the settlement stay as they are.
+const myShareOf = (row, me, travellers) => me === travellers[0]?.id ? row.shareA : 1 - row.shareA;
+function meFinance(view) {
+  const { data, me } = view, mine = [];
+  for (const row of data.finance.expenses) {
+    const share = myShareOf(row, me, data.trip.travellers), full = spentSgd(row), part = Math.round(full * share * 100) / 100;
+    if (part > 0) mine.push({ ...row, amountSgd: part, mineOf: share < 1 ? full : 0 });
+  }
+  const sum = rows => Math.round(rows.reduce((total, row) => total + row.amountSgd, 0) * 100) / 100;
+  const groups = (field) => [...new Set(mine.map(row => row[field]))].sort().map(key => ({ [field]: key, amountSgd: sum(mine.filter(row => row[field] === key)) }));
+  return { expenses: mine, finance: { ...view.finance, totalSgd: sum(mine), daily: groups("date"), categories: groups("category"),
+    personalSgd: sum(mine.filter(row => !row.mineOf)), sharedSgd: sum(mine.filter(row => row.mineOf)) } };
+}
+
 function wallet(view) {
+  const travellers = view.data.trip.travellers, meName = travellers.find(person => person.id === view.me)?.name;
+  const scope = view.walletScope === "me" && meName ? "me" : "together";
+  const scoped = scope === "me" ? meFinance(view) : null;
+  if (scoped) view = { ...view, finance: scoped.finance, data: { ...view.data, finance: { ...view.data.finance, expenses: scoped.expenses, budgetSgd: 0 } } };
+  const toggle = meName ? `<div class="seg wa-scope" role="group" aria-label="Whose spending">${[["together", "Together"], ["me", esc(String(meName).split(/\s+/)[0])]].map(([key, label]) =>
+    `<button type="button" data-wallet-scope="${key}" aria-pressed="${scope === key}">${label}</button>`).join("")}</div>` : "";
+  return walletBody(view, scope, toggle);
+}
+
+function walletBody(view, scope, toggle) {
   const { data, finance, demo, date, phase, ledgerDate, ledgerCategory } = view;
   const { expenses, budgetSgd } = data.finance;
   const local = COUNTRIES[view.here?.country] ?? COUNTRIES.JP;
@@ -4801,8 +5011,9 @@ function wallet(view) {
   const daysLeft = data.days.filter(day => day.date >= date).length;
   const over = finance.remainingSgd < 0;
 
-  const budget = `<section class="wa-budget" aria-label="Trip budget">${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}Add</button>` : ""}<span>${!budgetSgd ? "Spent so far" : over ? "Over budget by" : "Left to spend"}</span>
+  const budget = `<section class="wa-budget" aria-label="Trip budget">${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}Add</button>` : ""}<span>${scope === "me" ? "Your spending" : !budgetSgd ? "Spent so far" : over ? "Over budget by" : "Left to spend"}</span>
     <strong>${whole(budgetSgd ? Math.abs(finance.remainingSgd) : finance.totalSgd)}</strong>
+    ${scope === "me" ? `<dl><div><dt>Your share of shared</dt><dd>${whole(finance.sharedSgd)}</dd></div><div><dt>Personal</dt><dd>${whole(finance.personalSgd)}</dd></div></dl>` : ""}
     ${budgetSgd ? `<i class="wa-meter" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used"><i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>
     <dl><div><dt>Spent</dt><dd>${whole(finance.totalSgd)}</dd></div><div><dt>Budget</dt><dd>${whole(budgetSgd)}</dd></div>
       ${phase === "live" ? `<div><dt>Today</dt><dd>${whole(today)}</dd></div>` : ""}
@@ -4822,7 +5033,7 @@ function wallet(view) {
   const amountOf = row => !ledgerDate ? row.amountSgd : onDay.filter(item => item.category === row.category).reduce((sum, item) => sum + spentSgd(item), 0);
   const kinds = finance.categories.filter(row => row.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd).map(row => [row.category, amountOf(row)]);
   const total = ledgerDate ? onDay.reduce((sum, row) => sum + spentSgd(row), 0) : finance.totalSgd, most = Math.max(1, ...kinds.map(([, amount]) => amount));
-  const spending = `<section class="wa-card"><h2>${ledgerDate ? `Spent ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : "Where the money went"}</h2>
+  const spending = `<section class="wa-card"><h2>${ledgerDate ? `${scope === "me" ? "You spent" : "Spent"} ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : scope === "me" ? "Where your money went" : "Where the money went"}</h2>
     <p class="wa-total"><strong>${whole(total)}</strong></p>
     <div class="wa-kinds" role="group" aria-label="Spending by category">${kinds.map(([name, amount]) => `<button type="button" data-spending-category="${esc(name)}" aria-pressed="${ledgerCategory === name}"
       aria-label="${esc(name)}, ${money(amount)}. Show transactions">${gi(spendIcon(name))}<span>${esc(name)}</span><b>${whole(amount)}</b>
@@ -4845,10 +5056,10 @@ function wallet(view) {
       ${ledgerCategory ? `<button type="button" data-spending-category="" aria-label="Show all categories">${esc(ledgerCategory)}${icon("close")}</button>` : ""}</div>
     <span id="ledger-count" class="sr-only" role="status"></span>
     ${[...new Set(rows.map(row => row.date))].map(day => `<div data-ledger-day><h3>${niceDate(day)}</h3><ul>${rows.filter(row => row.date === day).map(row =>
-      `<li data-item="${esc(row.id)}" tabindex="-1">${gi(spendIcon(row.category))}<div><b>${esc(row.merchant)}</b><span>${esc(personName(row.payer))} paid<span class="sr-only"> ${esc(row.category)}</span></span>
+      `<li data-item="${esc(row.id)}" tabindex="-1">${gi(spendIcon(row.category))}<div><b>${esc(row.merchant)}${taxTick(row.taxFree) ? '<em class="tx-tag" lang="ja" title="Tax-free">免税</em>' : ""}</b><span>${esc(personName(row.payer))} paid<span class="sr-only"> ${esc(row.category)}</span></span>
         ${extraItems(row) ? `<span>${esc(row.items)}</span>` : ""}${external(row.receiptUrl, "Receipt")}
         ${!demo && view.expenseEnabled && row.revision ? `<button type="button" class="text-button" data-expense-edit="${esc(row.id)}" aria-label="Edit expense at ${esc(row.merchant)}">Edit</button>` : ""}</div>
-        <div><b>${money(spentSgd(row))}</b>${row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
+        <div><b>${money(spentSgd(row))}</b>${row.mineOf ? `<span>your part of ${row.currency === "SGD" ? money(row.mineOf) : money(row.amount, row.currency)}</span>` : row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
     <p id="ledger-empty" ${rows.length ? "hidden" : ""}>No transactions match.</p></section>`;
 
   // Expenses added with no signal, waiting on this phone (app.js sendOutbox). Not in the totals until they're sent.
@@ -4860,8 +5071,8 @@ function wallet(view) {
       <button type="button" class="text-button" data-outbox-remove="${esc(item.requestId)}" aria-label="Remove unsent expense at ${esc(item.payload.merchant)}">Remove</button></div>
       <div><b>${money(item.payload.amount, item.payload.currency)}</b></div></li>`).join("")}</ul></section>` : "";
   const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
-  return heading("Wallet", "") +
-    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${waiting}${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
+  return heading("Wallet", "", toggle) +
+    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${waiting}${taxClaims(expenses).length ? taxCard({ data, esc, kind: "wallet", me: view.me, complete: view.complete }) : ""}${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
 }
 
 function weather(view) {
@@ -5015,7 +5226,9 @@ function entryForm(view, type, expense) {
   const categories = view.demo ? expenseCategories(finance).map(name => ({ name, icon: "" })) : [...expenseCategoryList(data.finance)];
   if (expense?.category && !categories.some(c => c.name === expense.category)) categories.push({ name: expense.category, icon: "" });
   // Split: even, by each person's part of the bill (e.g. $30 and $20), or by percent. app.js turns it into shareA.
-  const splitMode = !expense || expense.shareA === 0.5 ? "even" : "percent";
+  const [travA, travB] = data.trip.travellers;
+  const personal = expense && ((expense.payer === travA.id && expense.shareA === 1) || (expense.payer === travB.id && expense.shareA === 0));
+  const splitMode = !expense || expense.shareA === 0.5 ? "even" : personal ? "solo" : "percent";
   const rateValue = expense && expense.currency !== "SGD" && expense.rate > 0 ? Number(expense.rate) : "";
   // Tap-to-pick choices (currency, who paid, category, split): one tap each, no picker wheel over the form.
   const radios = (name, choices, current) => choices.map(([value, inner]) =>
@@ -5035,7 +5248,7 @@ function entryForm(view, type, expense) {
     <fieldset class="wide ef-pick ef-catpick"><legend>Category${view.demo ? "" : '<button type="button" class="ef-edit-cats" data-edit-cats>Edit</button>'}</legend>
       <div class="ef-cats" role="radiogroup">${categoryTiles(categories, expense?.category ?? categories[0].name)}</div><div class="ef-catedit" data-cat-editor hidden></div></fieldset>
     <fieldset class="wide expense-split"><legend>Split</legend>
-      <div class="seg split-modes" role="radiogroup">${radios("split", [["even", "Even"], ["amount", "By amount"], ["percent", "By %"]], splitMode)}</div>
+      <div class="seg split-modes" role="radiogroup">${radios("split", [["even", "Even"], ["solo", "Personal"], ["amount", "By amount"], ["percent", "By %"]], splitMode)}</div>
       <div class="split-fields split-amount">
         <label class="field">${esc(shortName(people[0][1]))}’s part<input name="partA" type="number" inputmode="decimal" enterkeyhint="next" min="0" step="any"></label>
         <label class="field">${esc(shortName(people[1][1]))}’s part<input name="partB" type="number" inputmode="decimal" enterkeyhint="done" min="0" step="any"></label></div>
@@ -5045,6 +5258,8 @@ function entryForm(view, type, expense) {
     </fieldset>
     <div class="wide ef-details">
       <label class="ef-row ef-date"><span>📅 Date</span><input name="date" type="date" value="${esc(expense?.date ?? defaultDate)}" ${view.demo ? "" : `min="${esc(expenseEarliestDate(data.trip.start))}" max="${esc(view.date < data.trip.end ? view.date : data.trip.end)}"`} required></label>
+      <label class="ef-row ef-tax" data-tax-row${expense ? ' data-tax-touched=""' : ""}><span>🏷️ Tax-free<small data-tax-hint></small></span>
+        <input name="taxFree" type="checkbox" role="switch"${taxTick(expense?.taxFree) ? " checked" : ""} aria-describedby="ef-tax-hint"><i class="ef-switch" aria-hidden="true"></i></label>
       <label class="ef-row expense-rate"><span>🏦 Bank rate</span><input name="rate" type="number" inputmode="decimal" enterkeyhint="done" min="0.0001" max="1000000" step="any" placeholder="¥ per S$1" data-rate-unit value="${esc(rateValue)}"></label>
       <details class="expense-extra"${expense?.items || expense?.bankSgd ? " open" : ""}><summary><span>🧾 Items &amp; actual SGD charge</span></summary><div class="entry-options">
         <label class="field wide">Items<input name="items" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Optional, like ramen ×2, gyoza" value="${esc(expense?.items ?? "")}"></label>
@@ -5469,6 +5684,7 @@ async function toggleBrief() {
 let data, loadedAt, cachedPreview, error, lockedOut = false, loading, previousRoute, previousDay, fresh = false;
 let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
+let walletScope = (() => { try { return localStorage.getItem("japanOsWalletScope") || "together"; } catch { return "together"; } })();
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
 const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"]];
@@ -5643,7 +5859,7 @@ function viewState() {
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", plan: planChoice, weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
-    atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
+    atlasId, ledgerDate, ledgerCategory, walletScope, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
     contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: route === "intel" ? (openedSeen ??= seenUpdates()) : (openedSeen = null, seenUpdates()), homeMode: get("japan-os-home"),
   };
 }
@@ -6098,6 +6314,14 @@ main.addEventListener("click", event => {
     render(true);
     main.querySelectorAll("[data-atlas]")[controlIndex]?.focus({ preventScroll: true });
   }
+  if (button.dataset.walletScope) {
+    walletScope = button.dataset.walletScope;
+    try { localStorage.setItem("japanOsWalletScope", walletScope); } catch {}
+    ledgerDate = ledgerCategory = ledgerQuery = "";
+    render(true);
+    main.querySelector(`[data-wallet-scope="${walletScope}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if ("spendingDay" in button.dataset || "spendingCategory" in button.dataset) {
     const { spendingDay, spendingCategory } = button.dataset;
     if (spendingDay !== undefined) ledgerDate = ledgerDate === spendingDay ? "" : spendingDay;
@@ -6230,6 +6454,8 @@ function readExpenseForm(form) {
   if (mode === "percent") {
     shareA = values.share === "" ? NaN : +values.share / 100;
     if (!(shareA >= 0 && shareA <= 1)) splitError = "Enter a share from 0 to 100%.";
+  } else if (mode === "solo") {
+    shareA = values.payer === data.trip.travellers[0].id ? 1 : 0; // personal: all of it is the payer's
   } else if (mode === "amount") {
     const a = values.partA === "" ? NaN : +values.partA, b = values.partB === "" ? NaN : +values.partB;
     if (!(a >= 0) || !(b >= 0)) splitError = "Enter both parts of the bill.";
@@ -6243,6 +6469,24 @@ function readExpenseForm(form) {
   const sgd = bankSgd ?? (currency === "SGD" ? amount : rate > 0 ? amount / rate : NaN);
   return { values, amount, currency, typedRate, bankSgd, shareA, splitError, rate, sgd,
     rateError: typedRate !== null && !(typedRate > 0 && typedRate <= 1e6) ? "Enter the bank rate as a positive number, or leave it empty." : "" };
+}
+// Tax-free (Japan's refund system): the switch shows for yen only. It turns itself on for shopping of ¥5,500 or more
+// (¥5,000 before tax) and off below that, until someone flips it by hand; then their choice stays.
+const TAX_MIN = 5500;
+const shoppingLike = name => /shop|souvenir|gift|cloth|fashion|beauty|electronic/i.test(name ?? "");
+function taxSwitch(form, changed) {
+  const row = form.querySelector("[data-tax-row]");
+  if (!row) return;
+  const box = form.elements.taxFree, yen = form.elements.currency.value === "JPY", amount = +form.elements.amount.value || 0;
+  row.hidden = !yen;
+  if (changed === "taxFree") row.dataset.taxTouched = "";
+  if (!yen) return; // hidden; the payload sends taxFree only for yen
+  if (!("taxTouched" in row.dataset)) box.checked = amount >= TAX_MIN && shoppingLike(form.querySelector('[name="category"]:checked')?.value);
+  const hint = row.querySelector("[data-tax-hint]");
+  hint.id = "ef-tax-hint";
+  hint.textContent = !box.checked ? (amount >= TAX_MIN ? "Tick if the shop does tax-free" : "")
+    : amount >= TAX_MIN ? `About ¥${Math.round(amount / 11).toLocaleString("en-US")} back after KIX Customs`
+    : "Under ¥5,500. Counts if the same shop’s total that day is ¥5,500+";
 }
 function updateExpenseForm(form, changed) {
   if (!form || form.id !== "expense-form" || removingExpense) return;
@@ -6268,6 +6512,7 @@ function updateExpenseForm(form, changed) {
     }
   }
   form.querySelector("[data-cur-sym]").textContent = { JPY: "¥", CNY: "元", SGD: "S$" }[currency] ?? currency;
+  taxSwitch(form, changed);
   const read = readExpenseForm(form);
   const preview = form.querySelector("[data-expense-preview]"), sgdLine = form.querySelector("[data-expense-sgd]");
   const [a, b] = data.trip.travellers, first = name => esc(String(name).split(/\s+/)[0]);
@@ -6287,7 +6532,7 @@ function updateExpenseForm(form, changed) {
   const pct = Math.round(read.shareA * 1000) / 10;
   preview.innerHTML = `<div class="ef-bar-viz" aria-hidden="true"><i style="width:${pct}%"></i><i style="width:${100 - pct}%"></i></div>
     <div class="ef-parts"><span><b>${first(a.name)}</b>${money(mine)}</span><span><b>${first(b.name)}</b>${money(theirs)}</span></div>
-    <p class="ef-owes">${owed > 0 ? `${first(debtor)} owes ${first(creditor)} <strong>${money(owed)}</strong>` : `${first(creditor)} covers it all`}</p>`;
+    <p class="ef-owes">${form.dataset.split === "solo" ? `Just ${first(creditor)}’s, nothing to settle` : owed > 0 ? `${first(debtor)} owes ${first(creditor)} <strong>${money(owed)}</strong>` : `${first(creditor)} covers it all`}</p>`;
 }
 // The entry sheet sits on the visible part of the screen: on a phone the keyboard shrinks the visual viewport but not
 // the layout one, so without this the keyboard covers the form and its Save button.
@@ -6407,7 +6652,7 @@ entryDialog.addEventListener("submit", async event => {
       if (!appCapabilities.expense) return;
       const payload = removingExpense ? {} : { date: values.date, merchant: values.merchant, category: values.category,
         currency: values.currency, amount: +values.amount, payer: values.payer, shareA: read.shareA,
-        bankSgd: read.bankSgd, rate: read.typedRate, items: values.items.trim() };
+        bankSgd: read.bankSgd, rate: read.typedRate, items: values.items.trim(), taxFree: values.currency === "JPY" && values.taxFree === "on" };
       const fingerprint = JSON.stringify(payload);
       if (!form.dataset.requestId || form.dataset.expenseFingerprint !== fingerprint) {
         form.dataset.requestId = crypto.randomUUID();
@@ -6462,7 +6707,8 @@ entryDialog.addEventListener("submit", async event => {
     }
     const row = { id: crypto.randomUUID(), date: values.date, merchant: values.merchant.trim(), category: values.category,
       currency: values.currency, amount: +values.amount, payer: values.payer, shareA: read.shareA,
-      rate, bankSgd: read.bankSgd, ...(values.items.trim() ? { items: values.items.trim() } : {}) };
+      rate, bankSgd: read.bankSgd, ...(values.items.trim() ? { items: values.items.trim() } : {}),
+      ...(values.currency === "JPY" && values.taxFree === "on" ? { taxFree: true } : {}) };
     const duplicate = [...data.finance.expenses, ...localData.expenses].some(item =>
       ["date", "merchant", "currency", "amount", "payer"].every(key =>
         String(item[key]).toLowerCase() === String(row[key]).toLowerCase()));
