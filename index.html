@@ -695,6 +695,9 @@ td small { display: block; color: var(--color-muted); }
 /* Passcode changed mid-trip: the saved copy stays on screen with this note (app.js render) */
 .lock-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 16px; font-size: .9rem; color: var(--color-ink); background: color-mix(in srgb, var(--color-red) 10%, transparent); } .lock-note svg { width: 18px; height: 18px; color: var(--color-red); } .lock-note span { flex: 1 1 12rem; }
 
+.plan-selector { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 18px; }
+.plan-selector small { color: var(--color-muted); font-size: .78rem; }
+
 /* Liquid Glass layer · loads after styles.css · tuned for iPhone 17 Pro Max (440 × 956 pt) */
 :root {
   --radius-sm: 14px;
@@ -1754,7 +1757,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.36.6";</script>
+  <script>window.__APP_VERSION__ = "1.37.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3894,7 +3897,7 @@ const timeline = (activities, next = -1) => `<ol class="timeline">${activities.m
 const dayPath = date => `itinerary/${date}`;
 const navButton = (route, label, symbol = "") => `<a class="button nav-button" href="#${route}">${symbol ? icon(symbol) : ""}${label}</a>`;
 const statusForPlan = (view, active) => active?.status === "Active" ? "Selected plan" :
-  active ? (view.demo ? "Local contingency preview" : "Active contingency") : view.day.status;
+  active ? "Preview on this device" : view.day.status;
 
 function onMap(place) {
   const x = (place.lon - 134.6) / 6 * 100;
@@ -4439,6 +4442,13 @@ function itinerary(view) {
   const destination = placeOn(data.trip.destinations, day.date);
   const alternatives = data.contingencies.filter(plan => plan.date === day.date && plan.status !== "Active");
   const decision = data.decisions.find(row => row.date === day.date && alternatives.some(plan => plan.decisionId === row.id));
+  const planA = data.contingencies.find(plan => plan.date === day.date && plan.status === "Active" && plan.title.startsWith("Plan A ·"));
+  const planB = data.contingencies.find(plan => plan.date === day.date && plan.title.startsWith("Plan B ·"));
+  const planSwitch = planA && planB ? `<div class="plan-selector"><div class="home-switch" role="group" aria-label="Choose itinerary view">
+    <button type="button" data-day-plan="" aria-pressed="${!demoPlan || demoPlan === planA.id}">Plan A · Early torii</button>
+    <button type="button" data-day-plan="${esc(planB.id)}" aria-pressed="${demoPlan === planB.id}">Plan B · Breakfast</button></div>
+    <small>View on this device · the shared plan and train booking stay unchanged</small></div>` : "";
+  const contingencyDetails = active?.detail ? `<div id="day-contingency" tabindex="-1">${section("Contingency details", `<div class="journey-body"><p>${esc(active.detail)}</p></div>`)}</div>` : "";
   const alternativesTitle = decision ? esc(decision.title) : "Backup plans";
   const alternativesPanel = alternatives.length ? `<div id="day-alternatives" tabindex="-1">${section(alternativesTitle,
     `${decision?.detail ? `<div class="journey-body"><p class="tip">${esc(decision.detail)}</p></div>` : ""}
@@ -4467,18 +4477,19 @@ function itinerary(view) {
       ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
       ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
+      ${contingencyDetails ? `<button type="button" class="button nav-button" data-jump="day-contingency">Contingencies</button>` : ""}
       ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
     </div>
-    ${fujiCard(view, day.date)}${museNotes(view, day.date)}
+    ${planSwitch}${fujiCard(view, day.date)}${museNotes(view, day.date)}
     <div class="main-grid"><div class="grid-side">
       ${decision ? alternativesPanel : ""}
       ${section(active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities) || empty("No activities scheduled.")}
         ${active ? `<details><summary>${active.dayDetails ? esc(originalDay.title) : "Original itinerary"}</summary>${timeline(originalDay.activities)}</details>` : ""}
         ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
-      ${decision ? "" : alternativesPanel}
+      ${decision ? "" : alternativesPanel}${contingencyDetails}
     </div><div class="grid-side">
       ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${esc(day.move) || "—"}</dd>
-      <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, "Visitor guide") || link("intel", "Contingencies"))}
+      <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, contingencyDetails ? `<button type="button" class="text-button" data-jump="day-contingency">Contingency details</button>` : "")}
       ${destination ? journeyAtlas(view) : ""}</div></div>`;
 }
 
@@ -5118,6 +5129,7 @@ const set = (key, value) => {
 };
 const local = demo && get(storageKey) || {};
 const localData = { expenses: [], tasks: [], wishlist: [], journal: [], plan: "", ...local };
+let planView = get("japan-os-plan-view") || "";
 function save() { set(storageKey, localData); }
 
 let appCapabilities = {};
@@ -5408,7 +5420,7 @@ function viewState() {
     // Rejected plans stay in the sheet as history but never show in the app.
     data: { ...data, finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
-    demoPlan: demo ? localData.plan : "", weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
+    demoPlan: planView || (demo ? localData.plan : ""), weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
     atlasId, ledgerDate, ledgerCategory, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
     contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: route === "intel" ? (openedSeen ??= seenUpdates()) : (openedSeen = null, seenUpdates()), homeMode: get("japan-os-home"),
@@ -5804,6 +5816,14 @@ dock.addEventListener("dragstart", event => event.preventDefault());
 main.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
+  if (button.dataset.dayPlan !== undefined) {
+    planView = button.dataset.dayPlan;
+    set("japan-os-plan-view", planView);
+    render(true);
+    main.querySelector(`[data-day-plan="${CSS.escape(planView)}"]`)?.focus({ preventScroll: true });
+    announce(planView ? "Alternative shown on this device. The shared plan is unchanged." : "Shared plan shown.");
+    return;
+  }
   if (button.dataset.homeMode) {
     // Picking the layout the date would choose anyway goes back to automatic, so the 22 Dec switch still happens.
     const auto = homeLayout({ phase: viewState().phase });
