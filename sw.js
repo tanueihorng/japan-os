@@ -99,6 +99,17 @@ self.addEventListener("push", event => {
   let notice;
   try { notice = event.data?.json(); } catch {}
   const date = /^20\d\d-\d\d-\d\d$/.test(notice?.date) ? notice.date : "latest";
+  const list = notice?.checklist;
+  if (list && Array.isArray(list.items)) {
+    // Checklist reminder before the trip: what's left, most important first.
+    const items = list.items.slice(0, 3).map((item, i) => `${i + 1}. ${String(item).slice(0, 90)}`);
+    const more = list.count > items.length ? `\n+ ${list.count - items.length} more` : "";
+    event.waitUntil(self.registration.showNotification(`Checklist · ${list.count} left before the trip`, {
+      body: items.join("\n") + more, icon: "./apple-touch-icon.png", tag: "checklist",
+      data: { url: new URL("./#tasks", self.registration.scope).href },
+    }));
+    return;
+  }
   event.waitUntil(self.registration.showNotification("Japan OS", {
     body: notice?.alert ? `Muse found something that could affect your trip.${notice.brief ? " Your morning brief is ready too." : ""}` : "Your morning brief is ready.",
     icon: "./apple-touch-icon.png",
@@ -109,7 +120,7 @@ self.addEventListener("push", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const url = new URL("./#intel", self.registration.scope).href;
+  const url = event.notification.data?.url || new URL("./#intel", self.registration.scope).href;
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
     const opened = clients.find(client => client.url.startsWith(self.registration.scope));
     if (opened) {

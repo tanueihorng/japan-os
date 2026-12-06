@@ -1573,6 +1573,24 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .wa-scope button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 99px; font: 500 .86rem/1 var(--font-ui); color: var(--color-muted); background: none; cursor: pointer; }
 .wa-scope button[aria-pressed="true"] { color: var(--color-ink); background: var(--pl-card); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
 
+/* Wallet budget: forecast on the meter, pace line, and the inline budget editor (v1.41.0) */
+.wa-meter.has-fc { position: relative; } .wa-meter.has-fc > i { position: absolute; inset: 0 auto 0 0; }
+.wa-meter .fc { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--wa-a) 45%, transparent) 0 4px, color-mix(in srgb, var(--wa-a) 20%, transparent) 4px 8px); }
+.wa-budget dl.wa-mine { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); }
+.wa .wa-budget .wa-pace { margin: 14px 0 0; padding: 10px 12px; border-radius: 14px; font-size: .92rem; line-height: 1.4; background: color-mix(in srgb, var(--pl-card) 80%, transparent); }
+.wa-pace b { font-weight: 600; } .wa-pace.is-over { background: color-mix(in srgb, var(--c3, #d9534f) 14%, var(--pl-card)); } .wa-pace.is-tight { background: color-mix(in srgb, #e0a100 14%, var(--pl-card)); }
+.wa-bedit-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; min-height: 36px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); border-radius: 99px; background: var(--pl-card); color: var(--color-ink); font: 500 .88rem/1 var(--font-ui); cursor: pointer; }
+.wa-bedit-btn svg { width: 15px; height: 15px; }
+.wa-bform { margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--pl-card); }
+.wa-bform label > span:first-child { display: block; font-size: .85rem; color: var(--color-muted); margin-bottom: 6px; }
+.wa-binput { display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 52px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--color-ink) 16%, transparent); background: var(--hero, transparent); }
+.wa-binput:focus-within { border-color: var(--pl-main); } .wa-binput b { font-weight: 500; color: var(--color-muted); }
+.wa-binput input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--color-ink); font: 500 1.5rem/1 var(--font-num, var(--font-ui)); }
+.wa-bform p { margin: 8px 0 0; font-size: .82rem; color: var(--color-muted); } .wa-bform .wa-berr { color: var(--c3, #c0392b); min-height: 0; } .wa-bform .wa-berr:empty { display: none; }
+.wa-bform > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.wa-bform button { min-height: 42px; padding: 0 18px; border-radius: 99px; border: 0; font: 600 .95rem/1 var(--font-ui); cursor: pointer; }
+.wa-bcancel { background: none; color: var(--color-ink); } .wa-bsave { background: var(--pl-main); color: var(--pl-on); } .wa-bsave:disabled { opacity: .6; }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -1869,7 +1887,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.40.0";</script>
+  <script>window.__APP_VERSION__ = "1.41.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4516,7 +4534,7 @@ function liveDashboard(view) {
 
   // Money
   const spent = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
-  const perDay = data.finance.budgetSgd ? data.finance.budgetSgd / data.days.length : 0;
+  const budgetAll = data.finance.budgetSgd, used = budgetAll ? finance.totalSgd / budgetAll : 0;
 
   // Weather curve through the day, with a dot at "now"
   const hourly = (weather?.hourly ?? []).filter(h => Number.isFinite(h.temp));
@@ -4551,9 +4569,9 @@ function liveDashboard(view) {
     <div class="widgets">
       ${weatherWidget(view, place)}
       <a class="widget glass" href="#wallet">
-        <span class="wl">${gi("wallet", 2, "sm")}Spent today${wb(`${perDay ? Math.round(spent / perDay * 100) : 0}%`)}</span>
-        <span class="w-split"><span class="ringwrap sm">${ringSvg(perDay ? spent / perDay : 0, 62, 8, spent > perDay ? "var(--c3)" : "var(--c1)")}<b>${perDay ? Math.round(spent / perDay * 100) : 0}%</b></span>
-          <span><span class="wv md">${whole(spent)}</span><span class="ws">of ${whole(perDay)}/day</span></span></span>
+        <span class="wl">${gi("wallet", 2, "sm")}Spent today${budgetAll ? wb(`${Math.round(used * 100)}% of budget`) : ""}</span>
+        <span class="w-split">${budgetAll ? `<span class="ringwrap sm">${ringSvg(used, 62, 8, used > 1 ? "var(--c3)" : "var(--c1)")}<b>${Math.round(used * 100)}%</b></span>` : ""}
+          <span><span class="wv md">${whole(spent)}</span><span class="ws">${budgetAll ? `${whole(Math.abs(budgetAll - finance.totalSgd))} ${used > 1 ? "over budget" : "left for the trip"}` : "spent today"}</span></span></span>
         ${categoryBar(view) || `<span class="ws">${esc(settlementText(view))}</span>`}</a>
       <a class="widget glass" href="#${dayPath(day.date)}">
         <span class="wl">${gi("calendar", 3, "sm")}Today’s plan${wb(`${timed.length - done} left`)}</span>
@@ -4699,7 +4717,7 @@ function preDashboard(view) {
         <span class="wl">${gi("wallet", 2, "sm")}Budget${wb(`${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%`)}</span>
         <span class="w-split"><span class="ringwrap sm">${ringSvg(budget ? finance.totalSgd / budget : 0, 62, 8, budget && finance.totalSgd > budget ? "var(--c3)" : "var(--c1)")}<b>${budget ? Math.round(finance.totalSgd / budget * 100) : 0}%</b></span>
           <span><span class="wv md">${whole(finance.totalSgd)}</span><span class="ws">${budget ? `of ${whole(budget)}` : "spent so far"}</span></span></span>
-        ${categoryBar(view) || `<span class="ws">${budget ? `${whole(budget / data.days.length)}/day on the trip` : esc(settlementText(view))}</span>`}</a>
+        ${categoryBar(view) || `<span class="ws">${budget ? `${whole(Math.abs(budget - finance.totalSgd))} ${finance.totalSgd > budget ? "over budget" : "left to spend"}` : esc(settlementText(view))}</span>`}</a>
       ${bookingsWidget(view)}
       ${atlasWidget(view)}
       <a class="widget glass wide" href="#${dayPath(first.date)}">
@@ -4991,11 +5009,33 @@ function meFinance(view) {
     personalSgd: sum(mine.filter(row => !row.mineOf)), sharedSgd: sum(mine.filter(row => row.mineOf)) } };
 }
 
+// A personal budget per traveller (Settings budgetSgd_you / budgetSgd_friend). 0 means none set.
+const personalBudget = (finance, me) => Number(finance.budgets?.[me]) > 0 ? Number(finance.budgets[me]) : 0;
+
+// Where the trip ends at the current pace. No daily limit: busy days and quiet days even out, so this only looks at
+// what the trip days so far cost on average, and runs that to the last day. Money paid before the trip (flights,
+// hotels) counts as spent but not as pace. It needs two trip days, because one day is too noisy to project.
+function budgetPace(view, finance, budget) {
+  const { data, date } = view, start = data.trip.start, days = data.days.map(day => day.date);
+  const gone = days.filter(day => day <= date).length, ahead = days.filter(day => day > date).length;
+  const sum = rows => rows.reduce((total, row) => total + row.amountSgd, 0);
+  const before = sum(finance.daily.filter(row => row.date < start));
+  const label = amount => `${whole(Math.abs(amount))} ${amount < 0 ? "over" : "under"}`;
+  if (!budget) return {};
+  if (!gone) return { text: `${before > 0 ? `${whole(before)} paid before the trip. ` : ""}Once you've travelled two days, this shows where you'll finish at your pace.` };
+  if (!ahead) return { text: `Trip total ${whole(finance.totalSgd)}, ${label(budget - finance.totalSgd)} budget.`, tone: finance.totalSgd > budget ? "over" : "ok" };
+  if (gone < 2) return { text: "From tomorrow this shows where you'll finish at your pace." };
+  const onTrip = sum(finance.daily.filter(row => row.date >= start && row.date <= date));
+  const forecast = finance.totalSgd + onTrip / gone * ahead, gap = budget - forecast;
+  const tone = gap < 0 ? "over" : gap < budget * .05 ? "tight" : "ok";
+  return { forecast, tone, text: `At this pace you'll finish around <b>${whole(forecast)}</b>, ${label(gap)} budget.${gap < 0 ? ` Spending about ${whole(-gap / ahead)} less on each of the ${ahead} days left gets you back on budget.` : ""}` };
+}
+
 function wallet(view) {
   const travellers = view.data.trip.travellers, meName = travellers.find(person => person.id === view.me)?.name;
   const scope = view.walletScope === "me" && meName ? "me" : "together";
   const scoped = scope === "me" ? meFinance(view) : null;
-  if (scoped) view = { ...view, finance: scoped.finance, data: { ...view.data, finance: { ...view.data.finance, expenses: scoped.expenses, budgetSgd: 0 } } };
+  if (scoped) view = { ...view, finance: scoped.finance, data: { ...view.data, finance: { ...view.data.finance, expenses: scoped.expenses, budgetSgd: personalBudget(view.data.finance, view.me) } } };
   const toggle = meName ? `<div class="seg wa-scope" role="group" aria-label="Whose spending">${[["together", "Together"], ["me", esc(String(meName).split(/\s+/)[0])]].map(([key, label]) =>
     `<button type="button" data-wallet-scope="${key}" aria-pressed="${scope === key}">${label}</button>`).join("")}</div>` : "";
   return walletBody(view, scope, toggle);
@@ -5008,16 +5048,24 @@ function walletBody(view, scope, toggle) {
   const rate = currentRate(data.finance, local.currency);
   const personName = id => data.trip.travellers.find(person => person.id === id)?.name ?? id;
   const today = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
-  const daysLeft = data.days.filter(day => day.date >= date).length;
-  const over = finance.remainingSgd < 0;
+  const left = budgetSgd - finance.totalSgd, over = budgetSgd > 0 && left < 0, me = scope === "me";
+  const canEdit = demo || view.expenseEnabled, editing = view.budgetEdit === scope && canEdit;
+  const pace = budgetPace(view, finance, budgetSgd);
+  const edit = canEdit && !editing ? `<button type="button" class="wa-bedit-btn" data-budget-edit="${scope}" aria-label="${budgetSgd ? "Change" : "Set"} ${me ? "your" : "the trip"} budget">${icon("pencil")}${budgetSgd ? "Edit" : "Set budget"}</button>` : "";
+  const form = editing ? `<form class="wa-bform" data-budget-form="${scope}"><label><span>${me ? "Your own budget" : "Trip budget for both of you"}</span>
+      <span class="wa-binput"><b>S$</b><input name="budget" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(view.budgetDraft ?? (budgetSgd ? String(Math.round(budgetSgd * 100) / 100) : ""))}" placeholder="0" aria-describedby="wa-bhelp"></span></label>
+      <p id="wa-bhelp">${me ? "Counts your share of shared bills plus anything you bought just for yourself. Only you see it on this phone's Me view." : "Both phones see this. Change it any time."}${me && budgetSgd ? " Leave empty to remove it." : ""}</p>
+      <p class="wa-berr" role="status">${esc(view.budgetError ?? "")}</p>
+      <div><button type="button" class="wa-bcancel" data-budget-cancel>Cancel</button><button type="submit" class="wa-bsave"${view.budgetSaving ? " disabled" : ""}>${view.budgetSaving ? "Saving…" : "Save"}</button></div></form>` : "";
 
-  const budget = `<section class="wa-budget" aria-label="Trip budget">${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}Add</button>` : ""}<span>${scope === "me" ? "Your spending" : !budgetSgd ? "Spent so far" : over ? "Over budget by" : "Left to spend"}</span>
-    <strong>${whole(budgetSgd ? Math.abs(finance.remainingSgd) : finance.totalSgd)}</strong>
-    ${scope === "me" ? `<dl><div><dt>Your share of shared</dt><dd>${whole(finance.sharedSgd)}</dd></div><div><dt>Personal</dt><dd>${whole(finance.personalSgd)}</dd></div></dl>` : ""}
-    ${budgetSgd ? `<i class="wa-meter" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used"><i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>
-    <dl><div><dt>Spent</dt><dd>${whole(finance.totalSgd)}</dd></div><div><dt>Budget</dt><dd>${whole(budgetSgd)}</dd></div>
-      ${phase === "live" ? `<div><dt>Today</dt><dd>${whole(today)}</dd></div>` : ""}
-      ${daysLeft && !over ? `<div><dt>Per day</dt><dd>${whole(finance.remainingSgd / daysLeft)}</dd></div>` : ""}</dl>` : ""}</section>`;
+  const budget = `<section class="wa-budget" aria-label="${me ? "Your budget" : "Trip budget"}">${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}Add</button>` : ""}<span>${!budgetSgd ? (me ? "Your spending" : "Spent so far") : over ? "Over budget by" : me ? "Left for you" : "Left to spend"}</span>
+    <strong>${whole(budgetSgd ? Math.abs(left) : finance.totalSgd)}</strong>
+    ${budgetSgd ? `<i class="wa-meter${pace.forecast ? " has-fc" : ""}" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used${pace.forecast ? `, about ${Math.round(pace.forecast / budgetSgd * 100)}% by the end at this pace` : ""}">${pace.forecast ? `<i class="fc" style="width:${Math.min(100, pace.forecast / budgetSgd * 100)}%"></i>` : ""}<i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>` : ""}
+    <dl><div><dt>Spent</dt><dd>${whole(finance.totalSgd)}</dd></div>${budgetSgd ? `<div><dt>Budget</dt><dd>${whole(budgetSgd)}</dd></div>` : ""}
+      ${phase === "live" ? `<div><dt>Today</dt><dd>${whole(today)}</dd></div>` : ""}</dl>
+    ${me ? `<dl class="wa-mine"><div><dt>Your share of shared</dt><dd>${whole(finance.sharedSgd)}</dd></div><div><dt>Personal</dt><dd>${whole(finance.personalSgd)}</dd></div></dl>` : ""}
+    ${budgetSgd && pace.text ? `<p class="wa-pace${pace.tone ? ` is-${pace.tone}` : ""}">${pace.text}</p>` : ""}
+    ${edit}${form}</section>`;
 
   const payers = finance.travellers, paid = payers.reduce((sum, row) => sum + row.paidSgd, 0);
   const [first, second] = payers, gap = first && second ? first.paidSgd - second.paidSgd : 0;
@@ -5040,7 +5088,7 @@ function walletBody(view, scope, toggle) {
       <i><i style="width:${Math.max(0, amount) / most * 100}%"></i></i></button>`).join("")}</div>
     <div class="wa-day"><h3>${ledgerDate ? `${ledgerLabel(ledgerDate, { weekday: "short", day: "numeric", month: "short" })} · ${whole(total)}` : "Day by day"}</h3>
       ${ledgerDate ? '<button type="button" data-spending-day="">All days</button>' : ""}</div>
-    ${spendingDays(view, budgetSgd ? budgetSgd / data.days.length : 0)}</section>`;
+    ${spendingDays(view, 0)}</section>`;
 
   const start = local.currency === "JPY" ? 1000 : 100;
   const convert = `<section class="wa-card" id="wallet-fx" tabindex="-1"><h2>${local.currency === "JPY" ? "Yen" : "Yuan"} to dollars</h2>
@@ -5633,6 +5681,12 @@ async function prepareBriefNotifications() {
   const subscription = await manager.getSubscription();
   briefEnabled = Boolean(subscription) && get("japan-os-brief") === true;
   briefManager = manager;
+  // The checklist reminders leave out the other person's items, so the script needs to know whose phone this is.
+  // Tell it again when that was picked after notifications were turned on, or changed.
+  const me = myTraveller() || "";
+  if (briefEnabled && get("japan-os-brief-me") !== me) {
+    appPost("briefSubscribe", { subscription: subscription.toJSON(), me }).then(result => { if (result?.ok) set("japan-os-brief-me", me); }).catch(() => {});
+  }
   showNotify();
 }
 
@@ -5664,8 +5718,9 @@ async function toggleBrief() {
       // Called directly from the tap so iOS can present its permission prompt.
       const applicationServerKey = Uint8Array.from(atob(appCapabilities.pushPublicKey.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
       const subscription = await briefManager.subscribe({ userVisibleOnly: true, applicationServerKey });
-      const result = await appPost("briefSubscribe", { subscription: subscription.toJSON() });
+      const result = await appPost("briefSubscribe", { subscription: subscription.toJSON(), me: myTraveller() || "" });
       if (!result.ok) throw new Error("Could not register notifications. Try again.");
+      set("japan-os-brief-me", myTraveller() || "");
     }
     briefEnabled = !briefEnabled;
     set("japan-os-brief", briefEnabled);
@@ -5684,6 +5739,8 @@ async function toggleBrief() {
 let data, loadedAt, cachedPreview, error, lockedOut = false, loading, previousRoute, previousDay, fresh = false;
 let weatherPlace, region = "all", placeKind = "Eat";
 let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
+// Wallet budget editor: which budget is open ("together" or "me"), the typed text, and the save state.
+let budgetEdit = "", budgetDraft, budgetError = "", budgetSaving = false;
 let walletScope = (() => { try { return localStorage.getItem("japanOsWalletScope") || "together"; } catch { return "together"; } })();
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
@@ -5859,7 +5916,7 @@ function viewState() {
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", plan: planChoice, weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
-    atlasId, ledgerDate, ledgerCategory, walletScope, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
+    atlasId, ledgerDate, ledgerCategory, walletScope, budgetEdit, budgetDraft, budgetError, budgetSaving, localExpenseCount: localData.expenses.length, outbox, target: routeTarget(),
     contextDay, filters: filtersByRoute[route], sync: { loadedAt, fresh }, seenUpdates: route === "intel" ? (openedSeen ??= seenUpdates()) : (openedSeen = null, seenUpdates()), homeMode: get("japan-os-home"),
   };
 }
@@ -6164,6 +6221,7 @@ function toggleRecord(array, id) {
 }
 
 main.addEventListener("input", event => {
+  if (event.target.closest?.("[data-budget-form]")) { budgetDraft = event.target.value; return; }
   const input = event.target;
   if (input.hasAttribute("data-collection-query")) filterCollection();
   if (input.id === "ledger-search") {
@@ -6314,7 +6372,25 @@ main.addEventListener("click", event => {
     render(true);
     main.querySelectorAll("[data-atlas]")[controlIndex]?.focus({ preventScroll: true });
   }
+  if (button.dataset.budgetEdit) {
+    budgetEdit = button.dataset.budgetEdit;
+    budgetDraft = undefined;
+    budgetError = "";
+    render(true);
+    const input = main.querySelector("[data-budget-form] input");
+    input?.focus({ preventScroll: true });
+    input?.select();
+    return;
+  }
+  if ("budgetCancel" in button.dataset) {
+    budgetEdit = budgetError = "";
+    budgetDraft = undefined;
+    render(true);
+    main.querySelector("[data-budget-edit]")?.focus({ preventScroll: true });
+    return;
+  }
   if (button.dataset.walletScope) {
+    budgetEdit = "";
     walletScope = button.dataset.walletScope;
     try { localStorage.setItem("japanOsWalletScope", walletScope); } catch {}
     ledgerDate = ledgerCategory = ledgerQuery = "";
@@ -6392,7 +6468,40 @@ main.addEventListener("click", event => {
     announce(saved ? "Place saved on this device." : "Place removed from Saved.");
   }
 });
-main.addEventListener("submit", event => event.preventDefault());
+main.addEventListener("submit", event => {
+  event.preventDefault();
+  const form = event.target.closest?.("[data-budget-form]");
+  if (form) saveBudget(form);
+});
+// Budgets: the shared one (both phones) or this phone's traveller's own. Typing a new amount and saving writes it to
+// Settings; an empty personal budget removes it. The demo keeps it on this phone only.
+async function saveBudget(form) {
+  if (budgetSaving) return;
+  const scope = form.dataset.budgetForm, text = form.elements.budget.value.replace(/[S$,\s]/gi, "");
+  const amount = text === "" ? 0 : Number(text);
+  const who = scope === "me" ? myTraveller() : "together";
+  const fail = message => { budgetError = message; budgetDraft = form.elements.budget.value; render(true); main.querySelector("[data-budget-form] input")?.focus({ preventScroll: true }); };
+  if (!who) return fail("Pick who's using this phone first, in More.");
+  if (!Number.isFinite(amount) || amount < 0 || amount > 1_000_000) return fail("Type an amount in S$, like 4000.");
+  if (who === "together" && !amount) return fail("The trip budget can't be empty.");
+  const rounded = Math.round(amount * 100) / 100;
+  if (!demo) {
+    budgetDraft = form.elements.budget.value;
+    budgetSaving = true; budgetError = ""; render(true);
+    let result;
+    try { result = await appPost("setBudget", { who, amountSgd: rounded }); } catch { result = { error: "offline" }; }
+    budgetSaving = false;
+    if (!result?.ok) return fail(result?.error === "offline" ? "No connection. Try again when you have signal." :
+      result?.error === "busy" ? "The sheet is busy. Try again in a moment." : "The sheet didn't save the budget. Try again.");
+  }
+  if (who === "together") data.finance.budgetSgd = rounded;
+  else data.finance.budgets = { ...data.finance.budgets, [who]: rounded };
+  budgetEdit = budgetError = "";
+  budgetDraft = undefined;
+  render(true);
+  main.querySelector("[data-budget-edit]")?.focus({ preventScroll: true });
+  announce(rounded ? `Budget saved: S$${rounded.toLocaleString("en-SG")}.` : "Your budget is removed.");
+}
 // Places, hotels and tickets open in a sheet. It sits outside #main, so the minute refresh doesn't close it.
 const placeSheet = document.querySelector("#place-sheet"), sheetBody = placeSheet.querySelector("div");
 placeSheet.querySelector("button").innerHTML = icon("close");
