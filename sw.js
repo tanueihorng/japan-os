@@ -128,8 +128,9 @@ self.addEventListener("push", event => {
     }));
     return;
   }
+  // No "Japan OS" in titles: iOS already shows "from Japan OS" under every one.
   const head = notice?.headline?.title ? notice.headline : null;
-  event.waitUntil(self.registration.showNotification(head ? (notice?.alert ? "Heads up · " : "Muse · ") + text(head.title) : "Japan OS", {
+  event.waitUntil(self.registration.showNotification(head ? (notice?.alert ? "Heads up · " : "Muse · ") + text(head.title) : notice?.alert ? "Heads up" : "Morning brief", {
     body: head ? text(head.body) || (notice?.alert ? "Tap for what Muse suggests." : "Tap for today's brief.")
       : notice?.alert ? `Muse found something that could affect your trip.${notice.brief ? " Your morning brief is ready too." : ""}` : "Your morning brief is ready.",
     icon: "./apple-touch-icon.png",
