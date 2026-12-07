@@ -1292,10 +1292,47 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .pl-go { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border-radius: 50%; color: var(--accent); }
 .pl-move { min-height: 50px; } .pl-move b { font-size: .9rem; } .pl-stop > .pl-node { display: grid; place-items: center; } .pl-stop > .pl-node::after { content: none; } .pl-node svg { position: relative; left: -5px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; color: var(--accent); background: var(--pl-card); } .pl-stop.next > .pl-node svg { color: var(--on-accent); background: var(--accent); }
 
-.pl-pass { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; width: calc(100% + 16px); height: 136px; margin: 8px -8px; padding: 16px 18px; overflow: hidden; border: 0; border-radius: 24px; color: #fff; font: inherit; text-align: left; cursor: pointer; background: var(--pass); }
-.pl-pass .pl-art { position: absolute; right: -8px; top: 4px; width: 172px; height: 88px; background-position: right center; } .pl-pass strong { position: absolute; left: 18px; top: 16px; max-width: 58%; font-size: 1.05rem; line-height: 1.25; font-weight: 400; } .pl-pass > span { position: relative; font-size: 2.1rem; line-height: 1; font-weight: 400; letter-spacing: -.04em; font-feature-settings: "tnum"; }
-.old .pl-pass { background: linear-gradient(160deg, #77849c, #4d5a72); } .old .pl-pass .pl-art { filter: saturate(0); } .pl-ride p { margin: 2px 0 10px; font-size: .9rem; color: var(--color-muted); }
-.pl-bed { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: calc(100% + 16px); margin: 12px -8px 0; padding: 10px 14px 10px 8px; border: 0; border-radius: 24px; color: var(--color-ink); background: var(--pl-card); font: inherit; text-align: left; cursor: pointer; } .pl-bed .pl-art { height: 76px; } .pl-bed b { display: block; font-size: 1.02rem; line-height: 1.25; font-weight: 500; } .pl-bed small { font-size: .88rem; color: var(--color-muted); } .pl-bed svg { width: 19px; height: 19px; }
+/* Rides and tonight's stay. Four looks, picked in Colours and kept on this phone (html[data-rides]):
+   kasane (default) = one Japanese colour per kind with a faint seigaiha wave; sky = colour of the hour it leaves;
+   livery = ivory with the vehicle's stripes; kippu = patterned paper ticket with a coloured stub and 発/着 stamps.
+   The 3D vehicle is big and pops out over the top edge for depth; it may cover a little of the text. */
+.pl-pass, .pl-bed { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22'%3E%3Cg fill='none' stroke='white' stroke-opacity='.16' stroke-width='1.4'%3E%3Ccircle cx='22' cy='22' r='20'/%3E%3Ccircle cx='22' cy='22' r='14'/%3E%3Ccircle cx='22' cy='22' r='8'/%3E%3Ccircle cx='0' cy='22' r='20'/%3E%3Ccircle cx='44' cy='22' r='20'/%3E%3C/g%3E%3C/svg%3E");
+  --r1: #0d8466; --r2: #1f9e7b; --r-ink: #fff; --r-key: currentColor; --r-soft: currentColor; --r-bg: var(--wave) 0 0 / 44px 22px, linear-gradient(160deg, var(--r1), var(--r2));
+  position: relative; display: block; width: calc(100% + 16px); margin: 26px -8px 10px; padding: 14px 18px 16px; border: 0; border-radius: 24px; color: var(--r-ink); font: inherit; text-align: left; cursor: pointer;
+  background: var(--r-bg); box-shadow: 0 8px 20px rgb(40 60 90 / .12); isolation: isolate; }
+.pl-pass.is-plane { --r1: #d23b47; --r2: #e4614f; } .pl-pass.is-bus { --r1: #f4a52a; --r2: #f8c955; --r-ink: #3b2500; } .pl-bed { --r1: #7c5bc9; --r2: #9f7fe0; }
+/* Text never sits under the vehicle: a float keeps its corner free, so long names wrap around it in full. */
+.pl-room { float: right; width: 168px; height: 66px; margin: -4px -6px 4px 10px; } .pl-tm { clear: right; }
+.pl-pass, .pl-bed { text-shadow: var(--r-shadow, 0 1px 2px rgb(0 0 0 / .18)); }
+.pl-pass .pl-art, .pl-bed .pl-art { position: absolute; z-index: 2; right: -14px; top: -26px; width: 210px; height: 112px; background-position: right center; filter: drop-shadow(0 10px 10px rgb(20 30 50 / .28)); }
+.pl-bed .pl-art { top: auto; right: -6px; bottom: 6px; width: 150px; height: 104px; }
+.pl-k { position: relative; display: block; font-size: .72rem; line-height: 1.3; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--r-key); opacity: .92; } .pl-k span { margin-right: 3px; letter-spacing: .02em; }
+.pl-rt { position: relative; display: block; margin-top: 6px; font-size: 1.02rem; line-height: 1.25; } .pl-rt b { font-weight: 600; } .pl-rt small { white-space: nowrap; font-size: .8rem; color: var(--r-soft); opacity: .82; }
+.pl-tm { position: relative; z-index: 3; display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: end; margin-top: 12px; } .pl-tm > span { font-size: 2.05rem; line-height: 1; letter-spacing: -.04em; font-feature-settings: "tnum"; color: var(--r-key); } .pl-tm > span:last-child { text-align: right; }
+.pl-tm small { display: block; margin-bottom: 3px; font-size: .72rem; letter-spacing: .02em; color: var(--r-soft); opacity: .85; }
+.pl-tm em { position: relative; align-self: center; margin-top: 14px; font-size: .78rem; font-style: normal; text-align: center; color: var(--r-soft); } .pl-tm em::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; border-top: 1.5px dashed currentColor; opacity: .55; }
+.pl-ft { position: relative; display: block; margin-top: 10px; font-size: .8rem; color: var(--r-soft); opacity: .9; }
+.pl-stub, .pl-stamp { display: none; }
+.old :is(.pl-pass, .pl-bed) { --r1: #a7b0bf; --r2: #c3cad6; --r-ink: #fff; --r-key: currentColor; --r-c1: #a7b0bf; --r-c2: #c3cad6; } .old .pl-art { filter: saturate(0) opacity(.8); } .pl-ride p { margin: 2px 0 10px; font-size: .9rem; color: var(--color-muted); }
+.pl-bed { margin-top: 14px; padding: 14px 18px; } .pl-bed b { position: relative; display: block; max-width: 62%; margin-top: 6px; font-size: 1.08rem; line-height: 1.2; font-weight: 600; } .pl-bed small { position: relative; display: block; max-width: 62%; margin-top: 4px; font-size: .82rem; color: var(--r-soft); opacity: .88; }
+.has-lounge .pl-pass { margin-top: 0; } .has-lounge .pl-pass .pl-art { top: -10px; }
+/* Sky: the hour it leaves */
+[data-rides="sky"] :is(.pl-pass, .pl-bed) { --r-ink: #fff; --r-bg: linear-gradient(160deg, var(--r1), var(--r2)); box-shadow: 0 8px 20px rgb(120 60 90 / .16); }
+[data-rides="sky"] .sky-dawn { --r1: #ffb08a; --r2: #f7a0bd; --r-ink: #3d1424; } [data-rides="sky"] .sky-day { --r1: #8fd0f7; --r2: #a8e6ee; --r-ink: #0f3550; } [data-rides="sky"] .sky-dusk { --r1: #ffbf5c; --r2: #ff9474; --r-ink: #3b1600; }
+[data-rides="sky"] :is(.sky-dawn, .sky-day, .sky-dusk) { --r-shadow: none; }
+[data-rides="sky"] .pl-pass.sky-night, [data-rides="sky"] .pl-bed { --r1: #7d5fd8; --r2: #a46bd2; }
+/* Livery: ivory with the vehicle's stripes */
+[data-rides="livery"] :is(.pl-pass, .pl-bed) { --r-shadow: none; --r-ink: #10182b; --r-key: var(--r-c1); --r-soft: #5a6579; padding-bottom: 26px; --r-bg: linear-gradient(var(--r-c1) 0 0) 0 calc(100% - 5px) / 100% 7px no-repeat, linear-gradient(var(--r-c2) 0 0) 0 100% / 100% 3px no-repeat, #fffdf7; box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 8px 22px rgb(40 50 80 / .1); }
+:is(.pl-pass, .pl-bed) { --r-c1: #1d6fd1; --r-c2: #5cb8f0; } .pl-pass.is-plane { --r-c1: #d4313a; --r-c2: #e8b04a; } .pl-pass.is-bus { --r-c1: #1f9a62; --r-c2: #f2b630; } .pl-bed { --r-c1: #c8643b; --r-c2: #e9b07a; }
+/* Kippu: paper ticket */
+[data-rides="kippu"] :is(.pl-pass, .pl-bed) { --r-shadow: none; --r-ink: #10182b; --r-key: var(--r-c1); --r-soft: #5a6579; padding-left: 62px; box-shadow: 0 8px 20px rgb(80 70 40 / .12);
+  --r-bg: repeating-linear-gradient(135deg, transparent 0 5px, rgb(120 170 140 / .13) 5px 6px), repeating-linear-gradient(45deg, transparent 0 5px, rgb(120 170 140 / .1) 5px 6px), #f6f1e2; }
+[data-rides="kippu"] .pl-pass { --r-c1: #1d7fd6; } [data-rides="kippu"] .pl-pass.is-plane { --r-c1: #d4313a; } [data-rides="kippu"] .pl-pass.is-bus { --r-c1: #1f9a62; } [data-rides="kippu"] .pl-bed { --r-c1: #b0683f; }
+[data-rides="kippu"] .pl-stub { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 46px; border-radius: 24px 0 0 24px; color: #fff; background: var(--r-c1); font-size: .95rem; font-style: normal; line-height: 1.05; }
+[data-rides="kippu"] .pl-stub::after { content: ""; position: absolute; right: -5px; top: 0; bottom: 0; width: 10px; background: radial-gradient(circle at 5px 8px, #f6f1e2 3px, transparent 3.5px) 0 0 / 10px 14px; }
+[data-rides="kippu"] .pl-stamp { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-left: 4px; border: 1.5px solid #d23a33; border-radius: 50%; color: #d23a33; font-size: .68rem; font-style: normal; letter-spacing: 0; vertical-align: 4px; }
+[data-rides="kippu"] .old .pl-stub { background: #a7b0bf; }
+[data-theme="dark"][data-rides="livery"] :is(.pl-pass, .pl-bed) { --r-bg: linear-gradient(var(--r-c1) 0 0) 0 calc(100% - 5px) / 100% 7px no-repeat, linear-gradient(var(--r-c2) 0 0) 0 100% / 100% 3px no-repeat, #f4f1e8; }
 .pl-muse { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 0 0 12px; padding: 12px 16px 12px 12px; border-radius: 26px; color: var(--color-ink); background: var(--pl-card); text-decoration: none; box-shadow: var(--shadow-d); } .pl-muse .muse-face { width: 44px; height: 44px; } .pl-muse b { display: block; line-height: 1.25; } .pl-muse small { font-size: .86rem; color: var(--color-muted); } .pl-muse.is-alert small { color: var(--color-alert); } .pl-muse svg { width: 19px; height: 19px; }
 
 /* What's next */
@@ -1646,6 +1683,32 @@ p.wa-cap { cursor: default; }
 .mm-move { display: inline; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; cursor: pointer; }
 .mm-move svg { width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) { #metro-sheet[open] { animation: none; } }
+/* Lounge pass tab: peeks out above the first flight of the day, like a card tucked behind the ticket. Tap = QR full screen. */
+.pl-lounge { position: relative; display: flex; align-items: center; gap: 8px; width: calc(100% + 16px); margin: 8px -8px -22px; padding: 9px 16px 31px; border: 0; border-radius: 20px 20px 0 0;
+  color: #efe7da; font: inherit; text-align: left; cursor: pointer; background: linear-gradient(160deg, #2a241b, #12100d); box-shadow: inset 0 1px 0 rgba(201, 169, 110, .55); }
+.pl-lounge svg { flex: none; width: 18px; height: 18px; color: #c9a96e; }
+.pl-lounge b { font: 400 1rem/1.2 "Newsreader", Georgia, serif; white-space: nowrap; }
+.pl-lounge span { min-width: 0; overflow: hidden; color: #c9a96e; font-size: .78rem; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; }
+.pl-lounge > svg:last-child { margin-left: auto; }
+/* Ride card swatches in the Colours sheet */
+.rides .swatch { display: grid; place-items: center; color: #fff; font: 500 1.3rem/1 var(--font-ui); }
+.ride-kasane { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='11'%3E%3Cg fill='none' stroke='white' stroke-opacity='.3'%3E%3Ccircle cx='11' cy='11' r='10'/%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ec5a62 0 33%, #16a07a 33% 66%, #f4a52a 66%); }
+.ride-sky { background: linear-gradient(120deg, #ffb08a, #f58fb0 40%, #ffb54d 60%, #c070d8); }
+.ride-livery { color: #d4313a !important; background: linear-gradient(#d4313a 0 0) 0 calc(100% - 10px) / 100% 7px no-repeat, linear-gradient(#e8b04a 0 0) 0 calc(100% - 6px) / 100% 3px no-repeat, #fffdf7; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); }
+.ride-kippu { color: #10182b !important; background: linear-gradient(#1d7fd6 0 0) 0 0 / 30% 100% no-repeat, repeating-linear-gradient(135deg, transparent 0 4px, rgb(120 170 140 / .2) 4px 5px), #f6f1e2; }
+
+/* Kippu: narrower body beside the stub, so a smaller vehicle and a smaller free corner */
+[data-rides="kippu"] .pl-pass .pl-art { width: 176px; height: 94px; top: -20px; } [data-rides="kippu"] .pl-room { width: 140px; height: 58px; }
+/* Card text: Auto (each look picks the readable one), or always light / always dark (Kasane and Daylight only) */
+[data-ride-ink="light"]:is([data-rides="kasane"], [data-rides="sky"]) :is(.pl-pass, .pl-bed) { --r-ink: #fff; --r-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+[data-ride-ink="dark"]:is([data-rides="kasane"], [data-rides="sky"]) :is(.pl-pass, .pl-bed) { --r-ink: #10182b; --r-shadow: 0 1px 2px rgb(255 255 255 / .35); }
+[data-ride-ink="dark"][data-rides="kasane"] :is(.pl-pass, .pl-bed) { --r1: #ff8b92; --r2: #ffb3a1; } [data-ride-ink="dark"][data-rides="kasane"] .pl-pass.is-train { --r1: #5fd3ad; --r2: #9be6c9; } [data-ride-ink="dark"][data-rides="kasane"] .pl-pass.is-bus { --r1: #f8c04f; --r2: #fbd97e; } [data-ride-ink="dark"][data-rides="kasane"] .pl-bed { --r1: #c2a8f5; --r2: #dccafa; }
+[data-ride-ink="light"][data-rides="kasane"] .pl-pass.is-bus { --r1: #c97a0c; --r2: #d9931f; } [data-ride-ink="light"][data-rides="sky"] .sky-dawn { --r1: #e0705c; --r2: #d0628f; } [data-ride-ink="light"][data-rides="sky"] .sky-day { --r1: #2f8fd0; --r2: #2aa5b5; } [data-ride-ink="light"][data-rides="sky"] .sky-dusk { --r1: #e07a1c; --r2: #db5a45; }
+.ride-ink { display: flex; gap: 6px; margin: 12px 0 18px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.ride-ink button { flex: 1; min-height: 36px; border-radius: 999px; font-size: .88rem !important; background: none; } .ride-ink [aria-pressed="true"] { background: var(--pl-card); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
+[data-theme="dark"][data-rides="kippu"] :is(.pl-pass, .pl-bed) { --r-bg: repeating-linear-gradient(135deg, transparent 0 5px, rgb(120 170 140 / .13) 5px 6px), repeating-linear-gradient(45deg, transparent 0 5px, rgb(120 170 140 / .1) 5px 6px), #ece5d2; }
+.pl-no { font-weight: inherit; white-space: nowrap; }
+[data-ride-ink="dark"][data-rides="sky"] :is(.pl-pass.sky-night, .pl-bed) { --r1: #c6b0f5; --r2: #e0bff0; }
 
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
@@ -1943,7 +2006,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.44.0";</script>
+  <script>window.__APP_VERSION__ = "1.45.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -1997,6 +2060,7 @@ const paths = {
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
   minus: '<path d="M5 12h14"/>',
+  qr: '<rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
@@ -2784,6 +2848,8 @@ function passesOf(data) {
 }
 
 /* ---------- Journeys: back-to-back flights shown as one trip with the transfer between them ---------- */
+// Hours ahead of UTC, for an airport code (rides in the day timeline use it for flight length).
+const portZone = code => FLIGHT_PORTS[code]?.[2];
 const FLIGHT_PORTS = {
   SIN: ["Singapore", "Changi", 8], PVG: ["Shanghai", "Pudong", 8], PEK: ["Beijing", "Capital", 8], PKX: ["Beijing", "Daxing", 8],
   NRT: ["Tokyo", "Narita", 9], HND: ["Tokyo", "Haneda", 9], KIX: ["Osaka", "Kansai", 9], ITM: ["Osaka", "Itami", 9],
@@ -2850,9 +2916,12 @@ const legLine = (leg, prev) => `<div class="jy-leg"><div class="jy-t">${prev && 
     <p>${icon("plane")}<b>${esc(leg.flight)}</b>${leg.plane ? ` · ${esc(leg.plane)}` : ""} · ${flightSpan(leg.arrives - leg.departs)}</p></div></div>
   <div class="jy-leg is-end"><div class="jy-t">${leg.arriveDate !== leg.date ? `<small>${esc(niceDate(leg.arriveDate))}</small>` : ""}${esc(leg.arr)}</div><i class="jy-dot"></i><div><b>${esc(leg.to)}</b> <span>${esc(FLIGHT_PORTS[leg.to][1])} ${esc(leg.toT)}</span></div></div>`;
 
+// The lounge pass for a flight: same day, or the flight named on the pass.
+const loungeFor = (data, date, flights = []) => passesOf(data).lounges.find(row => row.guests.length && (row.date === date || (row.flight && flights.includes(row.flight.toUpperCase()))));
+
 function journeyCard(journey, data, open = true) {
   const { legs, first, end, label } = journey;
-  const lounge = passesOf(data).lounges.find(row => row.date === first.date || (row.flight && legs.some(leg => leg.flight === row.flight)));
+  const lounge = loungeFor(data, first.date, legs.map(leg => leg.flight.toUpperCase()));
   const steps = legs.map((leg, i) => (i ? transferBox(legs[i - 1], leg) : "") + legLine(leg, legs[i - 1])).join("");
   return `<details class="jy" data-item="${esc(journey.key)}" tabindex="-1"${open ? " open" : ""}>
     <summary><div><span class="jy-k"><span lang="zh-CN">${label[0]}</span> ${label[1]} · ${esc(niceDate(first.date, { weekday: "short", day: "numeric", month: "short" }))}</span>
@@ -3994,6 +4063,7 @@ function exploreSheet(id, view) {
 
 
 
+
 // The day, in order: every activity finds its own place, local name, address and map from the words in the sheet.
 // So when Muse rewrites an activity, its place follows. Nothing here says when you go or where you sleep.
 // [words to look for, name, local name, address, picture in assets/place-*.webp]
@@ -4099,8 +4169,39 @@ function dayRows(view, day, activities) {
   return { rows, tonight };
 }
 
-const pass = ({ ticket, note }, used) => `<li class="pl-ride${used ? " old" : ""}"><button type="button" class="pl-pass ${ticket.art}" data-sheet-ticket="${esc(ticket.row.id)}" aria-label="Ticket, ${esc(ticket.from.name)} to ${esc(ticket.to.name)}, ${ticket.dep}">
-  <i class="pl-art" aria-hidden="true"></i><strong>${esc(ticket.from.name)}<br>${esc(ticket.to.name)}</strong><span>${ticket.dep}</span><span>${ticket.arr}</span></button>${note ? `<p>${esc(note)}</p>` : ""}</li>`;
+const flightNos = row => String(`${row.title} ${row.detail}`).toUpperCase().match(/\b[A-Z0-9]{2}\s?\d{2,4}\b/g)?.map(no => no.replace(/\s/, "")) ?? [];
+const stayKind = art => ({ "art-ryokan": "Ryokan", "art-lodge": "Lodge" })[art] ?? "Hotel";
+// A flight with a lounge pass carries a slim tab on top of its ticket: one tap shows the QR full screen.
+const loungeTab = lounge => `<button type="button" class="pl-lounge" data-present="${esc(lounge.id)}" aria-label="Show the ${esc(lounge.title)} pass full screen">${icon("qr")}<b>Lounge pass</b><span>${esc(lounge.title)}${lounge.near ? ` · gate ${esc(lounge.near)}` : ""}</span>${icon("next")}</button>`;
+// A ride says what it is, where from and to, when it leaves and lands, how long it takes and your seats.
+const RIDES = { plane: ["航班", "Flight", "航空券"], train: ["新幹線", "Shinkansen", "新幹線"], bus: ["高速バス", "Highway bus", "高速バス"] };
+// The "Sky" ride style colours a card by the hour it leaves.
+const skyOf = time => { const hour = +time.slice(0, 2); return hour < 10 ? "dawn" : hour < 15 ? "day" : hour < 19 ? "dusk" : "night"; };
+// The kippu stub stacks one character per line (vertical writing renders unevenly across fonts).
+const stubText = text => [...text].map(char => `<span>${char}</span>`).join("");
+const rideStamp = (mark, cn) => `<i class="pl-stamp" lang="${cn ? "zh-CN" : "ja"}" aria-hidden="true">${mark}</i>`;
+const minutesOf = time => time.slice(0, 2) * 60 + +time.slice(3);
+function rideLength({ kind, from, to, dep, arr }) {
+  const shift = kind === "plane" ? ((portZone(from.jp) ?? 0) - (portZone(to.jp) ?? 0)) * 60 : 0;
+  const total = (((minutesOf(arr) - minutesOf(dep) + shift) % 1440) + 1440) % 1440;
+  return total ? `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, "0")}m` : "";
+}
+const rideEnd = (stop, plane) => plane ? `<b>${esc(stop.name.replace(/ T\d$/, ""))}</b> <small>${esc(stop.jp)}</small>` : `<b>${esc(stop.name)}</b>${stop.jp && stop.jp !== stop.name ? ` <small lang="ja">${esc(stop.jp)}</small>` : ""}`;
+const rideSeats = ticket => {
+  const car = ticket.cells.find(cell => /^(Car|Bus)$/.test(cell[1])), seats = ticket.cells.find(cell => cell[1] === "Seats");
+  if (!seats) return "";
+  const [no, green] = String(car?.[2] ?? "").split(" ");
+  return `${car ? `${green ? "Green " : ""}${car[1]} ${esc(no)} · ` : ""}Seats ${esc(seats[2])}`;
+};
+function pass({ ticket, note }, used, lounge) {
+  const plane = ticket.kind === "plane", [ja, en, stub] = RIDES[ticket.kind], number = ticket.cells[0]?.[2] ?? "", length = rideLength(ticket), seats = rideSeats(ticket);
+  const term = name => ticket.cells.find(cell => cell[1] === name)?.[2];
+  return `<li class="pl-ride${used ? " old" : ""}${lounge && !used ? " has-lounge" : ""}">${lounge && !used ? loungeTab(lounge) : ""}<button type="button" class="pl-pass is-${ticket.kind} sky-${skyOf(ticket.dep)} ${ticket.art}" data-sheet-ticket="${esc(ticket.row.id)}" aria-label="${esc(en)} ${esc(number)}, ${esc(ticket.from.name)} to ${esc(ticket.to.name)}, departs ${ticket.dep}, arrives ${ticket.arr}">
+  <i class="pl-stub" lang="ja" aria-hidden="true">${stubText(stub)}</i><i class="pl-art" aria-hidden="true"></i><i class="pl-room" aria-hidden="true"></i><span class="pl-k"><span lang="${plane ? "zh-CN" : "ja"}">${ja}</span> ${esc(en)}${number ? ` · <b class="pl-no">${esc(number)}</b>` : ""}</span>
+  <span class="pl-rt">${rideEnd(ticket.from, plane)} → ${rideEnd(ticket.to, plane)}</span>
+  <span class="pl-tm"><span><small>Departs${term("From") ? ` · ${esc(term("From"))}` : ""}</small>${ticket.dep}${rideStamp(plane ? "发" : "発", plane)}</span><em>${length}</em><span><small>Arrives${term("To") ? ` · ${esc(term("To"))}` : ""}</small>${ticket.arr}${rideStamp(plane ? "到" : "着", plane)}</span></span>
+  ${seats ? `<span class="pl-ft">${seats}</span>` : ""}</button>${note ? `<p>${esc(note)}</p>` : ""}</li>`;
+}
 const tap = row => row.stay ? `data-sheet-stay="${esc(row.stay.row.id)}"` : row.sights?.length ? `data-sheet-place="${esc(row.sights.map(sight => sight.name).join("|"))}" data-note="${esc(row.text)}"` : "";
 const arrow = (row, cls = "pl-go") => row.go ? `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(directions(row.go, row.cn))}" aria-label="Directions to ${esc(row.title)}">${icon("go")}${cls === "pl-go" ? "" : "Directions"}</a>` : "";
 const localName = (text, cn) => text ? `<span class="pl-local" lang="${cn ? "zh-CN" : "ja"}">${esc(text)}</span>` : "";
@@ -4112,15 +4213,23 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
   const nearby = picksByStop(view, picks, rows);
   const next = today ? rows.findIndex(row => clock.test(row.time) && row.time >= view.time) : -1;
   const from = !ahead ? 0 : next < 0 ? rows.findLastIndex(row => row.kind === "ticket" || clock.test(row.time ?? "")) + 1 : next + 1;
+  let lounge = rows.some(row => row.kind === "ticket" && row.ticket.kind === "plane") && loungeFor(view.data, day.date, rows.flatMap(row => row.kind === "ticket" ? flightNos(row.ticket.row) : []));
   const list = rows.slice(from).map((row, i) => {
     const at = i + from, old = today && (next < 0 || at < next) && clock.test(row.time ?? "");
-    if (row.kind === "ticket") return pass(row, today ? view.time > row.ticket.arr && old : view.date > day.date);
+    if (row.kind === "ticket") {
+      // The pass rides on the first flight of the day only.
+      const tab = row.ticket.kind === "plane" ? lounge : null;
+      if (tab) lounge = null;
+      return pass(row, today ? view.time > row.ticket.arr && old : view.date > day.date, tab);
+    }
     const body = `<b>${esc(row.title)}</b>${localName(row.local, row.cn)}${row.detail ? `<span>${esc(row.detail)}</span>` : ""}`, open = tap(row);
     const state = `${old ? " old" : ""}${at === next ? " next" : ""}`, node = name => name ? `<i class="pl-node">${icon(name)}</i>` : "<i></i>";
     const ride = row.by ? `<li class="pl-stop pl-move${state}"><time>${esc(row.time)}</time>${node(/\bbus\b/i.test(row.by.text) ? "bus" : "train")}<div><span>${row.by.length ? `<b>${esc(row.by.length)}</b> ` : ""}${esc(row.by.text)}</span></div></li>` : "";
     return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at))}</li>`;
   }).join("");
-  const bed = tonight && !(ahead && from >= rows.length) ? `<button type="button" class="pl-bed ${tonight.art}" data-sheet-stay="${esc(tonight.row.id)}"><i class="pl-art" aria-hidden="true"></i><span><b>${esc(tonight.row.title)}</b><small>Tonight in ${esc(tonight.city)}</small></span>${icon("next")}</button>` : "";
+  const bed = tonight && !(ahead && from >= rows.length) ? `<button type="button" class="pl-bed sky-night ${tonight.art}" data-sheet-stay="${esc(tonight.row.id)}"><i class="pl-stub" lang="ja" aria-hidden="true">${stubText("宿泊")}</i><i class="pl-art" aria-hidden="true"></i>
+    <span class="pl-k"><span lang="${tonight.cn ? "zh-CN" : "ja"}">${tonight.cn ? "今晚" : "今夜"}</span> Tonight · ${stayKind(tonight.art)}</span><b>${esc(tonight.row.title)}</b>
+    <small>${esc(String(tonight.row.detail).replace(/ · (\d+) nights?$/, (_, n) => ` · ${n} night${n === "1" ? "" : "s"}`))}</small></button>` : "";
   return list || bed ? `${list ? `<ol class="pl-day">${list}</ol>` : ""}${bed}` : "";
 }
 
@@ -7408,10 +7517,31 @@ function setColours() {
 colourSheet.querySelector("div").innerHTML = `<button type="button" class="col-sky" data-colours="sky" style="--s:${[2, 4, 5, 6, 8].map(i => stopsOf(PALETTES[0][2][i])[2])}"><b>Follow the sky</b><span>Changes with the time of day</span></button>` +
   PALETTES.map(([jp, name, rows]) => `<h3>${name} <span lang="ja">${jp}</span></h3><div class="cols">${rows.map(row =>
     `<button type="button" data-colours="${row[0]}"><i class="swatch" style="--s:${stopsOf(row)}"></i>${esc(row[1])}</button>`).join("")}</div>`).join("");
+// Ride cards: four looks for the tickets and tonight's stay in the day timeline, in the same sheet, kept on this phone.
+const RIDE_LOOKS = [["kasane", "Kasane", "襲"], ["sky", "Daylight", "空"], ["livery", "Livery", "線"], ["kippu", "Kippu", "切符"]];
+function setRides() {
+  const look = RIDE_LOOKS.find(([id]) => id === get("japan-os-rides"))?.[0] ?? "kasane";
+  document.documentElement.dataset.rides = look;
+  for (const button of colourSheet.querySelectorAll("[data-rides]")) button.setAttribute("aria-pressed", button.dataset.rides === look);
+  const ink = ["light", "dark"].find(id => id === get("japan-os-ride-ink")) ?? "auto";
+  if (ink === "auto") delete document.documentElement.dataset.rideInk; else document.documentElement.dataset.rideInk = ink;
+  for (const button of colourSheet.querySelectorAll("[data-ride-ink]")) {
+    button.setAttribute("aria-pressed", button.dataset.rideInk === ink);
+  }
+  colourSheet.querySelector(".ride-ink").hidden = !["kasane", "sky"].includes(look);
+}
+colourSheet.querySelector("div").insertAdjacentHTML("afterbegin", `<h3>Ride cards <span lang="ja">切符</span></h3><div class="cols rides">${RIDE_LOOKS.map(([id, name, jp]) =>
+  `<button type="button" data-rides="${id}"><i class="swatch ride-${id}" aria-hidden="true"><span lang="ja">${jp}</span></i>${name}</button>`).join("")}</div>
+  <div class="ride-ink" role="group" aria-label="Text on ride cards">${[["auto", "Auto text"], ["light", "Light text"], ["dark", "Dark text"]].map(([id, name]) =>
+    `<button type="button" data-ride-ink="${id}">${name}</button>`).join("")}</div>`);
 colourSheet.querySelector(".pl-close").innerHTML = icon("close");
 colourButton.addEventListener("click", () => { colourSheet.showModal(); colourSheet.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "center" }); });
 colourSheet.addEventListener("click", event => {
   if (event.target === colourSheet || event.target.closest(".pl-close")) { colourSheet.close(); return; }
+  const ride = event.target.closest("[data-rides]");
+  if (ride) { set("japan-os-rides", ride.dataset.rides); setRides(); return; }
+  const ink = event.target.closest("[data-ride-ink]");
+  if (ink) { set("japan-os-ride-ink", ink.dataset.rideInk === "auto" ? null : ink.dataset.rideInk); setRides(); return; }
   const button = event.target.closest("[data-colours]");
   if (!button) return;
   set("japan-os-colours", button.dataset.colours);
@@ -7419,6 +7549,7 @@ colourSheet.addEventListener("click", event => {
   setColours();
 });
 setColours();
+setRides();
 
 // Fonts: a style for titles, headings and numbers, kept on this phone. A font downloads only when it's chosen or the sheet is open.
 const fontStyle = document.head.appendChild(document.createElement("style"));
