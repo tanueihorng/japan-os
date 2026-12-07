@@ -1709,6 +1709,10 @@ p.wa-cap { cursor: default; }
 [data-theme="dark"][data-rides="kippu"] :is(.pl-pass, .pl-bed) { --r-bg: repeating-linear-gradient(135deg, transparent 0 5px, rgb(120 170 140 / .13) 5px 6px), repeating-linear-gradient(45deg, transparent 0 5px, rgb(120 170 140 / .1) 5px 6px), #ece5d2; }
 .pl-no { font-weight: inherit; white-space: nowrap; }
 [data-ride-ink="dark"][data-rides="sky"] :is(.pl-pass.sky-night, .pl-bed) { --r1: #c6b0f5; --r2: #e0bff0; }
+/* A stop (English + local name, and the arrow after "from") never splits: it moves to the next line whole.
+   If a stop is wider than the card it shrinks (is-tight), then puts its local name on its own line (is-split). See fitRides in app.js. */
+.pl-end { white-space: nowrap; } .pl-end b { white-space: nowrap; } .pl-end i { font-style: normal; } .pl-tail { white-space: nowrap; }
+.pl-end.is-tight { font-size: .9rem; } .pl-end.is-split { white-space: normal; }
 
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
@@ -2006,7 +2010,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.45.0";</script>
+  <script>window.__APP_VERSION__ = "1.45.1";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4186,7 +4190,12 @@ function rideLength({ kind, from, to, dep, arr }) {
   const total = (((minutesOf(arr) - minutesOf(dep) + shift) % 1440) + 1440) % 1440;
   return total ? `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, "0")}m` : "";
 }
-const rideEnd = (stop, plane) => plane ? `<b>${esc(stop.name.replace(/ T\d$/, ""))}</b> <small>${esc(stop.jp)}</small>` : `<b>${esc(stop.name)}</b>${stop.jp && stop.jp !== stop.name ? ` <small lang="ja">${esc(stop.jp)}</small>` : ""}`;
+// "Busta Shinjuku <バスタ新宿 →>": the local name and the arrow stay together when a long stop has to wrap.
+const rideEnd = (stop, plane, arrow = "") => {
+  const local = plane ? `<small>${esc(stop.jp)}</small>` : stop.jp && stop.jp !== stop.name ? `<small lang="ja">${esc(stop.jp)}</small>` : "";
+  const tail = `${local}${arrow ? `${local ? " " : ""}<i aria-hidden="true">→</i>` : ""}`;
+  return `<b>${esc(plane ? stop.name.replace(/ T\d$/, "") : stop.name)}</b>${tail ? ` <span class="pl-tail">${tail}</span>` : ""}`;
+};
 const rideSeats = ticket => {
   const car = ticket.cells.find(cell => /^(Car|Bus)$/.test(cell[1])), seats = ticket.cells.find(cell => cell[1] === "Seats");
   if (!seats) return "";
@@ -4198,7 +4207,7 @@ function pass({ ticket, note }, used, lounge) {
   const term = name => ticket.cells.find(cell => cell[1] === name)?.[2];
   return `<li class="pl-ride${used ? " old" : ""}${lounge && !used ? " has-lounge" : ""}">${lounge && !used ? loungeTab(lounge) : ""}<button type="button" class="pl-pass is-${ticket.kind} sky-${skyOf(ticket.dep)} ${ticket.art}" data-sheet-ticket="${esc(ticket.row.id)}" aria-label="${esc(en)} ${esc(number)}, ${esc(ticket.from.name)} to ${esc(ticket.to.name)}, departs ${ticket.dep}, arrives ${ticket.arr}">
   <i class="pl-stub" lang="ja" aria-hidden="true">${stubText(stub)}</i><i class="pl-art" aria-hidden="true"></i><i class="pl-room" aria-hidden="true"></i><span class="pl-k"><span lang="${plane ? "zh-CN" : "ja"}">${ja}</span> ${esc(en)}${number ? ` · <b class="pl-no">${esc(number)}</b>` : ""}</span>
-  <span class="pl-rt">${rideEnd(ticket.from, plane)} → ${rideEnd(ticket.to, plane)}</span>
+  <span class="pl-rt"><span class="pl-end">${rideEnd(ticket.from, plane, true)}</span> <span class="pl-end">${rideEnd(ticket.to, plane)}</span></span>
   <span class="pl-tm"><span><small>Departs${term("From") ? ` · ${esc(term("From"))}` : ""}</small>${ticket.dep}${rideStamp(plane ? "发" : "発", plane)}</span><em>${length}</em><span><small>Arrives${term("To") ? ` · ${esc(term("To"))}` : ""}</small>${ticket.arr}${rideStamp(plane ? "到" : "着", plane)}</span></span>
   ${seats ? `<span class="pl-ft">${seats}</span>` : ""}</button>${note ? `<p>${esc(note)}</p>` : ""}</li>`;
 }
@@ -6716,6 +6725,7 @@ function render(keepFocus = false) {
   const crumb = document.querySelector("#crumb");
   crumb.classList.remove("is-long");
   crumb.classList.toggle("is-long", crumb.scrollWidth > crumb.clientWidth);
+  fitRides();
   (main.querySelector("#more-settings") ?? sidebar).append(settings);
   mountAtlas(view);
   showHeroSlide();
@@ -6742,6 +6752,23 @@ function render(keepFocus = false) {
   if (view.target && (!keepFocus || changed)) focusTarget(view.target);
   askTraveller(view);
 }
+
+// Ride card stops that are wider than the card shrink, then split their local name onto its own line.
+function fitRides() {
+  for (const route of main.querySelectorAll(".pl-rt")) {
+    const box = route.getBoundingClientRect();
+    let bottom = box.top;
+    for (const end of route.querySelectorAll(".pl-end")) {
+      end.classList.remove("is-tight", "is-split");
+      // Pushed down past an empty line (no room beside the vehicle), or wider than the card.
+      const tooWide = () => { const rects = end.getClientRects(); return rects[0].top - bottom > 10 || [...rects].some(rect => rect.right > box.right + 1); };
+      if (tooWide()) end.classList.add("is-tight");
+      if (tooWide()) end.classList.add("is-split");
+      bottom = [...end.getClientRects()].at(-1).bottom;
+    }
+  }
+}
+document.fonts?.ready.then(() => fitRides());
 
 // Traveller mode: asked once per phone, the first time the live trip opens. It only changes defaults on this phone.
 function askTraveller(view) {
