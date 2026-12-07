@@ -1602,6 +1602,51 @@ p.wa-cap { cursor: default; }
 @keyframes wa-up { from { transform: translateY(100%); } } @keyframes wa-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .wa-bform, .wa-scrim { animation: none; } }
 
+/* Metro maps (metro.js): full screen, the map under floating chips. Strokes and labels keep their size while zooming. */
+#metro-sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--color-ink); background: var(--pl-sheet); overscroll-behavior: contain; }
+#metro-sheet::backdrop { background: var(--pl-sheet); } #metro-sheet[open] { animation: pl-up .28s cubic-bezier(.2, .85, .25, 1); }
+.mm-map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; font-family: var(--font-ui); }
+.mm-map path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.mm-line { stroke-width: 4px; } .mm-faint { opacity: .16; } .mm-case { stroke: var(--pl-sheet); stroke-width: 12px; } .mm-route { stroke-width: 7px; } .mm-walk { stroke-width: 3px; stroke-dasharray: 2 6; stroke: var(--color-muted); }
+.mm-map .mm-gap { stroke: var(--color-muted); stroke-width: 2.5px; stroke-dasharray: 5 6; }
+.mm-tick { stroke: #fff; stroke-width: 3px; } .mm-ring { stroke: var(--color-ink); stroke-width: 10px; } .mm-hole { stroke: var(--pl-sheet); stroke-width: 6px; }
+.mm-stop { stroke: var(--accent); stroke-width: 24px; } .mm-hotel { stroke: var(--color-muted); stroke-width: 22px; } .mm-picked { stroke: var(--accent); stroke-width: 30px; opacity: .35; }
+.mm-labels text { fill: var(--color-ink); stroke: var(--pl-sheet); paint-order: stroke; stroke-linejoin: round; font-weight: 450; }
+.mm-labels .mm-l0 { font-weight: 650; } .mm-labels .mm-l2 { fill: var(--color-muted); } .mm-jp { font-weight: 500; }
+.mm-map[data-zoom="far"] :is(.mm-l1, .mm-l2), .mm-map[data-zoom="mid"] .mm-l2, .mm-map[data-focus="day"]:not([data-zoom="near"]) .mm-labels .mm-faint { display: none; }
+.mm-nums text { fill: var(--on-accent, #fff); text-anchor: middle; font-weight: 650; } .mm-wait { fill: var(--color-muted); font-size: 15px; }
+.mm-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 10px) 12px 8px; pointer-events: none; }
+.mm-top > *, .mm-zoom > *, .mm-bottom > * { pointer-events: auto; }
+.mm-round { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--color-ink); background: var(--pl-card); box-shadow: 0 1px 4px rgb(16 30 70 / .16); cursor: pointer; }
+.mm-city { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; height: 44px; padding: 0 14px; border-radius: 22px; background: var(--pl-card); box-shadow: 0 1px 4px rgb(16 30 70 / .16); }
+.mm-city svg { flex: none; width: 17px; height: 17px; color: var(--accent); } .mm-city select { min-width: 0; max-width: 46vw; border: 0; background: none; color: inherit; font: 500 1rem var(--font-ui); appearance: none; -webkit-appearance: none; outline-offset: 4px; }
+.mm-seg { display: flex; margin-left: auto; padding: 3px; border-radius: 22px; background: var(--pl-card); box-shadow: 0 1px 4px rgb(16 30 70 / .16); } .mm-seg[hidden] { display: none; }
+.mm-seg button { min-height: 38px; padding: 0 12px; border: 0; border-radius: 19px; color: var(--color-ink); background: none; font: 500 .9rem var(--font-ui); white-space: nowrap; cursor: pointer; } .mm-seg [aria-pressed="true"] { color: var(--pl-on); background: var(--pl-main); }
+.mm-zoom { position: absolute; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 132px); display: grid; gap: 8px; pointer-events: none; } #metro-sheet:has(.mm-card:not([hidden])) .mm-zoom { display: none; }
+.mm-labels .mm-hide { visibility: hidden; } .mm-map[data-zoom="far"] .mm-tick { display: none; } .mm-map[data-zoom="far"] .mm-ring { stroke-width: 7px; } .mm-map[data-zoom="far"] .mm-hole { stroke-width: 3.5px; }
+.mm-bottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: 8px; padding: 0 12px calc(env(safe-area-inset-bottom) + 8px); pointer-events: none; }
+.mm-legs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 2px 12px; } .mm-legs::-webkit-scrollbar { display: none; } .mm-legs:empty, .mm-legs[hidden] { display: none; }
+.mm-legs button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 8px; border: 0; border-radius: 22px; color: var(--color-ink); background: var(--pl-card); box-shadow: 0 1px 4px rgb(16 30 70 / .16); font: 500 .92rem var(--font-ui); white-space: nowrap; cursor: pointer; }
+.mm-legs button span { display: flex; gap: 3px; }
+.mm-b { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 13px; color: #fff; background: var(--c); font: 650 .78rem/1 var(--font-ui); font-style: normal; letter-spacing: 0; }
+.mm-bw, .mm-bn { color: var(--color-muted); background: none; box-shadow: inset 0 0 0 1.5px var(--color-line); font-weight: 500; }
+.mm-card { position: relative; padding: 18px 18px 16px; border-radius: 28px; background: var(--pl-card); box-shadow: 0 6px 24px rgb(16 30 70 / .18); }
+.mm-card[hidden] { display: none; } .mm-card h2 { margin: 0; padding-right: 50px; font: 500 1.45rem/1.2 var(--font-ui); letter-spacing: -.02em; }
+.mm-x { position: absolute; top: 12px; right: 12px; box-shadow: none; background: var(--pl-sheet); } .mm-local { margin: 2px 0 0; font-size: 1.15rem; color: var(--color-muted); }
+.mm-lines { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 0; font-size: .92rem; } .mm-lines span { display: inline-flex; align-items: center; gap: 6px; } .mm-lines small { color: var(--color-muted); font-size: .82rem; }
+.mm-days { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 0; font-size: .9rem; } .mm-days span { color: var(--color-muted); margin-right: 2px; }
+.mm-days a { padding: 6px 11px; border-radius: 15px; color: var(--color-ink); background: var(--pl-sheet); text-decoration: none; font-weight: 500; }
+.mm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .mm-acts .button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; color: var(--pl-on); background: var(--pl-main); font: 500 .95rem var(--font-ui); text-decoration: none; cursor: pointer; }
+.mm-acts .button + .button { color: var(--color-ink); background: var(--pl-sheet); } .mm-acts svg { width: 17px; height: 17px; }
+.mm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0; font-size: .78rem; } .mm-foot a { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; color: var(--color-ink); text-decoration: none; font-weight: 500; }
+.mm-foot svg { width: 14px; height: 14px; color: var(--accent); } .mm-foot .mm-osm { margin-left: auto; color: var(--color-muted); font-weight: 400; }
+.mm-foot a { text-shadow: 0 0 6px var(--pl-sheet), 0 0 2px var(--pl-sheet); }
+.mm-big { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; gap: 18px; padding: 24px; border: 0; color: var(--color-ink); background: var(--pl-card); text-align: center; cursor: pointer; }
+.mm-big[hidden] { display: none; } .mm-big span { font: 600 min(26vw, calc(88vw / var(--n)), 180px)/1.1 var(--font-ui); letter-spacing: .02em; } .mm-big small { font-size: 1rem; color: var(--color-muted); }
+.mm-move { display: inline; padding: 0; border: 0; color: inherit; background: none; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; cursor: pointer; }
+.mm-move svg { width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { #metro-sheet[open] { animation: none; } }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -1898,7 +1943,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.43.0";</script>
+  <script>window.__APP_VERSION__ = "1.44.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -1950,6 +1995,8 @@ const paths = {
   bed: '<path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/>',
   shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  map: '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+  minus: '<path d="M5 12h14"/>',
   lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 };
 const icon = name => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[name] ?? ""}</svg>`;
@@ -4118,6 +4165,478 @@ function sheetFor(button, view) {
     ${map(`${jp} ${address}`, cn)}<p class="pl-en">${esc(note)}</p>`;
 }
 
+// ---- metro.js
+
+
+// Metro maps (B-33): our own subway maps for the trip's cities, drawn from OpenStreetMap data (© OpenStreetMap
+// contributors, ODbL) that tools/metro_osm.mjs turns into assets/metro/<city>.json. Official maps can't be bundled
+// (Tokyo Metro's terms need a usage agreement), so each map links to the operator's own map instead.
+// A map file: { city, stamp, size: [w, h], lines: [{ id, name, color, edges: [[a, b]] }],
+// stations: [[x, y, localName, englishName, [codes], [line ids]]] }, x/y in 10 m units from the top-left corner.
+// The day view lights up the stations its plan names (in order, numbered) and the lines between them.
+const METRO_CITIES = {
+  tokyo: { name: "Tokyo", local: "東京", lang: "ja", official: [["Tokyo Metro", "https://www.tokyometro.jp/en/subwaymap/index.html"], ["Toei", "https://www.kotsu.metro.tokyo.jp/eng/maps/subway/"]] },
+  kyoto: { name: "Kyoto", local: "京都", lang: "ja", official: [["Kyoto City Subway", "https://www2.city.kyoto.lg.jp/kotsu/webguide/en/comm/routemap.html"]] },
+  osaka: { name: "Osaka", local: "大阪", lang: "ja", official: [["Osaka Metro", "https://subway.osakametro.co.jp/en/"]] },
+  kobe: { name: "Kobe", local: "神戸", lang: "ja", official: [["Kobe Subway", "https://kotsu.city.kobe.lg.jp/english/en-subway/"]] },
+  shanghai: { name: "Shanghai", local: "上海", lang: "zh-CN", official: [["Shanghai Metro", "https://english.shanghai.gov.cn/en-Latest-WhatsNew/20240924/b625d488216241f78f743cd87a40df0c.html"]] },
+  beijing: { name: "Beijing", local: "北京", lang: "zh-CN", official: [["Beijing Subway", "https://english.beijing.gov.cn/livinginbeijing/transportation/beijingsubway/202303/t20230323_2943084.html"]] },
+};
+const metroKey = place => [place?.id, place?.name].map(value => String(value ?? "").trim().toLowerCase()).find(key => METRO_CITIES[key]) ?? "";
+
+// The city whose map fits a day: the last city with a map that the day's place names (the arrival city on a move
+// day, "Shanghai → Tokyo"), else the stop the date falls in. Kawaguchiko and Hakone have none.
+function metroCityFor(data, day) {
+  if (!day) return "";
+  const places = data?.trip?.destinations ?? [];
+  const text = String(day.place ?? "").toLowerCase();
+  const named = places.map(place => [metroKey(place), text.indexOf(String(place.name ?? "").toLowerCase())])
+    .filter(([key, at]) => key && at >= 0 && String(text).length).sort((a, b) => a[1] - b[1]);
+  if (named.length) return named.at(-1)[0];
+  return metroKey(placeOn(places, day.date));
+}
+
+// Matching station names in plan text. Folded: no accents, lower case, any dash or dot as a space.
+const metroFold = text => String(text ?? "").normalize("NFKC").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[\s\-‐‑–—'’·・]+/g, " ");
+const metroEscapeRe = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const metroCore = line => metroFold(line.name).replace(/\b(main )?line$/, "").trim();
+
+function metroNames(map) {
+  if (map._names) return map._names;
+  const city = METRO_CITIES[map.city] ?? {};
+  const cityEn = metroFold(city.name), cityLocal = metroFold(city.local);
+  const names = [];
+  map.stations.forEach(([, , local, en], index) => {
+    const e = metroFold(en).trim(), l = metroFold(local).trim();
+    // A station called like its city (Tokyo, Kyoto, Osaka) only counts as "Tokyo Station", 東京駅.
+    if (e.length >= 3) names.push([e === cityEn ? e + " station" : e, index, true]);
+    if (l.length >= 2) {
+      if (l === cityLocal) names.push([l + "駅", index, false], [l + "站", index, false]);
+      else names.push([l, index, false]);
+    }
+  });
+  return map._names = names.sort((a, b) => b[0].length - a[0].length);
+}
+
+// Plan text without line names ("Toei Asakusa Line", 浅草線) and train destinations ("bound for 西馬込"). Blanked out
+// with spaces, so positions still match the folded text.
+const metroBlank = text => " ".repeat(text.length);
+function metroText(map, text) {
+  let folded = " " + metroFold(text) + " ";
+  folded = folded.replace(/\bbound for (?:(?!\bto\b|\bruns\b)[^,;:().。、])*/g, metroBlank).replace(/[^\s,、。]*行き/g, metroBlank)
+    .replace(/[぀-ヿ㐀-鿿\d]+[線线]/g, metroBlank);
+  if (!map._lineRe) {
+    const cores = [...new Set(map.lines.map(metroCore).filter(core => core.length >= 3 && !/^line \d+$/.test(core)))];
+    map._lineRe = cores.length ? new RegExp(`\\b(?:toei |tokyo metro |osaka metro |jr |hankyu |keifuku )?(?:${cores.map(metroEscapeRe).join("|")})(?: main)? lines?\\b`, "g") : null;
+  }
+  return map._lineRe ? folded.replace(map._lineRe, metroBlank) : folded;
+}
+
+// Stations named in a piece of text, with where they first appear, in order. Longer names win ("Saga Arashiyama"
+// over "Arashiyama"). Stations far outside the city (Nara on Kyoto's JR Nara Line) don't count.
+function metroFind(map, text) {
+  const folded = metroText(map, text), taken = [], found = [];
+  const word = char => /[a-z0-9]/.test(char ?? "");
+  const [w, h] = map.size, inside = ([x, y]) => x > -w * .1 && x < w * 1.1 && y > -h * .1 && y < h * 1.1;
+  for (const [name, index, latin] of metroNames(map)) {
+    for (let at = folded.indexOf(name); at >= 0; at = folded.indexOf(name, at + 1)) {
+      const end = at + name.length;
+      if (latin && (word(folded[at - 1]) || word(folded[end]))) continue;
+      if (taken.some(([from, to]) => at < to && end > from)) continue;
+      taken.push([at, end]);
+      if (inside(map.stations[index])) found.push({ at, index });
+    }
+  }
+  return found.sort((a, b) => a.at - b.at).filter((item, i, all) => all.findIndex(other => other.index === item.index) === i);
+}
+const metroStations = (map, text) => metroFind(map, text).map(item => item.index);
+
+// Lines named in the text ("Hanshin Line from …"), with where they appear and whether the map has them.
+const METRO_FILLER = new Set(["then", "take", "the", "a", "from", "to", "by", "via", "and", "or", "on", "this", "that", "same", "any", "direct"]);
+function metroLineMentions(map, text) {
+  const folded = " " + metroFold(text) + " ", cores = map.lines.map(metroCore).filter(core => core.length >= 3);
+  return [...folded.matchAll(/\b((?:[a-z]+ ){0,2}[a-z]+) (?:main )?lines?\b/g)].map(match => {
+    const words = match[1].split(" ").filter(word => !METRO_FILLER.has(word));
+    const phrase = words.join(" ");
+    return { at: match.index, phrase, known: !phrase || cores.some(core => phrase.includes(core) || core.includes(phrase)) };
+  }).filter(item => item.phrase && !/^(express|rapid|local|special|limited)$/.test(item.phrase));
+}
+
+// Lines the plan names, so a route between two stops prefers them ("Toei Asakusa · Ginza · Hibiya lines").
+function metroPreferred(map, text) {
+  const folded = metroFold(text);
+  return new Set(map.lines.filter(line => {
+    const core = metroCore(line);
+    return /^line \d+$/.test(core) ? new RegExp(`\\b${core}\\b|(^|\\D)${core.slice(5)}号线`).test(folded) :
+      core.length >= 3 && new RegExp(`\\b${metroEscapeRe(core)}\\b`).test(folded);
+  }).map(line => line.id));
+}
+
+// Each station's neighbours by line, plus short walks between stations under 350 m apart (Daimon ↔ Hamamatsucho).
+function metroGraph(map) {
+  if (map._graph) return map._graph;
+  const stations = map.stations, links = stations.map(() => []);
+  for (const line of map.lines) for (const [a, b] of line.edges) { links[a].push([b, line.id]); links[b].push([a, line.id]); }
+  for (let a = 0; a < stations.length; a++) for (let b = a + 1; b < stations.length; b++) {
+    if (Math.hypot(stations[a][0] - stations[b][0], stations[a][1] - stations[b][1]) > 35 || links[a].some(([to]) => to === b)) continue;
+    links[a].push([b, "walk"]); links[b].push([a, "walk"]);
+  }
+  return map._graph = links;
+}
+
+// Fewest stops and changes between two stations. Returns { hops, parts: [{ line, path: [stations] }] } or null.
+function metroRoute(map, from, to, prefer = new Set()) {
+  if (from === to || from < 0 || to < 0) return null;
+  const links = metroGraph(map), best = new Map([[from + "|", 0]]), back = new Map(), open = [[0, from, ""]];
+  while (open.length) {
+    let pick = 0;
+    for (let i = 1; i < open.length; i++) if (open[i][0] < open[pick][0]) pick = i;
+    const [cost, station, line] = open.splice(pick, 1)[0];
+    const key = station + "|" + line;
+    if (cost > best.get(key)) continue;
+    if (station === to) {
+      const steps = [];
+      for (let at = key; at; at = back.get(at)) { const [s, l] = at.split("|"); steps.unshift([+s, l]); }
+      const parts = [];
+      for (let i = 1; i < steps.length; i++) {
+        const [s, l] = steps[i];
+        if (parts.at(-1)?.line === l) parts.at(-1).path.push(s);
+        else parts.push({ line: l, path: [steps[i - 1][0], s] });
+      }
+      return { hops: steps.length - 1, parts };
+    }
+    for (const [next, via] of links[station]) {
+      const step = via === "walk" ? 3 : prefer.has(via) ? .8 : 1;
+      const change = line && line !== via ? (via === "walk" || line === "walk" ? 1 : 5) : 0;
+      const total = cost + step + change, nextKey = next + "|" + via;
+      if (total < (best.get(nextKey) ?? Infinity)) { best.set(nextKey, total); back.set(nextKey, key); open.push([total, next, via]); }
+    }
+  }
+  return null;
+}
+
+// What a day looks like on the map: numbered stops, the hotel and the legs between stops. A leg on a line the map
+// doesn't have (Hanshin, Kintetsu) is drawn as a plain dashed link with that line's name. A stop a short walk from the
+// one before (Kobe-Sannomiya, then Sannomiya) is not a new stop. fromHotel: the night before was in the same hotel, so
+// the day starts there.
+function metroDay(map, day, fromHotel = false) {
+  const texts = (day?.activities ?? []).map(item => `${item.title ?? ""} ${item.detail ?? ""}`);
+  const prefer = metroPreferred(map, [day?.move, ...texts].join(" "));
+  const hotel = metroStations(map, String(day?.stay ?? "").split(" · ")[0])[0] ?? -1;
+  const stops = [], legs = [], seen = new Set();
+  let last = fromHotel && hotel >= 0 ? { index: hotel, activity: -1 } : null;
+  texts.forEach((text, activity) => {
+    const mentions = metroLineMentions(map, text);
+    for (const { at, index } of metroFind(map, text)) {
+      if (seen.has(index)) continue;
+      seen.add(index);
+      if (last && last.index !== index) {
+        const offMap = (last.activity === activity || mentions.some(item => item.at < at)) && mentions.filter(item => item.at < at).at(-1);
+        if (offMap && !offMap.known) {
+          legs.push({ from: last.index, to: index, parts: [], note: offMap.phrase.replace(/\b\w/g, c => c.toUpperCase()) + " Line" });
+        } else {
+          const route = metroRoute(map, last.index, index, prefer);
+          const walk = route?.parts.every(part => part.line === "walk");
+          if (walk && last.activity >= 0) { last = { index, activity }; continue; }
+          if (route && !walk && route.hops <= 18) legs.push({ from: last.index, to: index, parts: route.parts });
+        }
+      }
+      stops.push(index);
+      last = { index, activity };
+    }
+  });
+  return { stops, hotel, legs };
+}
+
+// The plan for one of the trip's days (days: all trip days, with their selected plans).
+function metroPlanFor(map, days, date) {
+  const at = days.findIndex(day => day.date === date);
+  if (at < 0) return null;
+  const stayName = day => String(day?.stay ?? "").split(" · ")[0].trim();
+  return metroDay(map, days[at], at > 0 && stayName(days[at]) !== "" && stayName(days[at - 1]) === stayName(days[at]));
+}
+
+// ---- The full-screen map
+const metroCache = new Map();
+function metroLoad(city) {
+  if (!metroCache.has(city)) metroCache.set(city, fetch(`./assets/metro/${city}.json`).then(response => {
+    if (!response.ok) throw new Error("map " + response.status);
+    return response.json();
+  }).catch(error => { metroCache.delete(city); throw error; }));
+  return metroCache.get(city);
+}
+const metroHtml = text => String(text ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const metroDate = (date, options = { day: "numeric", month: "short" }) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+const metroCjk = text => /[぀-ヿ㐀-鿿]/.test(text ?? "");
+// The short mark in a line's bullet: Tokyo's G, M, JY; Shanghai's 1–18; Beijing's named lines by their initials.
+function metroMark(line) {
+  if (!line) return "";
+  if (line.id === "walk") return "";
+  const number = line.name.match(/^Line (\d+)$/);
+  if (number) return number[1];
+  if (/^[A-Z]{1,2}$/.test(line.id)) return line.id;
+  if (/^JR/.test(line.id)) return "JR";
+  return line.name.replace(/\bLine\b/, "").split(/\s+/).filter(Boolean).map(word => word[0]).join("").toUpperCase().slice(0, 3);
+}
+
+const mm = { dialog: null };
+
+// Opens the map. days: the trip days with their selected plan applied; date: the day to light up, or "" for all lines.
+function openMetro(dialog, { trip, days, city, date = "" }) {
+  Object.assign(mm, { dialog, trip, days, city, date, mode: date ? "day" : "all", map: null, plan: null, card: -1 });
+  if (!dialog.dataset.ready) metroSetup(dialog);
+  dialog.querySelector(".mm-legs").replaceChildren();
+  dialog.querySelector(".mm-card").hidden = true;
+  if (!dialog.open) dialog.showModal();
+  metroShow(city);
+}
+
+function metroCities() {
+  const order = [];
+  for (const day of mm.days) { const city = metroCityFor({ trip: mm.trip }, day); if (city && !order.includes(city)) order.push(city); }
+  return order.length ? order : Object.keys(METRO_CITIES);
+}
+
+async function metroShow(city) {
+  const dialog = mm.dialog, stage = dialog.querySelector(".mm-map");
+  mm.city = city;
+  const dayCity = mm.date ? metroCityFor({ trip: mm.trip }, mm.days.find(day => day.date === mm.date)) : "";
+  const cities = metroCities();
+  if (!cities.includes(city)) cities.push(city);
+  dialog.querySelector("[data-mm-city]").innerHTML = cities.map(key => `<option value="${key}"${key === city ? " selected" : ""}>${METRO_CITIES[key].name} ${METRO_CITIES[key].local}</option>`).join("");
+  const info = METRO_CITIES[city];
+  dialog.querySelector(".mm-foot").innerHTML = `${info.official.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener">${icon("link")}${metroHtml(name)} map</a>`).join("")}
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" class="mm-osm">© OpenStreetMap contributors</a>`;
+  stage.innerHTML = `<text x="50%" y="50%" text-anchor="middle" class="mm-wait">Loading map…</text>`;
+  stage.removeAttribute("viewBox");
+  let map;
+  try { map = await metroLoad(city); } catch {
+    if (mm.city === city) stage.innerHTML = `<text x="50%" y="50%" text-anchor="middle" class="mm-wait">Map not saved yet. Open it once with signal.</text>`;
+    return;
+  }
+  if (mm.city !== city || !mm.dialog.open) return;
+  mm.map = map;
+  mm.plan = dayCity === city ? metroPlanFor(map, mm.days, mm.date) : null;
+  if (!mm.plan?.stops.length) mm.plan = null;
+  if (!mm.plan && mm.mode === "day") mm.mode = "all";
+  // Which plan days pass each station, for the station card.
+  mm.onPlan = new Map();
+  for (const day of mm.days) {
+    if (metroCityFor({ trip: mm.trip }, day) !== city) continue;
+    for (const station of metroPlanFor(map, mm.days, day.date).stops) mm.onPlan.set(station, [...(mm.onPlan.get(station) ?? []), day.date]);
+  }
+  metroDraw();
+}
+
+function metroDraw() {
+  const { dialog, map, plan } = mm;
+  const toggle = dialog.querySelector(".mm-seg");
+  toggle.hidden = !plan;
+  if (plan) toggle.innerHTML = `<button type="button" data-mm-mode="day" aria-pressed="${mm.mode === "day"}">${metroDate(mm.date)}</button><button type="button" data-mm-mode="all" aria-pressed="${mm.mode === "all"}">All lines</button>`;
+  const focus = mm.mode === "day" && plan;
+  const lineOf = id => map.lines.find(line => line.id === id);
+  const used = new Set(focus ? plan.legs.flatMap(leg => leg.parts.map(part => part.line)) : []);
+  if (focus && !plan.legs.length) plan.stops.forEach(stop => map.stations[stop][5].forEach(id => used.add(id)));
+  const faintLine = id => focus && !used.has(id);
+  const at = i => `${map.stations[i][0]} ${map.stations[i][1]}`;
+  const dot = list => list.map(i => `M${at(i)}h.01`).join("");
+  const lines = map.lines.map(line => `<path class="mm-line${faintLine(line.id) ? " mm-faint" : ""}" stroke="${line.color}" d="${line.edges.map(([a, b]) => `M${at(a)}L${at(b)}`).join("")}"/>`).join("");
+  const parts = focus ? plan.legs.flatMap(leg => leg.parts) : [];
+  const route = parts.map(part => `<path class="mm-case" d="M${part.path.map(at).join("L")}"/>`).join("") +
+    parts.map(part => `<path class="mm-route${part.line === "walk" ? " mm-walk" : ""}" stroke="${lineOf(part.line)?.color ?? "currentColor"}" d="M${part.path.map(at).join("L")}"/>`).join("");
+  const gaps = focus ? plan.legs.filter(leg => leg.note).map(leg => `<path class="mm-gap" d="M${at(leg.from)}L${at(leg.to)}"/>`).join("") : "";
+  const stops = focus ? plan.stops : [], stopSet = new Set(stops);
+  const faintStation = s => focus && s[5].every(faintLine) && !parts.some(part => part.path.includes(map.stations.indexOf(s)));
+  const single = new Map(), rings = [], faintRings = [];
+  map.stations.forEach((s, i) => {
+    if (stopSet.has(i) || i === (focus ? plan.hotel : -1)) return;
+    if (s[5].length > 1) (faintStation(s) ? faintRings : rings).push(i);
+    else { const key = (lineOf(s[5][0])?.color ?? "#8A96A3") + (faintStation(s) ? " f" : ""); single.set(key, [...(single.get(key) ?? []), i]); }
+  });
+  const ticks = [...single].map(([key, list]) => `<path class="mm-tick${key.endsWith(" f") ? " mm-faint" : ""}" d="${dot(list)}"/>`).join("");
+  const ringPaths = (list, faint) => list.length ? `<path class="mm-ring${faint}" d="${dot(list)}"/><path class="mm-hole${faint}" d="${dot(list)}"/>` : "";
+  const hotel = focus && plan.hotel >= 0 ? plan.hotel : -1;
+  const pins = (hotel >= 0 ? `<path class="mm-hotel" d="${dot([hotel])}"/>` : "") + (stops.length ? `<path class="mm-stop" d="${dot(stops)}"/>` : "");
+  const label = (s, i) => {
+    const [x, y, local, en] = s, stop = stopSet.has(i) || i === hotel;
+    const rank = stop ? 0 : s[5].length > 1 ? 1 : 2;
+    const jp = stop && local && local !== en && metroCjk(local) ? `<tspan class="mm-jp" dx=".35em">${metroHtml(local)}</tspan>` : "";
+    return `<text class="mm-l${rank}${faintStation(s) && !stop ? " mm-faint" : ""}" x="${x}" y="${y}" dx="${stop ? "1.15em" : ".7em"}" dy=".35em">${metroHtml(en || local)}${jp}</text>`;
+  };
+  const numbers = stops.map((i, n) => `<text x="${map.stations[i][0]}" y="${map.stations[i][1]}" dy=".36em">${n + 1}</text>`).join("") +
+    (hotel >= 0 && !stopSet.has(hotel) ? `<text x="${map.stations[hotel][0]}" y="${map.stations[hotel][1]}" dy=".36em">H</text>` : "");
+  const svg = dialog.querySelector(".mm-map");
+  svg.setAttribute("aria-label", `${METRO_CITIES[map.city].name} metro map${focus ? `, ${metroDate(mm.date)}: ${stops.map(i => map.stations[i][3] || map.stations[i][2]).join(", ")}` : ""}`);
+  svg.dataset.focus = focus ? "day" : "all";
+  svg.innerHTML = `<g class="mm-lines">${lines}</g>${gaps}${route}${ticks}${ringPaths(faintRings, " mm-faint")}${ringPaths(rings, "")}${pins}
+    <g class="mm-labels">${map.stations.map(label).join("")}</g><g class="mm-nums">${numbers}</g>`;
+  mm.labels = svg.querySelector(".mm-labels"); mm.nums = svg.querySelector(".mm-nums");
+  const name = i => metroHtml(map.stations[i][3] || map.stations[i][2]);
+  const bullet = id => id === "walk" ? `<i class="mm-b mm-bw">walk</i>` : `<i class="mm-b" style="--c:${lineOf(id)?.color}">${metroHtml(metroMark(lineOf(id)))}</i>`;
+  dialog.querySelector(".mm-legs").innerHTML = focus ? plan.legs.map((leg, i) => `<button type="button" data-mm-leg="${i}">
+    <span>${leg.note ? `<i class="mm-b mm-bn">${metroHtml(leg.note)}</i>` : leg.parts.map(part => bullet(part.line)).join("")}</span>${name(leg.from)} → ${name(leg.to)}</button>`).join("") : "";
+  mm.bullet = bullet;
+  metroFit(focus ? [...stops, ...(hotel >= 0 ? [hotel] : [])] : null);
+}
+
+// ---- Pan and zoom: the viewBox moves; strokes, dots and labels keep their size on screen.
+function metroSize() { const svg = mm.dialog.querySelector(".mm-map"); return [svg.clientWidth || 390, svg.clientHeight || 760]; }
+function metroApply() {
+  const svg = mm.dialog.querySelector(".mm-map"), [width, height] = metroSize(), vb = mm.vb;
+  vb.h = vb.w * height / width;
+  const k = vb.w / width;
+  svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+  mm.labels?.setAttribute("font-size", 12.5 * k); mm.labels?.setAttribute("stroke-width", 3.4 * k);
+  mm.nums?.setAttribute("font-size", 12 * k);
+  svg.dataset.zoom = k < 1.4 ? "near" : k < 4.5 ? "mid" : "far";
+  clearTimeout(mm.tidyTimer);
+  mm.tidyTimer = setTimeout(metroDeclutter, 120);
+}
+// Hides labels that would sit on top of a more important one (plan stops first, then interchanges).
+function metroDeclutter() {
+  if (!mm.labels?.isConnected) return;
+  const [width] = metroSize(), k = mm.vb.w / width, pad = 2 * k;
+  const texts = [...mm.labels.querySelectorAll("text")].sort((a, b) => a.className.baseVal.localeCompare(b.className.baseVal));
+  const boxes = (mm.mode === "day" && mm.plan ? mm.plan.stops : []).map(i => { const [x, y] = mm.map.stations[i]; return [x - 13 * k, y - 13 * k, x + 13 * k, y + 13 * k]; });
+  for (const text of texts) {
+    text.classList.remove("mm-hide");
+    const box = text.getBBox();
+    if (!box.width) continue;
+    const mine = [box.x - pad, box.y - pad, box.x + box.width + pad, box.y + box.height + pad];
+    const hit = boxes.some(other => mine[0] < other[2] && mine[2] > other[0] && mine[1] < other[3] && mine[3] > other[1]);
+    if (hit && !text.classList.contains("mm-l0")) text.classList.add("mm-hide");
+    else boxes.push(mine);
+  }
+}
+function metroFit(list) {
+  const { map } = mm, [width, height] = metroSize();
+  // All lines: the busy middle of the city (stations where three or more lines meet), not every far terminus.
+  const hubs = map.stations.filter(st => st[5].length >= 3);
+  const points = list?.length ? list.map(i => map.stations[i]) : hubs.length > 3 ? hubs : map.stations;
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  const top = 76, bottom = mm.mode === "day" && mm.plan ? 150 : 90, side = 44;
+  const k = Math.max(.6, (box[2] - box[0]) / Math.max(120, width - side * 2 - 70), (box[3] - box[1]) / Math.max(160, height - top - bottom));
+  mm.vb = { x: (box[0] + box[2]) / 2 - width * k / 2 + 35 * k, y: (box[1] + box[3]) / 2 - (top + (height - top - bottom) / 2) * k, w: width * k };
+  metroApply();
+}
+function metroZoom(factor, cx, cy) {
+  const { vb, map } = mm, [width] = metroSize();
+  const k = vb.w / width, next = Math.min(Math.max(k / factor, .25), Math.max(...map.size) / width * 1.6);
+  const scale = next / k;
+  vb.x = cx - (cx - vb.x) * scale; vb.y = cy - (cy - vb.y) * scale; vb.w *= scale;
+  metroClamp(); metroApply();
+}
+function metroClamp() {
+  const { vb, map } = mm, cx = vb.x + vb.w / 2, cy = vb.y + (vb.h || vb.w) / 2;
+  vb.x += Math.min(Math.max(cx, 0), map.size[0]) - cx; vb.y += Math.min(Math.max(cy, 0), map.size[1]) - cy;
+}
+function metroPoint(event) {
+  const svg = mm.dialog.querySelector(".mm-map"), rect = svg.getBoundingClientRect(), k = mm.vb.w / rect.width;
+  return [mm.vb.x + (event.clientX - rect.left) * k, mm.vb.y + (event.clientY - rect.top) * k, k];
+}
+
+function metroSetup(dialog) {
+  dialog.dataset.ready = "1";
+  dialog.innerHTML = `<svg class="mm-map" role="img" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="mm-top"><button type="button" class="mm-round" data-mm-close aria-label="Close map">${icon("close")}</button>
+      <label class="mm-city">${icon("map")}<select data-mm-city aria-label="City"></select></label>
+      <div class="mm-seg" role="group" aria-label="Show" hidden></div></div>
+    <div class="mm-zoom"><button type="button" class="mm-round" data-mm-zoom="1.8" aria-label="Zoom in">${icon("plus")}</button><button type="button" class="mm-round" data-mm-zoom="0.55" aria-label="Zoom out">${icon("minus")}</button></div>
+    <div class="mm-bottom"><div class="mm-legs"></div><section class="mm-card" aria-live="polite" hidden></section><p class="mm-foot"></p></div>
+    <button type="button" class="mm-big" hidden></button>`;
+  const svg = dialog.querySelector(".mm-map"), pointers = new Map();
+  let start = null, lastTap = 0;
+  svg.addEventListener("pointerdown", event => {
+    if (!mm.vb) return;
+    svg.setPointerCapture?.(event.pointerId);
+    pointers.set(event.pointerId, [event.clientX, event.clientY]);
+    start = { x: event.clientX, y: event.clientY, moved: pointers.size > 1 };
+  });
+  svg.addEventListener("pointermove", event => {
+    const old = pointers.get(event.pointerId);
+    if (!old || !mm.vb) return;
+    const [width] = metroSize(), k = mm.vb.w / width;
+    if (pointers.size === 1) {
+      mm.vb.x -= (event.clientX - old[0]) * k; mm.vb.y -= (event.clientY - old[1]) * k;
+      if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) start.moved = true;
+      pointers.set(event.pointerId, [event.clientX, event.clientY]);
+      metroClamp(); metroApply();
+      return;
+    }
+    const [other] = [...pointers].filter(([id]) => id !== event.pointerId).map(([, p]) => p);
+    const before = Math.hypot(old[0] - other[0], old[1] - other[1]), after = Math.hypot(event.clientX - other[0], event.clientY - other[1]);
+    pointers.set(event.pointerId, [event.clientX, event.clientY]);
+    const [cx, cy] = metroPoint({ clientX: (event.clientX + other[0]) / 2, clientY: (event.clientY + other[1]) / 2 });
+    mm.vb.x -= (event.clientX - old[0]) / 2 * k; mm.vb.y -= (event.clientY - old[1]) / 2 * k;
+    if (before > 0) metroZoom(after / before, cx, cy); else metroApply();
+  });
+  const up = event => {
+    if (!pointers.delete(event.pointerId) || pointers.size || !start || start.moved || !mm.map) return;
+    const [x, y, k] = metroPoint(event), now = Date.now();
+    if (now - lastTap < 320) { lastTap = 0; metroZoom(2, x, y); return; }
+    lastTap = now;
+    let best = -1, bestDistance = 26 * k;
+    mm.map.stations.forEach((s, i) => { const d = Math.hypot(s[0] - x, s[1] - y); if (d < bestDistance) { best = i; bestDistance = d; } });
+    if (best >= 0) metroCard(best); else if (mm.card >= 0) metroCard(-1);
+  };
+  svg.addEventListener("pointerup", up);
+  svg.addEventListener("pointercancel", event => { pointers.delete(event.pointerId); start = null; });
+  svg.addEventListener("wheel", event => {
+    if (!mm.vb) return;
+    event.preventDefault();
+    const [x, y] = metroPoint(event);
+    metroZoom(Math.exp(-event.deltaY * .0025), x, y);
+  }, { passive: false });
+  dialog.addEventListener("click", event => {
+    const target = event.target;
+    if (target.closest("[data-mm-close]")) dialog.close();
+    else if (target.closest('a[href^="#"]')) dialog.close();
+    else if (target.closest("[data-mm-zoom]") && mm.vb) {
+      const [width, height] = metroSize(), k = mm.vb.w / width;
+      metroZoom(+target.closest("[data-mm-zoom]").dataset.mmZoom, mm.vb.x + width / 2 * k, mm.vb.y + height / 2 * k);
+    } else if (target.closest("[data-mm-mode]")) { mm.mode = target.closest("[data-mm-mode]").dataset.mmMode; metroCard(-1); metroDraw(); }
+    else if (target.closest("[data-mm-leg]")) {
+      const leg = mm.plan.legs[+target.closest("[data-mm-leg]").dataset.mmLeg];
+      metroFit([leg.from, leg.to, ...leg.parts.flatMap(part => part.path)]);
+    } else if (target.closest("[data-mm-card-close]")) metroCard(-1);
+    else if (target.closest("[data-mm-big]")) metroBig(+target.closest("[data-mm-big]").dataset.mmBig);
+    else if (target.closest(".mm-big")) dialog.querySelector(".mm-big").hidden = true;
+  });
+  dialog.querySelector("[data-mm-city]").addEventListener("change", event => { metroCard(-1); dialog.querySelector(".mm-legs").replaceChildren(); metroShow(event.target.value); });
+  addEventListener("resize", () => { if (dialog.open && mm.vb) metroApply(); });
+  dialog.addEventListener("close", () => { mm.vb = null; dialog.querySelector(".mm-big").hidden = true; });
+}
+
+// Tap a station: its names, lines, the plan days that pass it, directions, and its name big enough to show someone.
+function metroCard(index) {
+  const card = mm.dialog.querySelector(".mm-card");
+  mm.card = index;
+  mm.dialog.querySelector(".mm-map").querySelectorAll(".mm-picked").forEach(node => node.remove());
+  if (index < 0) { card.hidden = true; mm.dialog.querySelector(".mm-legs").hidden = false; return; }
+  const { map } = mm, [x, y, local, en, codes, lines] = map.stations[index], info = METRO_CITIES[map.city];
+  const lineOf = id => map.lines.find(line => line.id === id);
+  const days = mm.onPlan.get(index) ?? [];
+  const where = encodeURIComponent(`${local || en}${info.lang === "ja" ? "駅" : "站"} ${info.local}`);
+  card.innerHTML = `<button type="button" class="mm-round mm-x" data-mm-card-close aria-label="Close station">${icon("close")}</button>
+    <h2>${metroHtml(en || local)}</h2>${local && local !== en ? `<p class="mm-local" lang="${info.lang}">${metroHtml(local)}</p>` : ""}
+    <p class="mm-lines">${lines.map(id => `<span>${mm.bullet(id)}${metroHtml(lineOf(id)?.name)}</span>`).join("")}${codes.length ? `<small>${codes.map(metroHtml).join(" · ")}</small>` : ""}</p>
+    ${days.length ? `<p class="mm-days"><span>On your plan</span>${days.map(date => `<a href="#itinerary/${date}">${metroDate(date, { weekday: "short", day: "numeric", month: "short" })}</a>`).join("")}</p>` : ""}
+    <div class="mm-acts"><a class="button" href="https://www.google.com/maps/dir/?api=1&destination=${where}&travelmode=transit" target="_blank" rel="noopener">${icon("pin")}Directions</a>
+    ${local ? `<button type="button" class="button" data-mm-big="${index}">Show ${metroHtml(local)} big</button>` : ""}</div>`;
+  card.hidden = false;
+  mm.dialog.querySelector(".mm-legs").hidden = true;
+  mm.dialog.querySelector(".mm-map").insertAdjacentHTML("beforeend", `<path class="mm-picked" d="M${x} ${y}h.01"/>`);
+}
+
+function metroBig(index) {
+  const [, , local, en] = mm.map.stations[index], info = METRO_CITIES[mm.map.city];
+  const big = mm.dialog.querySelector(".mm-big");
+  big.innerHTML = `<span lang="${info.lang}" style="--n:${[...local].length + 1}">${metroHtml(local)}${info.lang === "ja" ? "駅" : "站"}</span><small>${metroHtml(en)} Station · tap to close</small>`;
+  big.hidden = false;
+}
+
 // ---- taxfree.js
 /* Tax-free claims (Japan's refund system from 1 Nov 2026). Shops charge the full tax-inclusive price; the shop refunds the
  * tax after Customs confirms the goods left Japan, at the airport on the way out. A claim is a JPY expense whose "What for"
@@ -4253,6 +4772,7 @@ function taxCardFor(view, date, esc) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
@@ -4292,6 +4812,8 @@ const timeline = (activities, next = -1) => `<ol class="timeline">${activities.m
   <time>${esc(item.time)}</time><span>${index === next ? '<small>Next</small>' : ""}${esc(item.title)}</span></li>`).join("")}</ol>`;
 
 const dayPath = date => `itinerary/${date}`;
+// Opens the city's metro map (metro.js); with a date, that day's stations light up.
+const metroButton = (city, date, label = "Metro map") => city ? `<button type="button" class="button nav-button" data-metro="${city}"${date ? ` data-metro-day="${date}"` : ""}>${icon("map")}${label}</button>` : "";
 const navButton = (route, label, symbol = "") => `<a class="button nav-button" href="#${route}">${symbol ? icon(symbol) : ""}${label}</a>`;
 const statusForPlan = (view, active) => planLetter(active) ? `Plan ${planLetter(active)}` : active?.status === "Active" ? "Selected plan" :
   active ? "Preview on this device" : view.day.status;
@@ -4891,6 +5413,7 @@ function itinerary(view) {
     decision?.status === "Open" ? badge("Decision open") : "")}</div>` : "";
   const hasBooking = dayBookings(data.bookings, day).length > 0;
   const hasRoute = data.transport.some(row => tripDayInRange(row.date, day.date, data.days));
+  const metroCity = metroCityFor(data, day);
   const dayControl = (item, glyph, label) => item ?
     `<a class="icon-button" href="#${dayPath(item.date)}" aria-label="${label}">${icon(glyph)}</a>` :
     `<button class="icon-button" type="button" aria-label="${label}" disabled>${icon(glyph)}</button>`;
@@ -4909,6 +5432,7 @@ function itinerary(view) {
       ${contingencyDetails ? `<button type="button" class="button nav-button" data-jump="day-contingency">${icon("clock")}Contingencies</button>` : ""}
       ${hasBooking ? navButton(dayRoute("bookings", day.date), "Bookings", "ticket") : ""}
       ${hasRoute ? navButton(dayRoute("transport", day.date), "Transport", "train") : ""}
+      ${metroButton(metroCity, day.date)}
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
       ${picks.length ? `<button type="button" class="button nav-button" data-jump="day-explore">${icon("compass")}Explore</button>` : ""}
       ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
@@ -4921,7 +5445,7 @@ function itinerary(view) {
         ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
       ${taxCardFor(view, day.date, esc)}${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
     </div><div class="grid-side">
-      ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${esc(day.move) || "—"}</dd>
+      ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${metroCity && day.move ? `<button type="button" class="mm-move" data-metro="${metroCity}" data-metro-day="${day.date}" aria-label="${esc(day.move)}, open the metro map">${esc(day.move)}${icon("map")}</button>` : esc(day.move) || "—"}</dd>
       <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, pair ? "Timetable" : "Visitor guide"))}
       ${destination ? journeyAtlas(view) : ""}</div></div>`;
 }
@@ -4967,7 +5491,10 @@ function bookings(view) {
 function transport(view) {
   const { data, contextDay, filters } = view;
   const records = contextDay ? data.transport.filter(row => tripDayInRange(row.date, contextDay.date, data.days)) : data.transport;
-  return heading("Transport", "Routes, fares and backup options", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + section("Route notes",
+  const mapDay = contextDay ?? data.days.find(day => day.date === view.date);
+  const metroCity = metroCityFor(data, mapDay) || data.days.map(day => metroCityFor(data, day)).find(Boolean);
+  const actions = (contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + metroButton(metroCity, contextDay && metroCityFor(data, contextDay) ? contextDay.date : "", "Maps");
+  return heading("Transport", "Routes, fares and backup options", actions ? `<div class="heading-actions">${actions}</div>` : "") + section("Route notes",
     collectionTools("Find a route", "Destination, station or train", [["", "All routes"], ["backup", "With a backup"]],
       filters?.kind, contextDay ? clearDay("transport", contextDay.date) : "", filters?.query) +
     records.map(row => record(row,
@@ -5590,6 +6117,7 @@ async function updatePhoneWeather(destinations) {
 }
 
 // ---- app.js
+
 
 
 
@@ -6539,6 +7067,15 @@ document.addEventListener("click", event => {
   else if (button?.dataset.copy) navigator.clipboard?.writeText(button.dataset.copy).then(() => { button.querySelector("svg").outerHTML = icon("check"); }, () => {});
 });
 placeSheet.addEventListener("close", () => sheetBody.replaceChildren());
+// Metro maps open full screen (metro.js), with the trip days as planned (Plan A/B and previews applied).
+const metroSheet = document.querySelector("#metro-sheet");
+document.addEventListener("click", event => {
+  const opener = event.target.closest("[data-metro]");
+  if (!opener || !data) return;
+  const view = viewState();
+  const days = view.data.days.map(day => activeActivities(day, view.data.contingencies, view.demoPlan, view.plan).scheduledDay);
+  openMetro(metroSheet, { trip: view.data.trip, days, city: opener.dataset.metro, date: opener.dataset.metroDay ?? "" });
+});
 document.querySelector("#entry-close").innerHTML = icon("close");
 document.querySelector("#entry-close").addEventListener("click", () => { if (!expenseSaving) entryDialog.close(); });
 entryDialog.addEventListener("cancel", event => { if (expenseSaving) event.preventDefault(); });
@@ -7053,6 +7590,7 @@ refresh();
   <div id="app-feedback" class="app-feedback" role="status" aria-atomic="true"></div>
   <dialog id="font-sheet" aria-label="Fonts"><header><h2>Fonts <span lang="ja">字</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
   <dialog id="colour-sheet" aria-label="Colours"><header><h2>Colours <span lang="ja">色</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
+  <dialog id="metro-sheet" aria-label="Metro map"></dialog>
   <dialog id="place-sheet" aria-label="Details"><button type="button" class="pl-close" aria-label="Close"></button><div tabindex="-1" autofocus></div></dialog>
   <dialog id="quick-entry" aria-labelledby="entry-title">
     <header class="search-head"><h2 id="entry-title"></h2><button id="entry-close" class="icon-button" aria-label="Close form"></button></header>
