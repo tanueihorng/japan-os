@@ -110,8 +110,21 @@ self.addEventListener("push", event => {
     }));
     return;
   }
-  event.waitUntil(self.registration.showNotification("Japan OS", {
-    body: notice?.alert ? `Muse found something that could affect your trip.${notice.brief ? " Your morning brief is ready too." : ""}` : "Your morning brief is ready.",
+  const text = value => String(value ?? "").slice(0, 200);
+  const nudge = notice?.nudge;
+  if (nudge && nudge.title) {
+    // A trip nudge from the sheet: leave now, tomorrow, tax-free, spending pace. Tap opens the right screen.
+    const hash = /^#[\w/%.-]{1,80}$/.test(nudge.url) ? nudge.url : "#intel";
+    event.waitUntil(self.registration.showNotification(text(nudge.title), {
+      body: text(nudge.body), icon: "./apple-touch-icon.png", tag: "nudge-" + String(nudge.id || Date.now()).slice(0, 60),
+      data: { url: new URL("./" + hash, self.registration.scope).href },
+    }));
+    return;
+  }
+  const head = notice?.headline?.title ? notice.headline : null;
+  event.waitUntil(self.registration.showNotification(head ? (notice?.alert ? "Heads up · " : "Muse · ") + text(head.title) : "Japan OS", {
+    body: head ? text(head.body) || (notice?.alert ? "Tap for what Muse suggests." : "Tap for today's brief.")
+      : notice?.alert ? `Muse found something that could affect your trip.${notice.brief ? " Your morning brief is ready too." : ""}` : "Your morning brief is ready.",
     icon: "./apple-touch-icon.png",
     tag: notice?.alert ? "trip-alert-" + Date.now() : "morning-brief-" + date,
     data: { url: new URL("./#intel", self.registration.scope).href },
