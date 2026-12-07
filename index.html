@@ -1332,9 +1332,9 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 @media (max-width: 780px) { .wa > div { display: contents; } .wa-start { order: -1; } .wa-budget { order: -2; } .wa:has(.wa-ledger) #wallet-fx { order: 1; } .wa-ledger { order: 2; } }
 .wa :is(h2, h3, p, dl, dd, ul) { margin: 0; padding: 0; } .wa i { font-style: normal; } .wa button { font: inherit; color: inherit; cursor: pointer; }
 .wa-card { padding: 18px; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); scroll-margin-top: 84px; } .wa-card:focus { outline: 0; } .wa-card h2 { font: 500 1.08rem/1.3 var(--font-ui); }
-.wa .wa-add { position: absolute; top: 46px; right: 18px; display: flex; align-items: center; gap: 7px; min-height: 50px; padding: 0 20px 0 15px; border: 0; border-radius: 25px; background: var(--pl-main); color: var(--pl-on); font-size: 1.05rem; } .wa-add svg { width: 21px; height: 21px; }
+.wa .wa-add { flex: none; display: flex; align-items: center; gap: 7px; min-height: 50px; padding: 0 20px 0 15px; border: 0; border-radius: 25px; background: var(--pl-main); color: var(--pl-on); font-size: 1.05rem; } .wa-add svg { width: 21px; height: 21px; }
 .wa-budget { position: relative; padding: 20px; border-radius: 26px; color: var(--color-ink); background: var(--hero); }
-.wa-budget > span { font-size: 1rem; } .wa-budget > strong { display: block; margin: 2px 0 14px; font-size: min(3.5rem, 13vw); line-height: 1.1; font-weight: 400; letter-spacing: -.04em; }
+.wa-big strong { display: block; margin: 0; font-size: min(3.5rem, 13vw); line-height: 1.1; font-weight: 400; letter-spacing: -.04em; }
 .wa-meter { display: block; height: 10px; border-radius: 5px; overflow: hidden; background: var(--pl-card); } .wa-meter i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--wa-a); }
 .wa-budget dl { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; } .wa-budget dt { font-size: .82rem; color: var(--color-muted); } .wa-budget dd { font-size: 1.25rem; line-height: 1.3; font-weight: 500; letter-spacing: -.02em; }
 
@@ -1569,27 +1569,38 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .tx-chip.is-done { color: #2f9e6e; background: color-mix(in srgb, #2f9e6e 12%, transparent); }
 .tx-vjw { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 0; padding: 11px 14px; border-radius: 14px; font-weight: 500; font-size: .92rem; text-decoration: none; color: #fff; background: var(--pl-main, #1d3fb8); }
 .tx-vjw span { font-size: .85em; opacity: .85; }
-.wa-scope { display: inline-flex; gap: 2px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); align-self: center; }
-.wa-scope button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 99px; font: 500 .86rem/1 var(--font-ui); color: var(--color-muted); background: none; cursor: pointer; }
-.wa-scope button[aria-pressed="true"] { color: var(--color-ink); background: var(--pl-card); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-
-/* Wallet budget: forecast on the meter, pace line, and the inline budget editor (v1.41.0) */
+/* Wallet hero (v1.42.0): text tabs + round Add on one row, the number, a thin bar, one quiet caption. */
+.wa .wa-budget { padding: 16px 20px 18px; }
+.wa-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .wa-top > span { font-size: .95rem; color: var(--color-muted); }
+.wa-tabs { display: flex; gap: 18px; }
+.wa-tabs button { position: relative; min-height: 40px; padding: 0; border: 0; background: none; font: 500 .98rem/1 var(--font-ui); color: color-mix(in srgb, var(--color-ink) 45%, transparent); cursor: pointer; }
+.wa-tabs button[aria-pressed="true"] { color: var(--color-ink); font-weight: 600; }
+.wa-tabs button[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; border-radius: 1px; background: currentColor; }
+.wa .wa-budget .wa-add { width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center; border-radius: 50%; } .wa .wa-budget .wa-add svg { width: 22px; height: 22px; }
+.wa-big { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 16px; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+div.wa-big { cursor: default; } .wa-big strong { min-width: 0; } .wa-big > span { font-size: 1.05rem; color: var(--color-muted); }
+.wa-budget.is-over .wa-big > span { color: var(--c3, #d9534f); }
+.wa .wa-budget .wa-meter { height: 6px; border-radius: 3px; }
+.wa-cap { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin: 10px 0 0; padding: 0; border: 0; background: none; font: 400 .9rem/1.3 var(--font-ui); color: var(--color-muted); font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+p.wa-cap { cursor: default; }
+.wa-ends::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #2e9e5b; vertical-align: 2px; }
+.wa-ends.is-tight::before { background: #e0a100; } .wa-ends.is-over { color: var(--c3, #d9534f); } .wa-ends.is-over::before { background: currentColor; }
+.wa-total span { display: block; margin-top: 2px; font-size: .88rem; font-weight: 400; color: var(--color-muted); letter-spacing: 0; }
 .wa-meter.has-fc { position: relative; } .wa-meter.has-fc > i { position: absolute; inset: 0 auto 0 0; }
 .wa-meter .fc { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--wa-a) 45%, transparent) 0 4px, color-mix(in srgb, var(--wa-a) 20%, transparent) 4px 8px); }
-.wa-budget dl.wa-mine { margin-top: 10px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent); }
-.wa .wa-budget .wa-pace { margin: 14px 0 0; padding: 10px 12px; border-radius: 14px; font-size: .92rem; line-height: 1.4; background: color-mix(in srgb, var(--pl-card) 80%, transparent); }
-.wa-pace b { font-weight: 600; } .wa-pace.is-over { background: color-mix(in srgb, var(--c3, #d9534f) 14%, var(--pl-card)); } .wa-pace.is-tight { background: color-mix(in srgb, #e0a100 14%, var(--pl-card)); }
-.wa-bedit-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; min-height: 36px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent); border-radius: 99px; background: var(--pl-card); color: var(--color-ink); font: 500 .88rem/1 var(--font-ui); cursor: pointer; }
-.wa-bedit-btn svg { width: 15px; height: 15px; }
-.wa-bform { margin-top: 14px; padding: 14px; border-radius: 18px; background: var(--pl-card); }
-.wa-bform label > span:first-child { display: block; font-size: .85rem; color: var(--color-muted); margin-bottom: 6px; }
-.wa-binput { display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 52px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--color-ink) 16%, transparent); background: var(--hero, transparent); }
+/* Budget editor: a bottom sheet over the page, above the keyboard (--kb from desk.js). */
+.wa-scrim { position: fixed; inset: 0; z-index: 60; border: 0; padding: 0; background: var(--color-scrim, rgb(0 0 0 / .35)); cursor: default; animation: wa-fade .18s ease-out both; }
+.wa-bform { position: fixed; z-index: 61; left: 0; right: 0; bottom: var(--kb, 0px); max-width: 560px; margin: 0 auto; padding: 8px 18px calc(16px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--pl-sheet, var(--pl-card)); color: var(--color-ink); box-shadow: 0 -12px 40px rgb(0 0 0 / .18); animation: wa-up .22s cubic-bezier(.2, .8, .2, 1) both; }
+.wa-grab { display: block; width: 38px; height: 5px; margin: 0 auto 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-ink) 20%, transparent); }
+.wa-bhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .wa-bhead h2 { font: 650 1.15rem/1.2 var(--font-ui); margin: 0; }
+.wa-binput { display: flex; align-items: center; gap: 8px; padding: 0 14px; min-height: 56px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--color-ink) 16%, transparent); background: var(--hero, transparent); }
 .wa-binput:focus-within { border-color: var(--pl-main); } .wa-binput b { font-weight: 500; color: var(--color-muted); }
-.wa-binput input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--color-ink); font: 500 1.5rem/1 var(--font-num, var(--font-ui)); }
-.wa-bform p { margin: 8px 0 0; font-size: .82rem; color: var(--color-muted); } .wa-bform .wa-berr { color: var(--c3, #c0392b); min-height: 0; } .wa-bform .wa-berr:empty { display: none; }
-.wa-bform > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.wa-bform button { min-height: 42px; padding: 0 18px; border-radius: 99px; border: 0; font: 600 .95rem/1 var(--font-ui); cursor: pointer; }
-.wa-bcancel { background: none; color: var(--color-ink); } .wa-bsave { background: var(--pl-main); color: var(--pl-on); } .wa-bsave:disabled { opacity: .6; }
+.wa-binput input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--color-ink); font: 500 1.6rem/1 var(--font-num, var(--font-ui)); }
+.wa-bform p { margin: 8px 2px 0; font-size: .82rem; color: var(--color-muted); } .wa-bform .wa-berr { color: var(--c3, #c0392b); } .wa-bform .wa-berr:empty { display: none; }
+.wa-bform .wa-bcancel { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--pl-main); font: 600 .95rem/1 var(--font-ui); cursor: pointer; }
+.wa-bsave { display: block; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 99px; background: var(--pl-main); color: var(--pl-on); font: 600 1rem/1 var(--font-ui); cursor: pointer; } .wa-bsave:disabled { opacity: .6; }
+@keyframes wa-up { from { transform: translateY(100%); } } @keyframes wa-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wa-bform, .wa-scrim { animation: none; } }
 
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
@@ -1861,14 +1872,14 @@ html[data-theme="dark"] { background: var(--n-page); }
   .record-top h3 { font-family: var(--font-names); font-weight: var(--w-names); font-size: calc(1.1rem * var(--fit-names)); }
   .date-tab b { font-family: var(--font-names); }
   .pl-lead .pl-big { font-family: var(--font-num); font-weight: var(--w-num); font-size: calc(3.9rem * var(--fit-num)); }
-  .wa-budget > strong { font-family: var(--font-num); font-weight: var(--w-num); font-size: calc(min(3.5rem, 13vw) * var(--fit-num)); }
+  .wa-big strong { font-family: var(--font-num); font-weight: var(--w-num); font-size: calc(min(3.5rem, 13vw) * var(--fit-num)); }
 }
 body { font-weight: var(--w-text); }
 
 /* Original: the weights of v1.24.0, so choosing it brings that version's lettering back */
 :root[data-type="original"][data-type][data-type] {
   .pl-lead .pl-big, .tk-route b, .tk-times > span { font-weight: 200; }
-  .wa-budget > strong { font-weight: 250; }
+  .wa-big strong { font-weight: 250; }
   .pl-stop time { font-weight: 300; font-size: 1.22rem; }
   .tk-cells dd { font-weight: 300; }
   .pl-local, .pl-bed small, .pl-muse small, .tk-pass small, .tk-cells :is(dt, dt span) { font-weight: 400; }
@@ -1887,7 +1898,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.41.0";</script>
+  <script>window.__APP_VERSION__ = "1.42.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4994,7 +5005,7 @@ function spendingDays(view, perDay) {
       <small>${day !== LEDGER_BEFORE && (!i || dates[i - 1] === LEDGER_BEFORE || day.slice(5, 7) !== dates[i - 1].slice(5, 7)) ? niceDate(day).match(/[A-Z][a-z]{2}$/)?.[0] ?? "" : ""}</small></button>`).join("")}</div>`;
 }
 
-// Together / Me (Wallet): "Me" is this phone's traveller. Each expense counts at that person's share of it, so shared
+// Shared / Me (Wallet): "Me" is this phone's traveller. Each expense counts at that person's share of it, so shared
 // bills count by half (or their split) and personal buys in full. Who paid and the settlement stay as they are.
 const myShareOf = (row, me, travellers) => me === travellers[0]?.id ? row.shareA : 1 - row.shareA;
 function meFinance(view) {
@@ -5019,16 +5030,16 @@ function budgetPace(view, finance, budget) {
   const { data, date } = view, start = data.trip.start, days = data.days.map(day => day.date);
   const gone = days.filter(day => day <= date).length, ahead = days.filter(day => day > date).length;
   const sum = rows => rows.reduce((total, row) => total + row.amountSgd, 0);
-  const before = sum(finance.daily.filter(row => row.date < start));
   const label = amount => `${whole(Math.abs(amount))} ${amount < 0 ? "over" : "under"}`;
   if (!budget) return {};
-  if (!gone) return { text: `${before > 0 ? `${whole(before)} paid before the trip. ` : ""}Once you've travelled two days, this shows where you'll finish at your pace.` };
-  if (!ahead) return { text: `Trip total ${whole(finance.totalSgd)}, ${label(budget - finance.totalSgd)} budget.`, tone: finance.totalSgd > budget ? "over" : "ok" };
-  if (gone < 2) return { text: "From tomorrow this shows where you'll finish at your pace." };
+  // Nothing to say until there's a pace: no placeholder line, so the card stays short.
+  if (!gone) return {};
+  if (!ahead) return { short: `${label(budget - finance.totalSgd)} budget`, tone: finance.totalSgd > budget ? "over" : "ok" };
+  if (gone < 2) return {};
   const onTrip = sum(finance.daily.filter(row => row.date >= start && row.date <= date));
   const forecast = finance.totalSgd + onTrip / gone * ahead, gap = budget - forecast;
   const tone = gap < 0 ? "over" : gap < budget * .05 ? "tight" : "ok";
-  return { forecast, tone, text: `At this pace you'll finish around <b>${whole(forecast)}</b>, ${label(gap)} budget.${gap < 0 ? ` Spending about ${whole(-gap / ahead)} less on each of the ${ahead} days left gets you back on budget.` : ""}` };
+  return { forecast, tone, short: `On pace for ${whole(forecast)}`, text: `At this pace you'll finish around ${whole(forecast)}, ${label(gap)} budget` };
 }
 
 function wallet(view) {
@@ -5036,7 +5047,7 @@ function wallet(view) {
   const scope = view.walletScope === "me" && meName ? "me" : "together";
   const scoped = scope === "me" ? meFinance(view) : null;
   if (scoped) view = { ...view, finance: scoped.finance, data: { ...view.data, finance: { ...view.data.finance, expenses: scoped.expenses, budgetSgd: personalBudget(view.data.finance, view.me) } } };
-  const toggle = meName ? `<div class="seg wa-scope" role="group" aria-label="Whose spending">${[["together", "Together"], ["me", esc(String(meName).split(/\s+/)[0])]].map(([key, label]) =>
+  const toggle = meName ? `<div class="wa-tabs" role="group" aria-label="Whose spending">${[["together", "Shared"], ["me", esc(String(meName).split(/\s+/)[0])]].map(([key, label]) =>
     `<button type="button" data-wallet-scope="${key}" aria-pressed="${scope === key}">${label}</button>`).join("")}</div>` : "";
   return walletBody(view, scope, toggle);
 }
@@ -5047,25 +5058,31 @@ function walletBody(view, scope, toggle) {
   const local = COUNTRIES[view.here?.country] ?? COUNTRIES.JP;
   const rate = currentRate(data.finance, local.currency);
   const personName = id => data.trip.travellers.find(person => person.id === id)?.name ?? id;
-  const today = finance.daily.find(row => row.date === date)?.amountSgd ?? 0;
   const left = budgetSgd - finance.totalSgd, over = budgetSgd > 0 && left < 0, me = scope === "me";
   const canEdit = demo || view.expenseEnabled, editing = view.budgetEdit === scope && canEdit;
   const pace = budgetPace(view, finance, budgetSgd);
-  const edit = canEdit && !editing ? `<button type="button" class="wa-bedit-btn" data-budget-edit="${scope}" aria-label="${budgetSgd ? "Change" : "Set"} ${me ? "your" : "the trip"} budget">${icon("pencil")}${budgetSgd ? "Edit" : "Set budget"}</button>` : "";
-  const form = editing ? `<form class="wa-bform" data-budget-form="${scope}"><label><span>${me ? "Your own budget" : "Trip budget for both of you"}</span>
-      <span class="wa-binput"><b>S$</b><input name="budget" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(view.budgetDraft ?? (budgetSgd ? String(Math.round(budgetSgd * 100) / 100) : ""))}" placeholder="0" aria-describedby="wa-bhelp"></span></label>
-      <p id="wa-bhelp">${me ? "Counts your share of shared bills plus anything you bought just for yourself. Only you see it on this phone's Me view." : "Both phones see this. Change it any time."}${me && budgetSgd ? " Leave empty to remove it." : ""}</p>
+  // A calm hero (no extra rows, no clutter). Four things only: whose money (text tabs, sharing the row
+  // with a round Add), the number, a thin bar, one quiet caption. Tapping the number or the caption edits the budget in
+  // a bottom sheet; the finish forecast is the striped part of the bar plus "Ends ≈" in the caption.
+  const tapEdit = canEdit ? ` data-budget-edit="${scope}"` : "";
+  const word = !budgetSgd ? "spent" : over ? "over" : "left";
+  const caption = budgetSgd ? `<span>${whole(finance.totalSgd)} of ${whole(budgetSgd)}</span>${pace.short ? `<span class="wa-ends${pace.tone ? ` is-${pace.tone}` : ""}" title="${esc(pace.text ?? "")}">${pace.short}</span>` : ""}`
+    : canEdit ? `<span>Set a budget</span>` : "";
+  const form = editing ? `<button type="button" class="wa-scrim" data-budget-cancel aria-label="Close"></button>
+    <form class="wa-bform" data-budget-form="${scope}" role="dialog" aria-modal="true" aria-label="${me ? "Your budget" : "Trip budget"}"><i class="wa-grab" aria-hidden="true"></i>
+      <div class="wa-bhead"><h2>${me ? "Your budget" : "Trip budget"}</h2><button type="button" class="wa-bcancel" data-budget-cancel>Cancel</button></div>
+      <label class="wa-binput"><b>S$</b><input name="budget" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${esc(view.budgetDraft ?? (budgetSgd ? String(Math.round(budgetSgd * 100) / 100) : ""))}" placeholder="0" aria-label="${me ? "Your own budget" : "Trip budget for both of you"}" aria-describedby="wa-bhelp"></label>
+      <p id="wa-bhelp">${me ? "Your share of shared bills plus your own buys. Only this phone's view." : "Shared by both phones."}${me && budgetSgd ? " Empty removes it." : ""}</p>
       <p class="wa-berr" role="status">${esc(view.budgetError ?? "")}</p>
-      <div><button type="button" class="wa-bcancel" data-budget-cancel>Cancel</button><button type="submit" class="wa-bsave"${view.budgetSaving ? " disabled" : ""}>${view.budgetSaving ? "Saving…" : "Save"}</button></div></form>` : "";
+      <button type="submit" class="wa-bsave"${view.budgetSaving ? " disabled" : ""}>${view.budgetSaving ? "Saving…" : "Save"}</button></form>` : "";
+  const editLabel = budgetSgd ? `${me ? "Your" : "Trip"} budget ${money(budgetSgd)}. Change it` : `Set ${me ? "your" : "a trip"} budget`;
 
-  const budget = `<section class="wa-budget" aria-label="${me ? "Your budget" : "Trip budget"}">${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}Add</button>` : ""}<span>${!budgetSgd ? (me ? "Your spending" : "Spent so far") : over ? "Over budget by" : me ? "Left for you" : "Left to spend"}</span>
-    <strong>${whole(budgetSgd ? Math.abs(left) : finance.totalSgd)}</strong>
+  const budget = `<section class="wa-budget${over ? " is-over" : ""}" aria-label="${me ? "Your budget" : "Trip budget"}">
+    <div class="wa-top">${toggle || `<span>${me ? "You" : "Shared"}</span>`}${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}</button>` : ""}</div>
+    <${canEdit ? `button type="button"${tapEdit} aria-label="${word === "spent" ? "Spent" : word === "over" ? "Over budget by" : me ? "Left for you" : "Left to spend"} ${money(budgetSgd ? Math.abs(left) : finance.totalSgd)}. ${editLabel}"` : "div"} class="wa-big"><strong>${whole(budgetSgd ? Math.abs(left) : finance.totalSgd)}</strong><span>${word}</span></${canEdit ? "button" : "div"}>
     ${budgetSgd ? `<i class="wa-meter${pace.forecast ? " has-fc" : ""}" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used${pace.forecast ? `, about ${Math.round(pace.forecast / budgetSgd * 100)}% by the end at this pace` : ""}">${pace.forecast ? `<i class="fc" style="width:${Math.min(100, pace.forecast / budgetSgd * 100)}%"></i>` : ""}<i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>` : ""}
-    <dl><div><dt>Spent</dt><dd>${whole(finance.totalSgd)}</dd></div>${budgetSgd ? `<div><dt>Budget</dt><dd>${whole(budgetSgd)}</dd></div>` : ""}
-      ${phase === "live" ? `<div><dt>Today</dt><dd>${whole(today)}</dd></div>` : ""}</dl>
-    ${me ? `<dl class="wa-mine"><div><dt>Your share of shared</dt><dd>${whole(finance.sharedSgd)}</dd></div><div><dt>Personal</dt><dd>${whole(finance.personalSgd)}</dd></div></dl>` : ""}
-    ${budgetSgd && pace.text ? `<p class="wa-pace${pace.tone ? ` is-${pace.tone}` : ""}">${pace.text}</p>` : ""}
-    ${edit}${form}</section>`;
+    ${caption ? `<${canEdit ? `button type="button"${tapEdit} aria-label="${editLabel}"` : "p"} class="wa-cap">${caption}</${canEdit ? "button" : "p"}>` : ""}
+    ${form}</section>`;
 
   const payers = finance.travellers, paid = payers.reduce((sum, row) => sum + row.paidSgd, 0);
   const [first, second] = payers, gap = first && second ? first.paidSgd - second.paidSgd : 0;
@@ -5082,7 +5099,7 @@ function walletBody(view, scope, toggle) {
   const kinds = finance.categories.filter(row => row.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd).map(row => [row.category, amountOf(row)]);
   const total = ledgerDate ? onDay.reduce((sum, row) => sum + spentSgd(row), 0) : finance.totalSgd, most = Math.max(1, ...kinds.map(([, amount]) => amount));
   const spending = `<section class="wa-card"><h2>${ledgerDate ? `${scope === "me" ? "You spent" : "Spent"} ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : scope === "me" ? "Where your money went" : "Where the money went"}</h2>
-    <p class="wa-total"><strong>${whole(total)}</strong></p>
+    <p class="wa-total"><strong>${whole(total)}</strong>${scope === "me" && !ledgerDate ? `<span>${whole(finance.sharedSgd)} shared · ${whole(finance.personalSgd)} just yours</span>` : ""}</p>
     <div class="wa-kinds" role="group" aria-label="Spending by category">${kinds.map(([name, amount]) => `<button type="button" data-spending-category="${esc(name)}" aria-pressed="${ledgerCategory === name}"
       aria-label="${esc(name)}, ${money(amount)}. Show transactions">${gi(spendIcon(name))}<span>${esc(name)}</span><b>${whole(amount)}</b>
       <i><i style="width:${Math.max(0, amount) / most * 100}%"></i></i></button>`).join("")}</div>
@@ -5119,7 +5136,7 @@ function walletBody(view, scope, toggle) {
       <button type="button" class="text-button" data-outbox-remove="${esc(item.requestId)}" aria-label="Remove unsent expense at ${esc(item.payload.merchant)}">Remove</button></div>
       <div><b>${money(item.payload.amount, item.payload.currency)}</b></div></li>`).join("")}</ul></section>` : "";
   const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
-  return heading("Wallet", "", toggle) +
+  return heading("Wallet", "") +
     `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${waiting}${taxClaims(expenses).length ? taxCard({ data, esc, kind: "wallet", me: view.me, complete: view.complete }) : ""}${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
 }
 
