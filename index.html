@@ -2010,7 +2010,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.45.2";</script>
+  <script>window.__APP_VERSION__ = "1.46.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -6457,6 +6457,14 @@ function jumpTo(element) {
   element.focus({ preventScroll: true });
 }
 
+// Get latest: read the sheet now, and ask the service worker for a new release (it switches over at once if there is one).
+let updateAskedAt = 0;
+function getLatest() {
+  refresh(true);
+  const worker = navigator.serviceWorker?.controller;
+  if (worker && !demo) { updateAskedAt = Date.now(); worker.postMessage({ type: "japan-os-check" }); }
+}
+
 function announce(message, hash = "", title = "View entry") {
   clearTimeout(feedbackTimer);
   appFeedback.textContent = message;
@@ -7039,7 +7047,7 @@ main.addEventListener("click", event => {
     return;
   }
   if (button.hasAttribute("data-refresh-now")) {
-    refresh(true);
+    getLatest();
     return;
   }
   if (button.dataset.jump) {
@@ -7673,7 +7681,8 @@ phaseSelect.addEventListener("change", () => {
   render(true);
 });
 refreshButton.innerHTML = `${icon("refresh")}<span class="refresh-text">Get latest</span>`;
-refreshButton.addEventListener("click", () => refresh(true));
+// Get latest also asks the service worker for a new release; if one is there, the app switches to it at once.
+refreshButton.addEventListener("click", getLatest);
 // Tomo saved or undid a plan change (desk.js): read the sheet now, past the script's 60 s copy.
 addEventListener("japan-os-refresh", () => refresh(true));
 window.addEventListener("online", () => { void sendOutbox(); refresh(); });
@@ -7694,6 +7703,7 @@ addEventListener("leaflet-ready", () => { if (data && main.querySelector(".atlas
 // A new release was cached in the background (sw.js): switch to it while the app is out of sight, not under the user.
 navigator.serviceWorker?.addEventListener("message", event => {
   if (event.data?.type !== "japan-os-updated") return;
+  if (Date.now() - updateAskedAt < 20_000) { announce("Updating Japan OS to the latest version…"); setTimeout(() => location.reload(), 600); return; }
   const swap = () => { if (document.visibilityState === "hidden") location.reload(); };
   document.addEventListener("visibilitychange", swap);
 });

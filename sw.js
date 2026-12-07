@@ -56,6 +56,11 @@ async function refreshPage(key) {
   for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "japan-os-updated" });
 }
 
+// The app's "Get latest" button: look for a new release now instead of waiting for the next open.
+self.addEventListener("message", event => {
+  if (event.data?.type === "japan-os-check") event.waitUntil(refreshPage(self.registration.scope).catch(() => {}));
+});
+
 self.addEventListener("fetch", event => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -115,9 +120,11 @@ self.addEventListener("push", event => {
   if (nudge && nudge.title) {
     // A trip nudge from the sheet: leave now, tomorrow, tax-free, spending pace. Tap opens the right screen.
     const hash = /^#[\w/%.-]{1,80}$/.test(nudge.url) ? nudge.url : "#intel";
+    // "update-…" = a new release is live (send.mjs RELEASE): tapping it fetches the new page first, so it opens updated.
+    const update = /^update-/.test(String(nudge.id));
     event.waitUntil(self.registration.showNotification(text(nudge.title), {
       body: text(nudge.body), icon: "./apple-touch-icon.png", tag: "nudge-" + String(nudge.id || Date.now()).slice(0, 60),
-      data: { url: new URL("./" + hash, self.registration.scope).href },
+      data: { url: new URL("./" + hash, self.registration.scope).href, update },
     }));
     return;
   }
@@ -134,7 +141,12 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const url = event.notification.data?.url || new URL("./#intel", self.registration.scope).href;
-  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async clients => {
+  // A release notice: put the new page in the cache before opening, so the app opens on the new version.
+  // Waits at most 3 s, so a slow network never stops the tap from opening the app (it then updates on the next hide).
+  let timer;
+  const ready = event.notification.data?.update ? Promise.race([refreshPage(self.registration.scope).catch(() => {}),
+    new Promise(resolve => { timer = setTimeout(resolve, 3000); })]).finally(() => clearTimeout(timer)) : Promise.resolve();
+  event.waitUntil(ready.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true })).then(async clients => {
     const opened = clients.find(client => client.url.startsWith(self.registration.scope));
     if (opened) {
       const navigated = await opened.navigate(url).catch(() => null);
