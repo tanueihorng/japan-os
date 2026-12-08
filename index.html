@@ -2091,7 +2091,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.47.0";</script>
+  <script>window.__APP_VERSION__ = "1.48.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4172,6 +4172,8 @@ const SIGHTS = [
   [/Hachimangu/, "Tsurugaoka Hachimangu", "鶴岡八幡宮", "神奈川県鎌倉市雪ノ下2-1-31"], [/Komachi/, "Komachi-dori", "小町通り", "神奈川県鎌倉市小町2丁目"],
   [/Great Buddha(?! Hall)/, "Great Buddha", "鎌倉大仏 高徳院", "神奈川県鎌倉市長谷4-2-28", "enoden"], [/Hasedera/, "Hasedera", "長谷寺", "神奈川県鎌倉市長谷3-11-2"], [/Kamakura-?kokomae/i, "Seaside crossing", "鎌倉高校前駅", "神奈川県鎌倉市腰越1-1-25", "enoden"],
   [/Chureito/, "Chureito Pagoda", "忠霊塔", "山梨県富士吉田市浅間2-4-1", "chureito"], [/Honcho/, "Honcho street", "下吉田本町通り", "山梨県富士吉田市下吉田"], [/Oishi Park/, "Oishi Park", "大石公園", "山梨県南都留郡富士河口湖町大石2585"],
+  [/Kawaguchi Asama/, "Kawaguchi Asama Shrine", "河口浅間神社", "山梨県南都留郡富士河口湖町河口1"], [/Iyashi[- ]no[- ]Sato|Nenba|Nemba/, "Iyashi-no-Sato Nenba", "西湖いやしの里根場", "山梨県南都留郡富士河口湖町西湖根場2710"],
+  [/Ubuyagasaki/, "Ubuyagasaki", "産屋ヶ崎", "山梨県南都留郡富士河口湖町浅川"],
   [/Hakone Shrine/, "Hakone Shrine", "箱根神社", "神奈川県足柄下郡箱根町元箱根80-1", "torii"], [/Lake Ashi/, "Lake Ashi", "芦ノ湖 元箱根港", "神奈川県足柄下郡箱根町元箱根", "torii"], [/Owakudani/, "Owakudani", "大涌谷", "神奈川県足柄下郡箱根町仙石原1251"],
   [/Fushimi Inari/, "Fushimi Inari", "伏見稲荷大社", "京都府京都市伏見区深草薮之内町68", "torii"], [/Kiyomizu/, "Kiyomizu-dera", "清水寺", "京都府京都市東山区清水1-294", "yasaka"], [/San+enzaka/, "Sannenzaka", "三年坂（産寧坂）", "京都府京都市東山区清水2丁目", "yasaka"], [/Ninenzaka/, "Ninenzaka", "二年坂", "京都府京都市東山区桝屋町"],
   [/Yasaka Pagoda/, "Yasaka Pagoda", "八坂の塔", "京都府京都市東山区八坂上町388", "yasaka"], [/Kodai-?ji/, "Kodai-ji", "高台寺", "京都府京都市東山区高台寺下河原町526"], [/Maruyama Park/, "Maruyama Park", "円山公園", "京都府京都市東山区円山町"],
@@ -4188,7 +4190,7 @@ const SIGHTS = [
 ];
 // Where you board or land. They give directions, but the activity keeps its own words.
 const STOPS = [[/Changi/, "Changi Airport Terminal 1"], [/PVG|Pudong/, "上海浦东国际机场T2", "CN"], [/PEK|Beijing Capital/, "北京首都国际机场T3", "CN"], [/KIX|Kansai Airport/, "関西国際空港 第1ターミナル"], [/Keisei counter|Narita/, "成田空港 第1ターミナル"],
-  [/Busta/, "バスタ新宿"], [/Osaka-Namba/, "大阪難波駅"], [/Kintetsu/, "近鉄 京都駅"], [/Gotemba \(/, "御殿場駅"], [/Kawaguchiko (bus|Station|→)/i, "河口湖駅"], [/from Kami-Tonosawa/, "上塔ノ沢 バス停"], [/Odawara/, "小田原駅"], [/from Sengoku/, "仙石 バス停"], [/Saga-Arashiyama/, "嵯峨嵐山駅"], [/to Uji/, "宇治駅"], [/to Kamakura/, "鎌倉駅"], [/Sannomiya/, "神戸三宮駅"], [/Moto-Hakone/, "元箱根港 バス停"]];
+  [/Budget Rent/, "バジェット・レンタカー 河口湖駅前店 山梨県南都留郡富士河口湖町船津3707-8"], [/Busta/, "バスタ新宿"], [/Osaka-Namba/, "大阪難波駅"], [/Kintetsu/, "近鉄 京都駅"], [/Gotemba \(/, "御殿場駅"], [/Kawaguchiko (bus|Station|→)/i, "河口湖駅"], [/from Kami-Tonosawa/, "上塔ノ沢 バス停"], [/Odawara/, "小田原駅"], [/from Sengoku/, "仙石 バス停"], [/Saga-Arashiyama/, "嵯峨嵐山駅"], [/to Uji/, "宇治駅"], [/to Kamakura/, "鎌倉駅"], [/Sannomiya/, "神戸三宮駅"], [/Moto-Hakone/, "元箱根港 バス停"]];
 const MOVES = /\b(JR|Lines?|trains?|bus|Express|Kintetsu|Hanshin|taxi|shuttle|Shinkansen|Hikari)\b/i;
 
 const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -4208,7 +4210,9 @@ function pictureFor(...texts) {
   }
   return "./assets/place-tokyotower.webp";
 }
-const directions = (place, cn) => cn ? `https://maps.apple.com/?daddr=${encodeURIComponent(place)}&dirflg=r` : `https://www.google.com/maps/dir/?api=1&travelmode=transit&destination=${encodeURIComponent(place)}`;
+const directions = (place, cn, mode = "transit") => cn ? `https://maps.apple.com/?daddr=${encodeURIComponent(place)}&dirflg=r` : `https://www.google.com/maps/dir/?api=1&travelmode=${mode}&destination=${encodeURIComponent(place)}`;
+// On a car day an activity that starts "Drive" gets driving directions instead of trains.
+const DRIVE = /^(Drive|Pick up the (rental )?car|Return the (rental )?car)\b/i;
 const upper = text => text.charAt(0).toUpperCase() + text.slice(1);
 const hotelKey = title => { let key = ""; for (const word of title.split(" ")) { key += (key && " ") + word; if (key.length > 6) break; } return key; };
 const plain = text => text.replace(/’/g, "'");
@@ -4228,7 +4232,8 @@ function dayRows(view, day, activities) {
   const board = time => { while (tickets.length && tickets[0].dep <= time) rows.push({ kind: "ticket", time: tickets[0].dep, ticket: tickets.shift() }); };
   const booked = tickets.length > 0;
   for (const { time, title } of activities) {
-    let text = plain(String(title ?? ""));
+    const [said, route] = splitRoute(plain(String(title ?? "")));
+    let text = said;
     if (booked) text = text.replace(/\s+—\s+BOOKED[\s\S]*/, ".");
     const same = tickets.find(ticket => ticket.dep === time);
     if (clock.test(time)) board(time);
@@ -4244,7 +4249,7 @@ function dayRows(view, day, activities) {
       text = sentence[2];
     }
     const sights = sightsIn(text), stay = named(text), leaving = /^(Leave (?!bags)|Breakfast|Check out|Bus|H bus)/.test(text);
-    const row = { kind: "stop", time, text, by, sights, title: first, detail: rest };
+    const row = { kind: "stop", time, text, by, sights, title: first, detail: rest, route, drive: DRIVE.test(text) };
     if (sights.length) {
       const [sight] = sights, start = text.toLowerCase().startsWith(sight.name.toLowerCase());
       const detail = start ? upper(text.slice(sight.name.length).replace(/^[\s,.:]*(and |with )?(?=.)/, "").replace(/^\(([^()]*)\)/, "$1")) : text;
@@ -4301,7 +4306,8 @@ function pass({ ticket, note }, used, lounge) {
   ${seats ? `<span class="pl-ft">${seats}</span>` : ""}</button>${note ? `<p>${esc(note)}</p>` : ""}</li>`;
 }
 const tap = row => row.stay ? `data-sheet-stay="${esc(row.stay.row.id)}"` : row.sights?.length ? `data-sheet-place="${esc(row.sights.map(sight => sight.name).join("|"))}" data-note="${esc(row.text)}"` : "";
-const arrow = (row, cls = "pl-go") => row.go ? `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(directions(row.go, row.cn))}" aria-label="Directions to ${esc(row.title)}">${icon("go")}${cls === "pl-go" ? "" : "Directions"}</a>` : "";
+// A Google Maps link in the activity (a driving route Muse or Codex made) wins over the plain directions.
+const arrow = (row, cls = "pl-go") => row.route || row.go ? `<a class="${cls}" target="_blank" rel="noopener noreferrer" href="${esc(row.route || directions(row.go, row.cn, row.drive ? "driving" : "transit"))}" aria-label="${row.route ? "Driving route" : "Directions"} to ${esc(row.title)}">${icon("go")}${cls === "pl-go" ? "" : row.route ? "Route" : "Directions"}</a>` : "";
 const localName = (text, cn) => text ? `<span class="pl-local" lang="${cn ? "zh-CN" : "ja"}">${esc(text)}</span>` : "";
 
 // The day in order. `ahead` (the home page) leaves out what's already done and what the card above shows.
@@ -5015,8 +5021,11 @@ const options = (choices, current) => choices.map(([value, text]) =>
   `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(text)}</option>`).join("");
 const select = (name, label, choices, current) =>
   `<label class="field">${label}<select name="${name}">${options(choices, current)}</select></label>`;
-const timeline = (activities, next = -1) => `<ol class="timeline">${activities.map((item, index) => `<li ${index === next ? 'class="timeline-next"' : ""}>
-  <time>${esc(item.time)}</time><span>${index === next ? '<small>Next</small>' : ""}${esc(item.title)}</span></li>`).join("")}</ol>`;
+// "Drive to Oishi Park (16 min). Route: https://www.google.com/maps/dir/…" → the words, and the link on its own.
+const MAPS_LINK = /\s*(?:Route[\w ]*:\s*)?(https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\S*?)[.,;)]?(?=\s|$)/i;
+const splitRoute = text => { const found = String(text ?? "").match(MAPS_LINK); return found ? [String(text).replace(found[0], "").trim(), found[1]] : [String(text ?? ""), ""]; };
+const timeline = (activities, next = -1) => `<ol class="timeline">${activities.map((item, index) => { const [words, route] = splitRoute(item.title); return `<li ${index === next ? 'class="timeline-next"' : ""}>
+  <time>${esc(item.time)}</time><span>${index === next ? '<small>Next</small>' : ""}${esc(words)}${route ? ` ${external(route, "Route", "go")}` : ""}</span></li>`; }).join("")}</ol>`;
 
 const dayPath = date => `itinerary/${date}`;
 // Opens the city's metro map (metro.js); with a date, that day's stations light up.
@@ -5047,7 +5056,7 @@ const CITY_PHOTOS = {
 // A day's first timed activities, one per line with the time in its own column (Day 1 and Tomorrow widgets).
 function daySteps(activities, count = 3) {
   const timed = (activities ?? []).filter(a => /^\d{2}:\d{2}$/.test(a.time)).slice(0, count);
-  return timed.length ? `<ol class="w-steps">${timed.map(a => `<li><b>${esc(a.time)}</b><span>${esc(String(a.title).split(/[.(,]/)[0].trim())}</span></li>`).join("")}</ol>` : "";
+  return timed.length ? `<ol class="w-steps">${timed.map(a => `<li><b>${esc(a.time)}</b><span>${esc(splitRoute(a.title)[0].split(/[.(,]/)[0].trim())}</span></li>`).join("")}</ol>` : "";
 }
 function heroSlides(view) {
   const stops = [...view.data.trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from))).filter(p => CITY_PHOTOS[p.id] && countryOf(p) === "JP");
@@ -5510,7 +5519,7 @@ function overview(view) {
   const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.filter(place => countryOf(place) === "JP").map(place => esc(place.name)).join(" · ");
   const leadLabel = phase === "pre" ? "First departure" : phase === "post" ? "Trip spending" : nextItem >= 0 ? "Next activity" : "On today’s plan";
   const leadTitle = phase === "pre" ? nextBooking?.title ?? day.place
-    : phase === "post" ? money(finance.totalSgd) : (plan.activities[nextItem]?.title ?? day.title);
+    : phase === "post" ? money(finance.totalSgd) : (splitRoute(plan.activities[nextItem]?.title)[0] || day.title);
   const firstTime = phase === "pre" ? nextBooking?.detail?.match(/\b\d{2}:\d{2}\b/)?.[0] ?? "" : (plan.activities[nextItem]?.time ?? "");
   const leadDetail = phase === "pre" ? [niceDate(day.date), firstTime, nextBooking?.type].filter(Boolean).join(" · ")
     : phase === "post" ? settlementText(view) : [firstTime, day.place].filter(Boolean).join(" · ");
