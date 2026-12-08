@@ -1690,6 +1690,11 @@ p.wa-cap { cursor: default; }
 .pl-lounge b { font: 400 1rem/1.2 "Newsreader", Georgia, serif; white-space: nowrap; }
 .pl-lounge span { min-width: 0; overflow: hidden; color: #c9a96e; font-size: .78rem; letter-spacing: .02em; white-space: nowrap; text-overflow: ellipsis; }
 .pl-lounge > svg:last-child { margin-left: auto; }
+/* Shinkansen QR-Ticket tab: N700 white with the blue line along it. */
+.pl-qrt { width: calc(100% + 16px); color: #1d2a3a; background: linear-gradient(#fdfdfb, #f2f4f6); box-shadow: inset 0 1px 0 #fff, inset 0 -27px 0 #f2f4f6, inset 0 -30px 0 #2f7fe0, inset 0 -32px 0 #f2f4f6, inset 0 -33px 0 #2f7fe0; }
+.pl-qrt svg { color: #2f7fe0; }
+.pl-qrt b { font: 600 .95rem/1.2 var(--font-ui); letter-spacing: .01em; }
+.pl-qrt span { color: #3d6fa8; font-variant-numeric: tabular-nums; }
 /* Ride card swatches in the Colours sheet */
 .rides .swatch { display: grid; place-items: center; color: #fff; font: 500 1.3rem/1 var(--font-ui); }
 .ride-kasane { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='11'%3E%3Cg fill='none' stroke='white' stroke-opacity='.3'%3E%3Ccircle cx='11' cy='11' r='10'/%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(120deg, #ec5a62 0 33%, #16a07a 33% 66%, #f4a52a 66%); }
@@ -1886,6 +1891,16 @@ p.wa-cap { cursor: default; }
 .lxp-note { display: flex; align-items: center; gap: 10px; margin: auto 0 0; padding: 12px 14px; border-radius: 16px; color: #5a4a30; background: #f3ecdf; font-size: .82rem; text-align: left; }
 .lxp-note svg { flex: none; }
 html.is-presenting { background: #fbf8f2; }
+/* Shinkansen QR-Ticket view: same calm ivory screen, blue instead of gold, and the two travellers one tap apart. */
+.lxp.is-train .lxp-eb { color: #2f7fe0; letter-spacing: .14em; }
+.lxp.is-train .lxp-qr { box-shadow: 0 0 0 1px #d6e3f3, 0 0 0 7px #fbf8f2, 0 0 0 8px #2f7fe0; }
+.lxp.is-train .lxp-num { margin-top: 10px; color: #6b7686; font-size: .82rem; letter-spacing: .06em; }
+.lxp-who { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 999px; background: #efe9dd; }
+.lxp-who button { min-width: 88px; padding: 8px 16px; border: 0; border-radius: 999px; color: #5a4a30; background: none; font: 600 .9rem var(--font-ui, system-ui); cursor: pointer; }
+.lxp-who button[aria-pressed="true"] { color: #fff; background: #2f7fe0; }
+.lxp-seat { margin: 0; color: #1b1712; font: 600 1.35rem var(--font-ui, system-ui); letter-spacing: .02em; }
+.lxp-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: #2f7fe0; font-size: .86rem; text-decoration: none; }
+.lxp-link svg { width: 16px; height: 16px; }
 
 /* Traveller mode */
 .me-dialog { width: min(100vw, 520px); max-width: none; margin: auto auto 0; padding: 0; border: 0; border-radius: 30px 30px 0 0; color: #10182b; background: #fbfcfe; }
@@ -2091,7 +2106,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.48.0";</script>
+  <script>window.__APP_VERSION__ = "1.49.0";</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2937,8 +2952,27 @@ function passesOf(data) {
     id: passText(row.id), title: passText(row.title), reference: passText(row.reference).replace(/\s+/g, ""),
     flights: passText(row.flights).toUpperCase().split(/[\s,]+/).filter(Boolean),
   }));
-  return { lounges, bookingRefs };
+  // Shinkansen QR-Tickets: one row per train. Per traveller: code (the QR's text), seat in `directions` ("17D | 17C",
+  // you first) and the official smart-EX QR page in `notes` (two links, you first). `access` = car, `hours` = times.
+  const trains = rows.filter(row => /^train$/i.test(passText(row.kind)) && passText(row.id)).map(row => {
+    const seats = passList(row.directions), links = passText(row.notes).split(/\s+/).filter(url => /^https:\/\/[^\s"'<>]+$/.test(url));
+    return { id: passText(row.id), title: passText(row.title), place: passText(row.place), date: passIso(row.date), hours: passText(row.hours),
+      car: passText(row.access), reference: passText(row.reference), number: passText(row.flights).toUpperCase().replace(/\s+/g, ""),
+      guests: travellers.map((person, i) => {
+        const key = person.id === "you" ? "You" : person.id === "friend" ? "Friend" : "";
+        const code = passText(row["code" + key]).replace(/\s+/g, "");
+        return code && code.length <= 200 ? { id: person.id, name: person.name, holder: passText(row["holder" + key]) || person.name, code,
+          seat: seats[i] ?? "", link: links[i] ?? "" } : null;
+      }).filter(Boolean) };
+  }).filter(row => row.guests.length);
+  return { lounges, bookingRefs, trains };
 }
+
+// The QR-Ticket for a train ride: same day and the same train ("Hikari 653").
+const trainPassFor = (data, date, train) => {
+  const number = String(train ?? "").toUpperCase().replace(/\s+/g, "");
+  return passesOf(data).trains.find(row => row.date === date && number && row.number === number);
+};
 
 /* ---------- Journeys: back-to-back flights shown as one trip with the transfer between them ---------- */
 // Hours ahead of UTC, for an airport code (rides in the day timeline use it for flight length).
@@ -3086,20 +3120,57 @@ function loungeView(view) {
 }
 
 /* ---------- Full-screen pass, to hold at the scanner ---------- */
-let wakeLock = null;
-function presentPass(data, loungeId) {
-  const lounge = passesOf(data).lounges.find(row => row.id === loungeId);
-  const guest = lounge && guestFor(lounge);
-  if (!guest) return;
+let wakeLock = null, shownData = null;
+function passDialog() {
   let dialog = document.querySelector("#pass-present");
   if (!dialog) {
     dialog = document.createElement("dialog");
     dialog.id = "pass-present";
     dialog.className = "lxp";
     document.body.append(dialog);
-    dialog.addEventListener("click", event => { if (event.target.closest("[data-close-pass]") || event.target === dialog) dialog.close(); });
+    dialog.addEventListener("click", event => {
+      const pick = event.target.closest("[data-train-pass]");
+      if (pick) presentTrain(shownData, pick.dataset.trainPass, pick.dataset.who);
+      else if (event.target.closest("[data-close-pass]") || event.target === dialog) dialog.close();
+    });
     dialog.addEventListener("close", () => { wakeLock?.release().catch(() => {}); wakeLock = null; document.documentElement.classList.remove("is-presenting"); });
   }
+  return dialog;
+}
+function showPassDialog(dialog) {
+  if (!dialog.open) dialog.showModal();
+  document.documentElement.classList.add("is-presenting");
+  if (!wakeLock) navigator.wakeLock?.request("screen").then(lock => { wakeLock = lock; }).catch(() => {});
+}
+
+// A Shinkansen QR-Ticket, full screen: whose ticket, the code to hold at the gate, car and seat, and both travellers one tap apart.
+const groupHex = code => code.replace(/^0+|0+$/g, "").replace(/(.{4})(?=.)/g, "$1 ");
+function presentTrain(data, id, who = "") {
+  const train = passesOf(data).trains.find(row => row.id === id);
+  if (!train) return;
+  shownData = data;
+  const guest = train.guests.find(g => g.id === who) ?? train.guests.find(g => g.id === myTraveller()) ?? train.guests[0];
+  const dialog = passDialog();
+  dialog.classList.add("is-train");
+  dialog.innerHTML = `<button type="button" class="lxp-x" data-close-pass aria-label="Close">${icon("close")}</button>
+    <p class="lxp-eb"><span lang="ja">新幹線</span> QR-Ticket · ${esc(train.title)}</p>
+    ${train.guests.length > 1 ? `<div class="lxp-who" role="group" aria-label="Whose ticket">${train.guests.map(g =>
+      `<button type="button" data-train-pass="${esc(train.id)}" data-who="${esc(g.id)}" aria-pressed="${g.id === guest.id}">${esc(passFirst(g.name))}</button>`).join("")}</div>` : ""}
+    <h2 class="lxp-nm">${esc(guest.holder)}</h2>
+    <div class="lxp-qr">${qrOrText(guest.code, `${guest.holder} QR-Ticket`)}</div>
+    <p class="lxp-seat">${[train.car, guest.seat].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="lxp-meta">${[train.place, train.hours, train.date && niceDate(train.date, { weekday: "short", day: "numeric", month: "short" })].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="lxp-num">${esc(groupHex(guest.code))}</p>
+    ${guest.link ? `<a class="lxp-link" href="${esc(guest.link)}" target="_blank" rel="noopener noreferrer">${icon("link")}Official QR-Ticket page</a>` : ""}
+    <p class="lxp-note">${icon("sun")}<span>Hold the code flat over the gate's QR reader, one person at a time. Turn your brightness up; the screen stays awake.</span></p>`;
+  showPassDialog(dialog);
+}
+function presentPass(data, loungeId) {
+  const lounge = passesOf(data).lounges.find(row => row.id === loungeId);
+  const guest = lounge && guestFor(lounge);
+  if (!guest) return;
+  const dialog = passDialog();
+  dialog.classList.remove("is-train");
   dialog.innerHTML = `<button type="button" class="lxp-x" data-close-pass aria-label="Close">${icon("close")}</button>
     <p class="lxp-eb">${esc(lounge.title)}</p>
     <h2 class="lxp-nm">${esc(guest.holder)}</h2>
@@ -3107,9 +3178,7 @@ function presentPass(data, loungeId) {
     <p class="lxp-num">${esc(guest.code.replace(/(\d{4})(?=\d)/g, "$1 "))}</p>
     <p class="lxp-meta">${[lounge.place, validText(lounge) && `Valid ${validText(lounge)}`, lounge.access && `${lounge.access} access`].filter(Boolean).map(esc).join(" · ")}</p>
     <p class="lxp-note">${icon("sun")}<span>Turn your brightness up for the scanner. The screen stays awake while the pass is open.</span></p>`;
-  if (!dialog.open) dialog.showModal();
-  document.documentElement.classList.add("is-presenting");
-  navigator.wakeLock?.request("screen").then(lock => { wakeLock = lock; }).catch(() => {});
+  showPassDialog(dialog);
 }
 
 // ---- desk.js
@@ -4271,6 +4340,9 @@ const flightNos = row => String(`${row.title} ${row.detail}`).toUpperCase().matc
 const stayKind = art => ({ "art-ryokan": "Ryokan", "art-lodge": "Lodge" })[art] ?? "Hotel";
 // A flight with a lounge pass carries a slim tab on top of its ticket: one tap opens the lounge page (photos, facts, guest, QR).
 const loungeTab = lounge => `<a class="pl-lounge" href="#lounge/${encodeURIComponent(lounge.id)}" aria-label="Open the ${esc(lounge.title)} pass">${icon("qr")}<b>Lounge pass</b><span>${esc(lounge.title)}${lounge.near ? ` · gate ${esc(lounge.near)}` : ""}</span>${icon("next")}</a>`;
+// A Shinkansen ride with QR-Tickets in the sheet carries the same kind of tab: one tap shows the code full screen for the gate.
+const trainNo = row => String(row.detail ?? "").match(/\b(Hikari|Nozomi|Kodama)\s*(\d{2,4})\b/i)?.slice(1).join("") ?? "";
+const qrTab = train => `<button type="button" class="pl-lounge pl-qrt" data-train-pass="${esc(train.id)}" aria-label="Show the QR-Tickets for ${esc(train.title)}">${icon("qr")}<b>QR-Ticket</b><span>${esc(train.guests.map(g => g.name.split(/\s+/)[0] + (g.seat ? ` ${g.seat.replace(/^Seat\s*/i, "")}` : "")).join(" · "))}</span>${icon("next")}</button>`;
 // A ride says what it is, where from and to, when it leaves and lands, how long it takes and your seats.
 const RIDES = { plane: ["航班", "Flight", "航空券"], train: ["新幹線", "Shinkansen", "新幹線"], bus: ["高速バス", "Highway bus", "高速バス"] };
 // The "Sky" ride style colours a card by the hour it leaves.
@@ -4299,7 +4371,8 @@ const rideSeats = ticket => {
 function pass({ ticket, note }, used, lounge) {
   const plane = ticket.kind === "plane", [ja, en, stub] = RIDES[ticket.kind], number = ticket.cells[0]?.[2] ?? "", length = rideLength(ticket), seats = rideSeats(ticket);
   const term = name => ticket.cells.find(cell => cell[1] === name)?.[2];
-  return `<li class="pl-ride${used ? " old" : ""}${lounge && !used ? " has-lounge" : ""}">${lounge && !used ? loungeTab(lounge) : ""}<button type="button" class="pl-pass is-${ticket.kind} sky-${skyOf(ticket.dep)} ${ticket.art}" data-sheet-ticket="${esc(ticket.row.id)}" aria-label="${esc(en)} ${esc(number)}, ${esc(ticket.from.name)} to ${esc(ticket.to.name)}, departs ${ticket.dep}, arrives ${ticket.arr}">
+  const tab = used || !lounge ? "" : lounge.guests?.[0]?.seat !== undefined ? qrTab(lounge) : loungeTab(lounge);
+  return `<li class="pl-ride${used ? " old" : ""}${tab ? " has-lounge" : ""}">${tab}<button type="button" class="pl-pass is-${ticket.kind} sky-${skyOf(ticket.dep)} ${ticket.art}" data-sheet-ticket="${esc(ticket.row.id)}" aria-label="${esc(en)} ${esc(number)}, ${esc(ticket.from.name)} to ${esc(ticket.to.name)}, departs ${ticket.dep}, arrives ${ticket.arr}">
   <i class="pl-stub" lang="ja" aria-hidden="true">${stubText(stub)}</i><i class="pl-art" aria-hidden="true"></i><i class="pl-room" aria-hidden="true"></i><span class="pl-k"><span lang="${plane ? "zh-CN" : "ja"}">${ja}</span> ${esc(en)}${number ? ` · <b class="pl-no">${esc(number)}</b>` : ""}</span>
   <span class="pl-rt"><span class="pl-end">${rideEnd(ticket.from, plane, true)}</span> <span class="pl-end">${rideEnd(ticket.to, plane)}</span></span>
   <span class="pl-tm"><span><small>Departs${term("From") ? ` · ${esc(term("From"))}` : ""}</small>${ticket.dep}${rideStamp(plane ? "发" : "発", plane)}</span><em>${length}</em><span><small>Arrives${term("To") ? ` · ${esc(term("To"))}` : ""}</small>${ticket.arr}${rideStamp(plane ? "到" : "着", plane)}</span></span>
@@ -4322,8 +4395,8 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
     const at = i + from, old = today && (next < 0 || at < next) && clock.test(row.time ?? "");
     if (row.kind === "ticket") {
       // The pass rides on the first flight of the day only.
-      const tab = row.ticket.kind === "plane" ? lounge : null;
-      if (tab) lounge = null;
+      const tab = row.ticket.kind === "plane" ? lounge : row.ticket.kind === "train" ? trainPassFor(view.data, day.date, trainNo(row.ticket.row)) : null;
+      if (tab && row.ticket.kind === "plane") lounge = null;
       return pass(row, today ? view.time > row.ticket.arr && old : view.date > day.date, tab);
     }
     const body = `<b>${esc(row.title)}</b>${localName(row.local, row.cn)}${row.detail ? `<span>${esc(row.detail)}</span>` : ""}`, open = tap(row);
@@ -5598,8 +5671,12 @@ function contingencyPanel(view, day, active) {
     /smartex|\bchang|missed|suspend|\blate\b|\bfare|backup|\bbook/i.test(line)) : [];
   const row = (train, tag, tone) => `<li class="ctg-train${tone ? ` is-${tone}` : ""}"><time>${esc(train.dep)}</time><span class="ctg-line" aria-hidden="true"></span><time>${esc(train.arr)}</time>
     <b class="ctg-name">${esc(train.name)}</b><span class="ctg-tag">${tag}</span>${train.note ? `<small class="ctg-note">${esc(train.note.replace(/^./, c => c.toUpperCase()))}</small>` : ""}</li>`;
-  const board = backups.length ? `<p class="ctg-ask">Running late for the ${esc(booked?.dep ?? backups[0].dep)}?</p>
-    <ol class="ctg-board">${booked ? row(booked, "Booked", "booked") : ""}${backups.map(train => row(train, "Backup", "")).join("")}</ol>` : "";
+  // One board in departure order: earlier trains above the booked one, later ones below.
+  const earlier = booked ? backups.filter(train => train.dep < booked.dep) : [];
+  const later = backups.filter(train => !earlier.includes(train));
+  const ask = earlier.length ? `Need another train than the ${esc(booked.dep)}?` : `Running late for the ${esc(booked?.dep ?? backups[0]?.dep)}?`;
+  const board = backups.length ? `<p class="ctg-ask">${ask}</p>
+    <ol class="ctg-board">${earlier.map(train => row(train, "Earlier", "")).join("")}${booked ? row(booked, "Booked", "booked") : ""}${later.map(train => row(train, booked ? "Later" : "Backup", "")).join("")}</ol>` : "";
   const body = backups.length ? `${board}${steps.length ? `<ul class="ctg-steps">${steps.map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}
     <details class="ctg-more"><summary>Full note</summary><p>${esc(active.detail)}</p></details>` : `<p>${esc(active.detail)}</p>`;
   const action = booking?.url ? external(booking.url, "Open SmartEX") : "";
@@ -7184,6 +7261,10 @@ main.addEventListener("click", event => {
   }
   if (button.dataset.copy) {
     navigator.clipboard?.writeText(button.dataset.copy).then(() => announce("Copied."), () => announce("Couldn’t copy. Press and hold the text instead."));
+    return;
+  }
+  if (button.dataset.trainPass && data) {
+    presentTrain(data, button.dataset.trainPass, button.dataset.who);
     return;
   }
   if (button.dataset.present && data) {
