@@ -1121,9 +1121,9 @@ a.widget:active, .widget summary:active, .act:active, .now:active { transform: s
 
 /* Colour sheet (More → Colours). It covers the lower half, so the app behind shows each choice at once. */
 .swatch { display: block; width: 24px; height: 24px; flex: none; border-radius: 50%; background: linear-gradient(var(--s)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12); }
-:is(#colour-sheet, #font-sheet) { width: min(480px, 100%); max-width: none; height: 56dvh; max-height: none; margin: auto auto 0; padding: 0; overflow: hidden; border: 0; border-radius: 34px 34px 0 0; color: var(--color-ink); background: var(--pl-sheet); box-shadow: 0 -10px 40px rgb(0 0 0 / .2); } :is(#colour-sheet, #font-sheet)[open] { display: flex; flex-direction: column; animation: pl-up .32s cubic-bezier(.2, .85, .25, 1); } :is(#colour-sheet, #font-sheet)::backdrop { background: none; }
-:is(#colour-sheet, #font-sheet) header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; } :is(#colour-sheet, #font-sheet) :is(h2, h3) { margin: 0; font: 500 1.4rem/1.2 var(--font-ui); } :is(#colour-sheet, #font-sheet) h3 { margin: 22px 0 10px; font-size: 1.08rem; } :is(#colour-sheet, #font-sheet) :is(h2, h3) span { color: var(--color-muted); font-weight: 400; }
-:is(#colour-sheet, #font-sheet) > div { flex: 1; outline: 0; overflow: auto; padding: 4px 20px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; } :is(#colour-sheet, #font-sheet) button { border: 0; color: inherit; font: inherit; cursor: pointer; } :is(#colour-sheet, #font-sheet) header button { position: static; }
+:is(#colour-sheet, #font-sheet, #notes-sheet) { width: min(480px, 100%); max-width: none; height: 56dvh; max-height: none; margin: auto auto 0; padding: 0; overflow: hidden; border: 0; border-radius: 34px 34px 0 0; color: var(--color-ink); background: var(--pl-sheet); box-shadow: 0 -10px 40px rgb(0 0 0 / .2); } :is(#colour-sheet, #font-sheet, #notes-sheet)[open] { display: flex; flex-direction: column; animation: pl-up .32s cubic-bezier(.2, .85, .25, 1); } :is(#colour-sheet, #font-sheet, #notes-sheet)::backdrop { background: none; }
+:is(#colour-sheet, #font-sheet, #notes-sheet) header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; } :is(#colour-sheet, #font-sheet, #notes-sheet) :is(h2, h3) { margin: 0; font: 500 1.4rem/1.2 var(--font-ui); } :is(#colour-sheet, #font-sheet, #notes-sheet) h3 { margin: 22px 0 10px; font-size: 1.08rem; } :is(#colour-sheet, #font-sheet, #notes-sheet) :is(h2, h3) span { color: var(--color-muted); font-weight: 400; }
+:is(#colour-sheet, #font-sheet, #notes-sheet) > div { flex: 1; outline: 0; overflow: auto; padding: 4px 20px calc(24px + env(safe-area-inset-bottom)); overscroll-behavior: contain; } :is(#colour-sheet, #font-sheet, #notes-sheet) button { border: 0; color: inherit; font: inherit; cursor: pointer; } :is(#colour-sheet, #font-sheet, #notes-sheet) header button { position: static; }
 .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; } .cols button { display: grid; align-content: start; gap: 6px; padding: 0; background: none; font-size: .84rem; line-height: 1.2; text-align: center; } .cols .swatch { width: 100%; height: 76px; border-radius: 18px; } .cols [aria-pressed="true"] { font-weight: 500; } .cols [aria-pressed="true"] .swatch { box-shadow: 0 0 0 3px var(--pl-sheet), 0 0 0 6px var(--accent); }
 #colour-sheet .col-sky { display: grid; gap: 2px; width: 100%; padding: 16px 18px; border-radius: 22px; text-align: left; color: #fff; background: linear-gradient(90deg, rgb(8 14 34 / .6), rgb(8 14 34 / .12)), linear-gradient(90deg, var(--s)); } .col-sky b { font-size: 1.1rem; } .col-sky[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--pl-sheet), 0 0 0 6px var(--accent); }
 .fonts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } #font-sheet .fonts button { display: grid; grid-template-rows: 58px auto; place-items: center; gap: 2px; padding: 8px 4px 12px; border-radius: 20px; background: var(--pl-card); font-size: .88rem; line-height: 1.2; text-align: center; } #font-sheet .fonts b { max-width: 100%; overflow: hidden; white-space: nowrap; } #font-sheet .fonts [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
@@ -1231,6 +1231,17 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
   linear-gradient(0deg, rgba(10, 8, 20, .86) 0%, rgba(10, 8, 20, .66) 46%, transparent 70%); }
 .hero-content { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 4px 22px rgba(0, 0, 0, .45); }
 .hero-content .button { text-shadow: none; }
+
+/* What's new (notes.js): release notes per version, tagged New / Improved / Fixed. Calm, light tags in both themes. */
+#notes-sheet { height: 78dvh; }
+#notes-sheet header { padding-bottom: 4px; }
+.wn-filter { display: flex; gap: 6px; margin: 4px 0 14px; } #notes-sheet .wn-filter button { padding: 6px 12px; border-radius: 99px; background: var(--pl-card); font-size: .86rem; font-weight: 500; } #notes-sheet .wn-filter [aria-pressed="true"] { color: var(--pl-sheet); background: var(--color-ink); }
+.wn-ver { margin-bottom: 10px; padding: 14px 16px; border-radius: 22px; background: var(--pl-card); } .wn-ver.is-mine { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+#notes-sheet .wn-ver h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 1.02rem; font-weight: 600; } #notes-sheet .wn-ver h3 small { color: var(--color-muted); font-size: .86rem; font-weight: 400; } .wn-ver h3 em { margin-left: auto; color: var(--color-muted); font-size: .74rem; font-style: normal; font-weight: 500; }
+.wn-ver ul { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; } .wn-ver li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-size: .93rem; line-height: 1.38; }
+.wn-chip { min-width: 68px; margin-top: 1px; padding: 5px 8px; border-radius: 99px; font-size: .7rem; font-weight: 600; line-height: 1; letter-spacing: .02em; text-align: center; } .wn-chip.new { color: #17694a; background: #d8f3e4; } .wn-chip.improved { color: #245f96; background: #dcecfb; } .wn-chip.fixed { color: #9a4b1c; background: #fde6d6; }
+.wn-none { margin: 14px 0 0; color: var(--color-muted); font-size: .84rem; text-align: center; }
+#whatsnew .wn-dot { width: 8px; height: 8px; margin-left: 2px; border-radius: 50%; background: #3fb27f; }
 
 /* Tickets 切符 · white space, one blue, thin numerals, and a rendered train, bus or plane resting on the pass. */
 .tk { --blue-1: var(--pass-1); --blue-2: var(--pass-2); --tk-ink: #10182b; --tk-soft: #5a6579; --tk-card: linear-gradient(#fff, #f1f5fb 60%, #fff); --tk-quiet: #e8eef7; --tk-link: var(--accent); max-width: 480px; margin: 0 0 20px; font-family: var(--font-ui); }
@@ -1361,7 +1372,7 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .more-grid .gi { --b: var(--accent) !important; } .more-grid b { margin-top: 10px; font: 500 1.08rem/1.3 var(--font-ui); } .more-grid a > span:last-child { font-size: .88rem; line-height: 1.35; color: var(--color-muted); } @media (min-width: 781px) { .more-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .more-box { padding: 16px 18px 18px; } .panel.more-box h2 { margin: 0 0 12px; padding: 0; font: 500 1.08rem/1.3 var(--font-ui); } .more-box .emergency { margin: 0; }
 .more-box .mobile-settings { --color-rail-ink: var(--color-ink); --color-rail-muted: var(--color-muted); --color-rail-line: var(--color-line); --color-rail-active: color-mix(in srgb, var(--color-ink) 7%, var(--pl-card)); --color-rail-accent: var(--accent); padding: 0; border: 0; }
-#mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden])) { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden])) .refresh-text { display: inline; font-weight: 500; font-size: .86rem; }
+#mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden]), #whatsnew:not([hidden])) { display: inline-flex; width: auto; flex-basis: auto; align-items: center; gap: 6px; padding-inline: 12px; } #mobile-options :is(#theme, #colours, #fonts, #notify:not([hidden]), #whatsnew) .refresh-text { display: inline; font-weight: 500; font-size: .86rem; }
 
 /* Wallet: what's left, who paid, and where it went. Two people get two colours; amounts are always one blue. */
 :root { --wa-a: #257de0; --wa-b: #f2a600; }
@@ -2106,7 +2117,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.49.0";</script>
+  <script>window.__APP_VERSION__ = "1.50.0"; window.__RELEASE_NOTES__ = [{"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2114,6 +2125,7 @@ const paths = {
   ask: '<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/>',
   search: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>',
   close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  sparkles: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
   next: '<path d="m9 18 6-6-6-6"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
@@ -6234,6 +6246,42 @@ function more(view) {
 
 const views = { more, desk: deskView, lounge: loungeView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
 
+// ---- notes.js
+// What's new: the release notes for the travellers, one card per version, each line tagged New, Improved or Fixed.
+// The notes come from the "> New: …" lines at the top of each CHANGELOG.md entry (tools/build_webapp.py puts them in
+// window.__RELEASE_NOTES__). Opened from More (the "What's new" chip) and from the one-time note after an update.
+
+const NOTE_LABELS = { new: "New", improved: "Improved", fixed: "Fixed" };
+
+function releaseNotes() {
+  return Array.isArray(globalThis.window?.__RELEASE_NOTES__) ? window.__RELEASE_NOTES__ : [];
+}
+
+// The sheet's content: filter chips, then the versions newest first. `filter` is "", "new", "improved" or "fixed".
+function notesSheet(notes, current, filter = "") {
+  const chips = [["", "All"], ...Object.entries(NOTE_LABELS)].map(([id, name]) =>
+    `<button type="button" data-notes-filter="${id}" aria-pressed="${filter === id}">${name}</button>`).join("");
+  const cards = notes.map(({ version, date, items }) => {
+    const shown = items.filter(([kind]) => !filter || kind === filter);
+    if (!shown.length) return "";
+    const mine = version === current;
+    return `<section class="wn-ver${mine ? " is-mine" : ""}"><h3>v${esc(version)}<small>${esc(date)}</small>${mine ? "<em>On this phone</em>" : ""}</h3>` +
+      `<ul>${shown.map(([kind, text]) => `<li><span class="wn-chip ${esc(kind)}">${NOTE_LABELS[kind] || esc(kind)}</span><span>${esc(text)}</span></li>`).join("")}</ul></section>`;
+  }).join("");
+  return `<div class="wn-filter" role="group" aria-label="Show">${chips}</div>${cards || `<p class="wn-none">Nothing of this kind yet.</p>`}` +
+    (notes.length ? `<p class="wn-none">Notes start from v${esc(notes.at(-1).version)}.</p>` : "");
+}
+
+// The green dot on the chip: the newest notes haven't been opened on this phone yet.
+function notesUnread(notes, seen) {
+  return Boolean(notes[0]) && notes[0].version !== seen;
+}
+
+// After the app updates itself, a one-time note: only when this phone ran an older version before and the new one has notes.
+function updatedNote(notes, current, lastRun) {
+  return Boolean(lastRun && current && lastRun !== current && notes.some(note => note.version === current));
+}
+
 // ---- search.js
 
 
@@ -6470,6 +6518,7 @@ async function updatePhoneWeather(destinations) {
 }
 
 // ---- app.js
+
 
 
 
@@ -7773,6 +7822,44 @@ entryDialog.addEventListener("submit", async event => {
   }
 });
 
+// What's new: release notes per version (notes.js), from the chip in More, the one-time note after an update, and the
+// update notice (its tap opens #whats-new). Always here in More, so a missed notice or note loses nothing.
+const notesSheetEl = document.querySelector("#notes-sheet"), notesButton = document.querySelector("#whatsnew");
+const notes = releaseNotes(), appVersion = window.__APP_VERSION__ || "";
+let notesFilter = "";
+function setNotesButton() {
+  notesButton.hidden = !notes.length;
+  notesButton.setAttribute("aria-label", `What's new in v${appVersion}`);
+  notesButton.innerHTML = `${icon("sparkles")}<span class="refresh-text">What's new${appVersion ? ` · v${esc(appVersion)}` : ""}</span>` +
+    (notesUnread(notes, get("japan-os-notes-seen")) ? `<i class="wn-dot" aria-label="unread"></i>` : "");
+}
+function openNotes() {
+  if (!notes.length) return;
+  notesFilter = "";
+  notesSheetEl.querySelector("div").innerHTML = notesSheet(notes, appVersion, notesFilter);
+  if (!notesSheetEl.open) notesSheetEl.showModal();
+  notesSheetEl.querySelector("div").scrollTop = 0;
+  set("japan-os-notes-seen", notes[0].version);
+  setNotesButton();
+}
+notesSheetEl.querySelector(".pl-close").innerHTML = icon("close");
+notesButton.addEventListener("click", openNotes);
+notesSheetEl.addEventListener("click", event => {
+  if (event.target === notesSheetEl || event.target.closest(".pl-close")) { notesSheetEl.close(); return; }
+  const chip = event.target.closest("[data-notes-filter]");
+  if (!chip) return;
+  notesFilter = chip.dataset.notesFilter;
+  notesSheetEl.querySelector("div").innerHTML = notesSheet(notes, appVersion, notesFilter);
+});
+// Links to #whats-new (the note after an update) open the sheet instead of changing the screen.
+document.addEventListener("click", event => {
+  if (!event.target.closest?.('a[href="#whats-new"]')) return;
+  event.preventDefault();
+  appFeedback.textContent = "";
+  openNotes();
+});
+setNotesButton();
+
 // Colours: a palette, or the sky for the time of day, kept on this phone. A palette brings its own light or dark look; the button overrides it.
 const colourStyle = document.head.appendChild(document.createElement("style"));
 const colourSheet = document.querySelector("#colour-sheet"), colourButton = document.querySelector("#colours");
@@ -7903,7 +7990,7 @@ document.querySelector(".skip").addEventListener("click", event => {
   event.preventDefault();
   main.focus();
 });
-const optionsControls = [phaseSelect.parentElement, colourButton, fontButton, notifyButton, themeButton, refreshButton];
+const optionsControls = [phaseSelect.parentElement, colourButton, fontButton, notifyButton, themeButton, refreshButton, notesButton];
 const desktopTools = document.querySelector(".topbar .tools");
 const mobileOptions = document.querySelector("#mobile-options");
 function layoutUtilities() {
@@ -7913,6 +8000,7 @@ mobile.addEventListener("change", layoutUtilities);
 layoutUtilities();
 window.addEventListener("hashchange", () => {
   if (location.hash === "#main") return;
+  if (location.hash === "#whats-new") { history.replaceState(null, "", "#overview"); openNotes(); render(); return; }
   if (location.hash.startsWith("#itinerary/")) atlasId = undefined;
   selectTarget();
   render();
@@ -7949,6 +8037,10 @@ navigator.serviceWorker?.addEventListener("message", event => {
   const swap = () => { if (document.visibilityState === "hidden") location.reload(); };
   document.addEventListener("visibilitychange", swap);
 });
+// The update notice opens #whats-new: show Overview with the notes on top. Otherwise, once after an update, a short note.
+if (location.hash === "#whats-new") { history.replaceState(null, "", "#overview"); openNotes(); }
+else if (updatedNote(notes, appVersion, get("japan-os-version-ran"))) announce(`Updated to v${appVersion}.`, "#whats-new", "See what's new");
+if (appVersion) set("japan-os-version-ran", appVersion);
 restoreSnapshot();
 if (data) render();
 refresh();
@@ -7983,6 +8075,7 @@ refresh();
           <button class="icon-button" id="notify" hidden></button>
           <button class="icon-button" id="theme" aria-label="Toggle colour theme"></button>
           <button class="icon-button" id="refresh" aria-label="Get latest trip data from the sheet"></button>
+          <button class="icon-button" id="whatsnew" aria-haspopup="dialog" hidden></button>
         </div>
       </header>
       <main id="main" tabindex="-1"><p class="loading">Loading trip…</p></main>
@@ -8000,6 +8093,7 @@ refresh();
   <div id="app-feedback" class="app-feedback" role="status" aria-atomic="true"></div>
   <dialog id="font-sheet" aria-label="Fonts"><header><h2>Fonts <span lang="ja">字</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
   <dialog id="colour-sheet" aria-label="Colours"><header><h2>Colours <span lang="ja">色</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
+  <dialog id="notes-sheet" aria-label="What's new"><header><h2>What's new <span lang="ja">新着</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
   <dialog id="metro-sheet" aria-label="Metro map"></dialog>
   <dialog id="place-sheet" aria-label="Details"><button type="button" class="pl-close" aria-label="Close"></button><div tabindex="-1" autofocus></div></dialog>
   <dialog id="quick-entry" aria-labelledby="entry-title">
