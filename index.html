@@ -695,10 +695,21 @@ td small { display: block; color: var(--color-muted); }
 /* Passcode changed mid-trip: the saved copy stays on screen with this note (app.js render) */
 .lock-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; padding: 10px 14px; border-radius: 16px; font-size: .9rem; color: var(--color-ink); background: color-mix(in srgb, var(--color-red) 10%, transparent); } .lock-note svg { width: 18px; height: 18px; color: var(--color-red); } .lock-note span { flex: 1 1 12rem; }
 
-/* Checklist titles open the task editor without adding another row. */
-.task-title { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-/* Save comes first in the markup so Enter saves; it still sits on the right. */
-#task-form .form-actions .button { order: 1; } #task-form .form-actions .button + .text-button { margin-right: auto; }
+/* Checklist: tick circle, tap the text to edit. Rows only, no extra panels. */
+.task-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px 12px 12px; }
+.task-row + .task-row { border-top: 1px solid var(--color-line); }
+.task-check { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -6px 0 -6px -4px; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; }
+.task-check svg { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--color-ink) 35%, transparent); fill: none; stroke: transparent; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: background .2s, border-color .2s, stroke .2s, transform .2s; }
+.task-row.is-done .task-check svg { background: var(--c1, var(--color-red)); border-color: var(--c1, var(--color-red)); stroke: #fff; }
+.task-check:active svg { transform: scale(.88); }
+.task-open { flex: 1 1 auto; min-width: 0; display: grid; gap: 3px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.task-name { font: 500 1.05rem/1.3 var(--font-display); transition: color .2s; }
+.task-detail { font-size: .86rem; color: var(--color-muted); }
+.task-row.is-done .task-name { color: var(--color-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.task-side { flex: none; display: grid; justify-items: end; gap: 6px; padding-top: 4px; }
+#task-form .form-actions { flex-direction: row-reverse; justify-content: space-between; }
+#task-form .task-delete { color: var(--c3, var(--color-red)); }
+.app-feedback .text-button { margin-left: 6px; color: var(--color-rail-accent); font-weight: 600; font-size: inherit; }
 
 /* Liquid Glass layer · loads after styles.css · tuned for iPhone 17 Pro Max (440 × 956 pt) */
 :root {
@@ -2178,7 +2189,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.55.0"; window.__RELEASE_NOTES__ = [{"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.55.1"; window.__RELEASE_NOTES__ = [{"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -6516,19 +6527,27 @@ function intel(view) {
     ${decided.length ? `<details class="up-old is-decided"${decided.some(row => row.id === view.target) ? " open" : ""}><summary>Decided <span>${decided.length}</span></summary>${decided.map(row => planDetails(row, view, "")).join("")}</details>` : ""}</div></div>`;
 }
 
+// Checklist: a tick circle on each task (tap = done, tap again = not done), tap the task to rename or delete it.
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8.2"/></svg>';
+function taskRow(row, done, editable) {
+  const flag = row.status && !/^(open|done)$/i.test(row.status) ? badge(row.status) : "";
+  const text = `<span class="task-name">${esc(row.title)}</span>${row.detail ? `<span class="task-detail">${esc(row.detail)}</span>` : ""}`;
+  return `<article class="task-row${done ? " is-done" : ""}" data-item="${esc(row.id)}" tabindex="-1" data-collection-record="${done ? "done" : "open"}">
+    ${editable ? `<button type="button" class="task-check" data-task-toggle="${esc(row.id)}" aria-pressed="${done}" aria-label="${done ? "Done" : "Mark done"}: ${esc(row.title)}">${TICK}</button>`
+      : `<span class="task-check" aria-hidden="true">${TICK}</span>`}
+    ${editable ? `<button type="button" class="task-open" data-task-edit="${esc(row.id)}">${text}</button>` : `<span class="task-open">${text}</span>`}
+    ${flag || row.url ? `<span class="task-side">${flag}${row.url ? external(row.url, "Details") : ""}</span>` : ""}</article>`;
+}
+
 function tasks(view) {
-  const total = view.data.tasks.length;
-  const finished = view.data.tasks.filter(view.complete).length;
+  const rows = view.data.tasks, total = rows.length, finished = rows.filter(view.complete).length;
+  const editable = view.demo || view.taskEnabled;
   const choices = [["open", "Open"], ["done", "Completed"], ["", "All tasks"]];
-  return heading("Checklist", view.demo ? "Planning checklist · Demo changes stay on this device" : "Planning checklist", (view.demo || view.taskEnabled) ? `<button type="button" class="button" data-task-add>${icon("plus")}Add</button>` : "") +
+  return heading("Checklist", view.demo ? "Planning checklist · Demo changes stay on this device" : "Planning checklist", editable ? `<button type="button" class="button" data-task-add>${icon("plus")}Add</button>` : "") +
     section("Tasks", `<div class="task-progress"><strong>${finished} of ${total} complete</strong>
     ${total ? `<progress value="${finished}" max="${total}" aria-label="Tasks completed"></progress>` : ""}</div>
     ${collectionTools("Find a task", "Search your checklist", choices, view.filters?.kind, "", view.filters?.query)}
-    ${view.data.tasks.map(row => {
-      const done = view.complete(row);
-      const item = record({ ...row, status: done ? "Done" : row.status }, external(row.url, "Task details"), "", done ? "done" : "open");
-      return (view.demo || view.taskEnabled) ? item.replace(`<h3>${esc(row.title)}</h3>`, `<h3><button type="button" class="task-title" data-task-edit="${esc(row.id)}">${esc(row.title)}</button></h3>`) : item;
-    }).join("")}
+    <div class="task-list">${rows.map(row => taskRow(row, view.complete(row), editable)).join("")}</div>
     ${emptyCollection("No tasks match this view.")}`);
 }
 
@@ -7174,6 +7193,54 @@ function announce(message, hash = "", title = "View entry") {
   }, 8000);
 }
 
+// Checklist changes show at once; the sheet is written in order in the background. Live edits wait here until the feed has them.
+const taskPending = {};
+let taskQueue = Promise.resolve();
+function withTaskEdits(rows) {
+  const edits = demo ? (localData.taskEdits || {}) : taskPending;
+  const merged = rows.map(row => edits[row.id] ? { ...row, ...edits[row.id] } : row);
+  const added = Object.values(edits).filter(row => row.isNew && !rows.some(item => item.id === row.id));
+  return [...merged, ...added].filter(row => !/^(cancelled|canceled)$/i.test(row.status || ""));
+}
+function pruneTaskEdits() {
+  for (const [id, edit] of Object.entries(taskPending)) {
+    const row = data?.tasks?.find(item => item.id === id);
+    const landed = row && ["title", "detail", "status"].every(key => edit[key] === undefined || String(row[key] || "") === String(edit[key]));
+    if (landed || Date.now() - edit.at > 180_000) delete taskPending[id];
+  }
+}
+function taskChange(id, mode, fields = {}) {
+  const all = [...(data?.tasks || []), ...Object.values(demo ? (localData.taskEdits || {}) : taskPending)];
+  const base = all.find(item => item.id === id), edits = demo ? (localData.taskEdits ||= {}) : taskPending;
+  const current = base ? { ...base, ...(edits[id] || {}) } : null;
+  const previous = current && { title: current.title || "", detail: current.detail || "", status: current.status || "" };
+  const change = mode === "add" ? { isNew: true, status: "Open", ...fields } : mode === "done" ? { status: "Done" }
+    : mode === "delete" ? { status: "Cancelled" } : mode === "status" ? { status: fields.status } : fields;
+  const prior = edits[id];
+  edits[id] = { ...(prior || {}), ...change, id, at: Date.now() };
+  if (demo) { save(); render(true); return; }
+  render(true);
+  taskQueue = taskQueue.then(async () => {
+    try {
+      const result = await appPost("saveTask", { id, mode, ...fields, previous });
+      if (!result.ok) throw new Error(result.error || "failed");
+      void refresh(true);
+    } catch (failure) {
+      if (prior) edits[id] = prior; else delete edits[id];
+      render(true);
+      announce(failure.message === "task_conflict" ? "That task changed on the other phone. Showing the latest." : "Couldn't save the task. Check your connection and try again.");
+      void refresh(true);
+    }
+  });
+}
+function undoNotice(message, undo) {
+  announce(message);
+  const button = document.createElement("button");
+  button.type = "button"; button.className = "text-button"; button.textContent = "Undo";
+  button.addEventListener("click", () => { appFeedback.textContent = ""; undo(); }, { once: true });
+  appFeedback.append(" ", button);
+}
+
 function navigate(hash) {
   if (hash === location.hash) {
     const id = routeTarget();
@@ -7277,7 +7344,7 @@ function viewState() {
     date, phase, time, me: myTraveller(), taskEnabled: Boolean(appCapabilities.tasks), expenseEnabled: Boolean(appCapabilities.expense), // open before the trip too, to try it out
     preview: preview !== "auto", day, finance, demo, here,
     // Rejected plans stay in the sheet as history but never show in the app.
-    data: { ...data, tasks: (demo ? [...data.tasks.map(row => ({ ...row, ...(localData.taskEdits?.[row.id] || {}) })), ...Object.values(localData.taskEdits || {}).filter(row => row.isNew)] : data.tasks).filter(row => !/^(cancelled|canceled)$/i.test(row.status || "")), finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
+    data: { ...data, tasks: withTaskEdits(data.tasks), finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
     complete: row => row.status === "Done" || (demo && localData.tasks.includes(row.id)),
     demoPlan: demo ? localData.plan : "", plan: planChoice, weatherPlace: weatherPlace ?? currentPlace?.id, region, placeKind,
     journal: localData.journal, wishlist: localData.wishlist,
@@ -7537,6 +7604,7 @@ async function refresh(force) {
       overviewDate !== viewState().date ||
       ((previousRoute === "overview" || previousRoute === "itinerary") && viewState().phase === "live" && overviewTime !== viewState().time);
     data = next;
+    pruneTaskEdits();
     loadedAt = Date.now();
     error = false;
     lockedOut = false;
@@ -7798,24 +7866,34 @@ main.addEventListener("click", event => {
     else main.querySelector(`[data-spending-day="${spendingDay || ledgerDate}"]`)?.focus({ preventScroll: true });
     return;
   }
-  if ((demo || appCapabilities.tasks) && (button.hasAttribute("data-task-add") || button.dataset.taskEdit || button.dataset.taskDone || button.dataset.taskDelete)) {
-    const id = button.dataset.taskEdit || button.dataset.taskDone || button.dataset.taskDelete;
+  if ((demo || appCapabilities.tasks) && button.dataset.taskToggle) {
+    const id = button.dataset.taskToggle, row = viewState().data.tasks.find(item => item.id === id);
+    if (!row) return;
+    const done = viewState().complete(row), before = row.status || "Open";
+    button.setAttribute("aria-pressed", String(!done));
+    button.closest(".task-row")?.classList.toggle("is-done", !done);
+    if (demo && done) { localData.tasks = localData.tasks.filter(value => value !== id); save(); }
+    // Let the tick show for a moment before the row moves to Completed.
+    setTimeout(() => {
+      if (done) { taskChange(id, "status", { status: "Open" }); announce("Task reopened."); }
+      else { taskChange(id, "done"); undoNotice("Task done.", () => taskChange(id, "status", { status: before })); }
+    }, 450);
+    return;
+  }
+  if ((demo || appCapabilities.tasks) && (button.hasAttribute("data-task-add") || button.dataset.taskEdit)) {
+    const id = button.dataset.taskEdit;
     const row = id ? viewState().data.tasks.find(item => item.id === id) : null;
     if (id && !row) return;
-    const mode = button.dataset.taskDone ? "done" : button.dataset.taskDelete ? "delete" : row ? "edit" : "add";
     entryOpener = "task";
-    document.querySelector("#entry-title").textContent = ({ add: "Add task", edit: "Edit task", done: "Complete task", delete: "Delete task" })[mode];
-    const edit = mode === "add" || mode === "edit";
-    entryBody.innerHTML = `<form id="task-form" class="form-grid"><input type="hidden" name="mode" value="${mode}">
-      ${edit ? `<label class="field wide">Task<input name="title" required maxlength="200" value="${esc(row?.title || "")}"></label>
-      <label class="field wide">Details<textarea name="detail" rows="3" maxlength="1000">${esc(row?.detail || "")}</textarea></label>`
-        : `<p class="wide">${mode === "done" ? "Mark complete" : "Delete"}: <strong>${esc(row.title)}</strong>?</p>`}
+    document.querySelector("#entry-title").textContent = row ? "Edit task" : "New task";
+    entryBody.innerHTML = `<form id="task-form" class="form-grid">
+      <label class="field wide">Task<input name="title" required maxlength="200" enterkeyhint="done" value="${esc(row?.title || "")}"></label>
+      <label class="field wide">Details<textarea name="detail" rows="2" maxlength="1000">${esc(row?.detail || "")}</textarea></label>
       <output class="form-feedback" role="status"></output>
-      <div class="form-actions"><button type="submit" class="button" data-task-action="${mode}">${mode === "done" ? "Mark done" : mode === "delete" ? "Delete" : "Save"}</button>${mode === "edit" ? `<button type="submit" class="text-button" data-task-action="delete">Delete</button>${row.status !== "Done" ? '<button type="submit" class="text-button" data-task-action="done">Mark done</button>' : ""}` : '<button type="button" class="text-button" data-close-entry>Cancel</button>'}
-</div></form>`;
-    const form = entryBody.querySelector("form");
-    form.taskRow = row; form.taskId = id || `task-${crypto.randomUUID()}`;
-    entryDialog.showModal(); entryBody.querySelector("input:not([type=hidden]), button")?.focus();
+      <div class="form-actions"><button type="submit" class="button">${row ? "Save" : "Add task"}</button>${row ? '<button type="submit" class="text-button task-delete" data-task-action="delete">Delete task</button>' : '<button type="button" class="text-button" data-close-entry>Cancel</button>'}</div></form>`;
+    entryBody.querySelector("form").taskRow = row;
+    entryDialog.showModal();
+    if (!row) entryBody.querySelector("input[name=title]").focus();
     return;
   }
   if (button.dataset.expenseEdit && appCapabilities.expense) {
@@ -8153,25 +8231,17 @@ entryDialog.addEventListener("submit", async event => {
   if (form.dataset.catEdit) return; // Enter in a category name doesn't save the expense
   const values = Object.fromEntries(new FormData(form));
   if (form.id === "task-form") {
-    const mode = event.submitter?.dataset.taskAction || values.mode, row = form.taskRow, id = form.taskId;
-    const title = (values.title || "").trim(), detail = (values.detail || "").trim();
-    const feedback = form.querySelector(".form-feedback"), buttons = [...form.querySelectorAll('[type="submit"]')];
-    if ((mode === "add" || mode === "edit") && (!title || /^[=+@'-]/.test(title) || /^[=+@'-]/.test(detail))) { feedback.textContent = "Enter a task without a formula prefix."; return; }
-    buttons.forEach(b => { b.disabled = true; });
-    try {
-      if (demo) {
-        localData.taskEdits ||= {};
-        localData.taskEdits[id] = { ...(localData.taskEdits[id] || {}), ...(mode === "add" ? { id, isNew: true, status: "Open" } : {}),
-          ...(mode === "add" || mode === "edit" ? { title, detail } : {}), ...(mode === "done" ? { status: "Done" } : {}), ...(mode === "delete" ? { status: "Cancelled" } : {}) };
-        save();
-      } else {
-        const result = await appPost("saveTask", { id, mode, title, detail, previous: row && { title: row.title, detail: row.detail, status: row.status } });
-        if (!result.ok) throw new Error(result.error === "task_conflict" ? "This task changed on another device. Close and reopen it after refreshing." : "Could not save the task. Check your connection and try again.");
-      }
-      entryDialog.close(); announce(mode === "done" ? "Task completed." : mode === "delete" ? "Task deleted." : "Task saved.");
-      if (demo) render(true); else void refresh(true);
-    } catch (failure) { feedback.textContent = failure.message || "Could not save the task. Try again."; }
-    finally { buttons.forEach(b => { b.disabled = false; }); }
+    const row = form.taskRow, title = (values.title || "").trim(), detail = (values.detail || "").trim();
+    if (event.submitter?.dataset.taskAction === "delete") {
+      const before = row.status || "Open";
+      entryDialog.close(); taskChange(row.id, "delete");
+      undoNotice("Task deleted.", () => taskChange(row.id, "status", { status: before }));
+      return;
+    }
+    if (!title || /^[=+@'-]/.test(title) || /^[=+@'-]/.test(detail)) { form.querySelector(".form-feedback").textContent = "Start the task with a letter or number."; return; }
+    entryDialog.close();
+    if (!row) { taskChange(`task-${crypto.randomUUID()}`, "add", { title, detail }); announce("Task added."); }
+    else if (title !== (row.title || "") || detail !== (row.detail || "")) { taskChange(row.id, "edit", { title, detail }); announce("Task saved."); }
     return;
   }
   if (demo && form.id === "journal-form") {
