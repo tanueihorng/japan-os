@@ -658,8 +658,6 @@ td small { display: block; color: var(--color-muted); }
   #mobile-options .icon-button { width: 44px; flex-basis: 44px; }
   #mobile-options #refresh { width: auto; flex-basis: auto; display: inline-flex; align-items: center; gap: 6px; padding-inline: 12px; }
   #mobile-options #refresh .refresh-text { display: inline; font-weight: 500; font-size: .86rem; }
-  .feature-grid[data-phase="live"] .departure-board { grid-row: 1; }
-  .feature-grid[data-phase="live"] .hero { min-height: min(240px, 62vw); }
   .overview-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .day-actions, .destination-switch { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 3px; margin-inline: -3px; }
   .day-actions > *, .destination-switch > * { flex: 0 0 auto; white-space: nowrap; }
@@ -1244,7 +1242,7 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
   .overview-mast .date-label { font-size: .82rem; }
   .overview-tools { display: flex; gap: 8px; }
   .overview-tools .nav-button { flex: 1 1 0; flex-direction: row; min-height: 46px; padding: 0 14px; gap: 8px; font-size: .9rem; }
-  .feature-grid:not([data-phase="live"]) .hero { min-height: min(500px, 118vw); padding: 22px 20px 64px; align-items: flex-end; }
+  .feature-grid .hero { min-height: min(500px, 118vw); padding: 22px 20px 64px; align-items: flex-end; }
   .hero h1 { font-size: clamp(3.2rem, 15vw, 4.2rem); }
   .hero-destinations { font-size: .86rem; line-height: 1.45; }
   .hero-credits { right: 12px; left: 12px; bottom: 12px; justify-items: start; }
@@ -1268,6 +1266,14 @@ main > .home-switch { display: flex; width: max-content; margin: 0 0 10px auto; 
 .wn-chip { min-width: 68px; margin-top: 1px; padding: 5px 8px; border-radius: 99px; font-size: .7rem; font-weight: 600; line-height: 1; letter-spacing: .02em; text-align: center; } .wn-chip.new { color: #17694a; background: #d8f3e4; } .wn-chip.improved { color: #245f96; background: #dcecfb; } .wn-chip.fixed { color: #9a4b1c; background: #fde6d6; }
 .wn-none { margin: 14px 0 0; color: var(--color-muted); font-size: .84rem; text-align: center; }
 #whatsnew .wn-dot { width: 8px; height: 8px; margin-left: 2px; border-radius: 50%; background: #3fb27f; }
+.hero h1 em.is-long { font-size: .74em; }
+/* Home shortcuts (v1.59.0): one row of small icon tiles on the phone, the expense tile in the accent colour. */
+@media (max-width: 780px) {
+  .overview-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 8px; margin-bottom: 14px; }
+  .overview-tools .button, .overview-tools .nav-button { flex-direction: column; justify-content: center; gap: 4px; min-height: 58px; padding: 9px 2px 8px; border-radius: 18px;
+    font-size: .76rem; font-weight: 600; line-height: 1.1; text-align: center; white-space: nowrap; }
+  .overview-tools .button svg { flex: none; width: 20px; height: 20px; margin: 0; }
+}
 
 /* Tickets 切符 · white space, one blue, thin numerals, and a rendered train, bus or plane resting on the pass. */
 .tk { --blue-1: var(--pass-1); --blue-2: var(--pass-2); --tk-ink: #10182b; --tk-soft: #5a6579; --tk-card: linear-gradient(#fff, #f1f5fb 60%, #fff); --tk-quiet: #e8eef7; --tk-link: var(--accent); max-width: 480px; margin: 0 0 20px; font-family: var(--font-ui); }
@@ -2003,6 +2009,34 @@ div.pl-pass { cursor: default; } .pl-cover { position: absolute; inset: 0; z-ind
 .ap-links { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 12px; } .ap-links .text-link { min-height: 36px; display: inline-flex; align-items: center; gap: 4px; font-size: .9rem; }
 [data-theme="dark"] .ap-mid em { color: #ffd2ad; background: rgb(224 123 46 / .25); }
 
+/* Day route (v1.59.0): the day's own stops, numbered, on a small map. Drawn offline; real tiles when online. */
+.daymap-map { position: relative; height: 210px; overflow: hidden; isolation: isolate; background:
+  radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--color-map-rule) 45%, transparent) 1px, transparent 1.5px) 0 0 / 14px 14px, var(--color-map); }
+.daymap-map.is-live { background: #cfe3ec; }
+.daymap-map.is-live .dm-draw { display: none; }
+.dm-draw { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dm-draw polyline { fill: none; stroke: #d9472b; stroke-width: 2; stroke-dasharray: 4 4; stroke-linejoin: round; }
+.dm-pin circle { fill: #fff; stroke: #d9472b; stroke-width: 2; }
+.dm-pin .dm-n { fill: #d9472b; font: 700 9.5px/1 var(--font-ui); text-anchor: middle; }
+.dm-pin .dm-label { fill: var(--color-map-label); font: 600 10.5px/1 var(--font-ui); paint-order: stroke; stroke: color-mix(in oklch, var(--color-map) 85%, white); stroke-width: 3px; }
+.dm-pin.is-on circle { fill: #d9472b; stroke: #fff; }
+.dm-pin.is-on .dm-n { fill: #fff; }
+.dm-marker button { width: 26px; height: 26px; font-size: .74rem; }
+.daymap-foot { display: flex; align-items: center; gap: 8px; padding: 8px 10px 9px 12px; }
+.dm-stops { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.dm-stops::-webkit-scrollbar { display: none; }
+.dm-stops button { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 3px 9px 3px 4px; border: 0; border-radius: 999px;
+  background: color-mix(in oklch, var(--color-red, #d9472b) 8%, transparent); color: var(--color-ink); font: 500 .8rem/1 var(--font-ui); white-space: nowrap; }
+.dm-stops b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: #d9472b; border: 1.5px solid #d9472b; font-size: .68rem; }
+.dm-stops button.is-on { background: #d9472b; color: #fff; }
+.dm-open { display: inline-flex; align-items: center; gap: 4px; flex: none; min-height: 32px; padding: 0 10px; border-radius: 999px; color: var(--color-red, #d9472b); font: 600 .8rem/1 var(--font-ui); text-decoration: none; }
+.dm-open svg { width: 15px; height: 15px; }
+.atlas-w .daymap-map { height: 200px; }
+.dm-marker button span[data-side="none"] { display: none; }
+.dm-marker button span[data-side="left"] { left: auto; right: 30px; }
+.dm-marker button span { left: 30px; padding: 3px 8px; font-size: .76rem; }
+.dm-pin.is-far circle { fill: #fff8f0; stroke-dasharray: 3 2; }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -2309,7 +2343,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.58.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.59.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -5345,6 +5379,274 @@ function sheetFor(button, view) {
     ${map(`${jp} ${address}`, cn)}<p class="pl-en">${esc(note)}</p>`;
 }
 
+// ---- daymap.js
+// Day route map (v1.59.0): each itinerary day gets a small map of its own stops, in order, instead of the
+// whole-trip Route atlas. The stops are the day's "stops" list from the sheet (they follow the active plan),
+// placed with the table below. A drawn map works offline; online, Leaflet adds real map tiles under it.
+// Positions: OpenStreetMap via Nominatim, looked up 9 Dec 2026. © OpenStreetMap contributors (ODbL).
+
+
+
+// [lat, lon, names it goes by (English or local; "Stn" and 駅 are ignored)]
+const DM_SPOTS = [
+  // Tokyo
+  [35.65845, 139.74554, "Tokyo Tower", "東京タワー"], [35.65728, 139.74834, "Zojoji", "増上寺"],
+  [35.71340, 139.79553, "Sensoji", "Senso-ji", "浅草寺"], [35.71252, 139.79652, "Nakamise-dori", "Nakamise", "仲見世"],
+  [35.70933, 139.79688, "Asakusa", "浅草"], [35.71404, 139.77712, "Ueno", "上野"], [35.71402, 139.77393, "Ueno Park", "上野公園"],
+  [35.71002, 139.77454, "Ameyoko", "アメ横"], [35.69716, 139.77516, "Akihabara", "秋葉原"],
+  [35.67910, 139.76378, "Tokyo", "Tokyo Station", "東京", "Marunouchi", "丸の内"],
+  [35.67484, 139.69963, "Meiji Jingu", "明治神宮"], [35.67050, 139.70241, "Harajuku", "原宿"], [35.67116, 139.70496, "Takeshita-dori", "竹下通り"],
+  [35.66523, 139.71239, "Omotesando", "表参道"], [35.65953, 139.69908, "Shibuya", "渋谷"], [35.65950, 139.70050, "Shibuya Crossing", "渋谷スクランブル交差点"],
+  [35.66196, 139.70193, "Miyashita Park", "ミヤシタパーク"], [35.65838, 139.70222, "Shibuya Sky", "渋谷スカイ"],
+  [35.68885, 139.69875, "Shinjuku", "新宿"], [35.68844, 139.70122, "Busta Shinjuku", "バスタ新宿"], [35.69287, 139.69955, "Omoide Yokocho", "思い出横丁"],
+  [35.69536, 139.70203, "Godzilla head", "新宿東宝ビル"], [35.66754, 139.75860, "Shimbashi", "Shinbashi", "新橋"],
+  [35.64938, 139.78973, "teamLab Planets", "チームラボプラネッツ"], [35.65693, 139.75471, "Daimon", "大門"],
+  [35.76310, 140.38637, "Narita T1", "Narita", "Narita Airport", "成田空港"],
+  // Kamakura
+  [35.31900, 139.55105, "Kamakura", "鎌倉"], [35.32518, 139.55618, "Tsurugaoka Hachimangu", "鶴岡八幡宮"], [35.32316, 139.55317, "Komachi-dori", "小町通り"],
+  [35.31092, 139.53590, "Hase", "長谷"], [35.31650, 139.53573, "Great Buddha", "Kotoku-in", "鎌倉大仏", "高徳院"], [35.31227, 139.53331, "Hasedera", "長谷寺"],
+  [35.30672, 139.50071, "Kamakurakokomae", "Seaside crossing", "鎌倉高校前"],
+  // Fuji Five Lakes
+  [35.49835, 138.76849, "Kawaguchiko", "河口湖"], [35.50129, 138.80136, "Chureito", "Chureito Pagoda", "忠霊塔"],
+  [35.49300, 138.80406, "Honcho Street", "Honcho", "本町通り"], [35.52329, 138.74654, "Oishi Park", "大石公園"],
+  [35.53111, 138.77500, "Kawaguchi Asama Shrine", "河口浅間神社"], [35.49852, 138.68537, "Saiko", "Lake Sai", "西湖"],
+  [35.50523, 138.66152, "Iyashi-no-Sato Nenba", "Iyashi-no-Sato", "西湖いやしの里根場"], [35.51312, 138.76598, "Ubuyagasaki", "産屋ヶ崎"],
+  // Hakone
+  [35.30022, 138.93380, "Gotemba", "御殿場"], [35.24804, 138.99784, "Sengoku", "仙石"], [35.23451, 139.09406, "Tonosawa", "塔ノ沢"],
+  [35.23289, 139.09289, "Kami-Tonosawa", "上塔ノ沢"], [35.25575, 139.15666, "Odawara", "小田原"],
+  [35.20283, 139.03060, "Lake Ashi", "Moto-Hakone Port", "Moto-Hakone", "芦ノ湖", "元箱根港"], [35.20397, 139.02558, "Hakone Shrine", "箱根神社"],
+  [35.20274, 139.02574, "Heiwa-no-Torii", "Peace Torii", "平和の鳥居"], [35.24741, 139.02421, "Owakudani", "大涌谷"],
+  [35.23756, 138.99457, "Togendai", "Togendai Port", "桃源台"],
+  // Kyoto, Uji, Nara
+  [34.98619, 135.76006, "Kyoto", "Kyoto Stn", "Kyoto Station", "京都", "Kintetsu Kyoto", "近鉄京都"],
+  [34.99430, 135.78444, "Kiyomizu", "Kiyomizu-dera", "清水寺"], [34.99753, 135.78106, "Sannenzaka", "三年坂", "産寧坂"], [34.99845, 135.78084, "Ninenzaka", "二年坂"],
+  [34.99856, 135.77925, "Yasaka", "Yasaka Pagoda", "八坂", "八坂の塔"], [35.00030, 135.78060, "Kodai-ji", "高台寺"], [35.00376, 135.78148, "Maruyama Park", "円山公園"],
+  [35.00360, 135.77826, "Yasaka Shrine", "八坂神社"], [35.00549, 135.77513, "Gion", "祇園", "花見小路"], [35.00425, 135.77121, "Pontocho", "先斗町"],
+  [35.00562, 135.78354, "Chion-in", "知恩院"], [35.01878, 135.68141, "Saga-Arashiyama", "嵯峨嵐山"], [35.01739, 135.67036, "Bamboo grove", "竹林の小径"],
+  [35.01622, 135.67294, "Tenryu-ji", "天龍寺"], [35.01287, 135.67776, "Togetsukyo Bridge", "Togetsukyo", "渡月橋"],
+  [35.03953, 135.72954, "Kinkakuji", "Kinkaku-ji", "金閣寺"], [34.98063, 135.74772, "Toji", "To-ji", "東寺"], [34.96752, 135.77971, "Fushimi Inari", "伏見稲荷大社"],
+  [34.89458, 135.80633, "Uji", "宇治"], [34.88950, 135.80745, "Byodoin", "Byodo-in", "平等院"], [34.89099, 135.80652, "Matcha street", "平等院表参道"],
+  [34.68496, 135.82605, "Kintetsu-Nara", "近鉄奈良"], [34.68290, 135.85460, "Nara Park", "奈良公園"], [34.68824, 135.83976, "Todaiji", "Todai-ji", "東大寺"],
+  [34.68051, 135.84607, "Kasuga", "Kasuga Taisha", "春日大社"],
+  // Osaka
+  [34.70251, 135.49618, "Osaka", "大阪"], [34.66366, 135.50178, "Namba", "なんば", "難波"], [34.66718, 135.49778, "Osaka-Namba", "大阪難波"],
+  [34.66903, 135.50157, "Dotonbori", "道頓堀"], [34.66797, 135.50312, "Hozenji Yokocho", "法善寺横丁"], [34.67335, 135.50137, "Shinsaibashi", "心斎橋"],
+  [34.66148, 135.49673, "Namba Yasaka Shrine", "難波八阪神社"], [34.68272, 135.46580, "Nishikujo", "西九条"],
+  [34.66782, 135.43857, "Universal City", "ユニバーサルシティ"], [34.66564, 135.43245, "Universal Studios", "ユニバーサル・スタジオ・ジャパン"],
+  [34.68718, 135.52540, "Osaka Castle", "大阪城"], [34.66371, 135.50693, "Kuromon", "Kuromon Market", "黒門市場"], [34.65254, 135.50631, "Shinsekai", "新世界", "通天閣"],
+  [34.65922, 135.50582, "Den Den Town", "でんでんタウン"], [34.65348, 135.43379, "Osakako", "大阪港"], [34.65516, 135.42939, "Kaiyukan", "海遊館"], [34.65628, 135.43129, "Tempozan", "天保山"],
+  [34.43420, 135.22252, "Kansai Airport", "KIX", "関西空港", "関西国際空港"],
+  // Kobe
+  [34.69316, 135.19286, "Hanshin Kobe-Sannomiya", "Sannomiya", "Kobe-Sannomiya", "神戸三宮", "阪神神戸三宮", "三宮"],
+  [34.69226, 135.19677, "Sannomiya-Hanadokeimae", "三宮・花時計前"], [34.69291, 135.19190, "Steakland Kobe-kan", "Steakland", "ステーキランド神戸館"],
+  [34.68811, 135.18838, "Nankinmachi", "Nankinmachi Chinatown", "南京町"], [34.68331, 135.18932, "Meriken Park", "メリケンパーク"],
+  [34.68263, 135.18672, "Kobe Port Tower", "Port Tower", "神戸ポートタワー"], [34.67961, 135.18457, "Harborland umie MOSAIC", "umie MOSAIC", "神戸ハーバーランドumie MOSAIC"],
+  [34.67900, 135.17889, "Harborland", "ハーバーランド"],
+  // Airports and China
+  [1.36115, 103.99028, "Changi T1", "Changi", "Singapore", "樟宜机场", "新加坡"],
+  [31.14274, 121.80411, "Pudong", "Pudong T2", "PVG", "浦东机场"],
+  [40.08023, 116.59389, "Beijing Capital", "PEK", "北京首都"], [39.90695, 116.40528, "Wangfujing", "王府井"],
+  [39.90736, 116.39126, "Tiananmen", "Tiananmen Gate", "天安门"], [39.90272, 116.39144, "Tiananmen Square", "天安门广场"],
+  [39.88792, 116.39205, "Qianmen", "前门"], [39.91743, 116.39078, "Forbidden City", "故宫"], [40.43442, 116.56346, "Mutianyu", "慕田峪长城"],
+];
+const dmFold = text => String(text ?? "").normalize("NFKC").toLowerCase().replace(/\b(stn|station)\b|駅|[\s\-.'’・]/g, "");
+const DM_INDEX = new Map();
+for (const [lat, lon, ...names] of DM_SPOTS) for (const name of names) if (!DM_INDEX.has(dmFold(name))) DM_INDEX.set(dmFold(name), [lat, lon]);
+// China stops are placed but get Apple Maps links (Google Maps doesn't work well there).
+const dmChina = ([lat, lon]) => lon > 73 && lon < 125 && lat > 18;
+
+const dmSpot = stop => DM_INDEX.get(dmFold(stop?.jp)) ?? DM_INDEX.get(dmFold(stop?.name)) ?? null;
+
+// The day's stops that have a place, in order; the same place twice in a row counts once.
+function dmPoints(day) {
+  const points = [];
+  for (const stop of day?.stops ?? []) {
+    const at = dmSpot(stop);
+    if (!at) continue;
+    const last = points.at(-1);
+    if (last && last.lat === at[0] && last.lon === at[1]) continue;
+    points.push({ name: String(stop.name ?? ""), jp: String(stop.jp ?? ""), lat: at[0], lon: at[1], cn: dmChina(at) });
+  }
+  return points;
+}
+
+const dmKm = (a, b) => {
+  const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
+  return Math.hypot(x, y) * 6371;
+};
+const dmLength = points => points.slice(1).reduce((sum, p, i) => sum + dmKm(points[i], p), 0);
+
+// The whole day in Google Maps (one stop per path segment); China days open the first stop in Apple Maps.
+function dmLink(points) {
+  if (!points.length) return "";
+  if (points.some(p => p.cn)) return "";
+  return `https://www.google.com/maps/dir/${points.map(p => `${p.lat},${p.lon}`).join("/")}`;
+}
+
+// Drawn map, no network: the points fitted into the box, joined in order, numbered.
+const DM_W = 360, DM_H = 200, DM_PAD = 30;
+// A stop far from the rest (where a travel day starts) would shrink everything else to a dot: those go to the edge
+// of the box, in their direction, and the box fits the others.
+function dmFar(points) {
+  if (points.length < 3) return points.map(() => false);
+  const mid = { lat: [...points].map(p => p.lat).sort((a, b) => a - b)[points.length >> 1], lon: [...points].map(p => p.lon).sort((a, b) => a - b)[points.length >> 1] };
+  const d = points.map(p => dmKm(mid, p)), typical = [...d].sort((a, b) => a - b)[points.length >> 1];
+  const far = d.map(x => x > 25 && x > Math.max(typical, 2) * 5);
+  return far.filter(x => !x).length >= 2 ? far : points.map(() => false);
+}
+function dmProject(points, far = dmFar(points)) {
+  const r = Math.PI / 180, near = points.filter((p, i) => !far[i]);
+  const mid = near.reduce((s, p) => s + p.lat, 0) / near.length;
+  const toXY = p => [p.lon * Math.cos(mid * r), -p.lat];
+  const xy = near.map(toXY);
+  const xs = xy.map(p => p[0]), ys = xy.map(p => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const pad = far.some(Boolean) ? DM_PAD + 22 : DM_PAD; // room at the edge for the far stop
+  const scale = Math.min((DM_W - pad * 2) / Math.max(x1 - x0, 1e-6), (DM_H - pad * 2) / Math.max(y1 - y0, 1e-6), 1e5);
+  const ox = (DM_W - (x1 - x0) * scale) / 2, oy = (DM_H - (y1 - y0) * scale) / 2;
+  const cx = DM_W / 2, cy = DM_H / 2;
+  const pins = points.map((p, i) => {
+    const [x, y] = toXY(p), px = (x - x0) * scale + ox, py = (y - y0) * scale + oy;
+    if (!far[i]) return [px, py];
+    // Along the line from the middle towards it, stopped at the edge.
+    const dx = px - cx, dy = py - cy, t = Math.min((DM_W / 2 - 16) / Math.abs(dx || 1e-9), (DM_H / 2 - 16) / Math.abs(dy || 1e-9));
+    return [cx + dx * t, cy + dy * t];
+  });
+  dmSpread(pins, 22, [DM_W, DM_H]);
+  return pins.map(([x, y]) => [Math.round(x), Math.round(y)]);
+}
+// Stops close together (a day trip after a long ride) would sit on each other: push them a pin apart, inside the box.
+function dmSpread(pins, gap, [w, h]) {
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) {
+      const a = pins[i], b = pins[j];
+      let dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+      if (d >= gap) continue;
+      if (d < 0.5) { const t = (i + j) * 2.4; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
+      const push = (gap - d) / 2 + 0.1;
+      a[0] -= dx / d * push; a[1] -= dy / d * push; b[0] += dx / d * push; b[1] += dy / d * push;
+      moved = true;
+    }
+    for (const p of pins) { p[0] = Math.min(w - 14, Math.max(14, p[0])); p[1] = Math.min(h - 14, Math.max(14, p[1])); }
+    if (!moved) break;
+  }
+  return pins;
+}
+// Labels go right of the pin (left near the right edge) and are left out where they'd cover another pin or label.
+function dmLabels(xy, names) {
+  const boxes = [], out = [], w = name => name.length * 6.2 + 4;
+  const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const pins = xy.map(([x, y]) => ({ l: x - 10, r: x + 10, t: y - 10, b: y + 10 }));
+  xy.forEach(([x, y], i) => {
+    const width = w(names[i]), sides = x > DM_W * 0.62 ? ["left", "right"] : ["right", "left"];
+    for (const side of sides) {
+      const l = side === "right" ? x + 12 : x - 12 - width, box = { l, r: l + width, t: y - 7, b: y + 7 };
+      if (box.l < 2 || box.r > DM_W - 2 || pins.some((p, j) => j !== i && hit(box, p)) || boxes.some(b => hit(box, b))) continue;
+      boxes.push(box); out[i] = side; return;
+    }
+  });
+  return out;
+}
+
+function dayMapCard(day, title = "Day route") {
+  const points = dmPoints(day);
+  if (!points.length) return "";
+  const far = dmFar(points), xy = dmProject(points, far), href = dmLink(points), dist = dmLength(points);
+  const away = i => { const next = points[i + 1] && !far[i + 1] ? points[i + 1] : points[i - 1]; return next ? Math.round(dmKm(points[i], next)) : 0; };
+  const names = points.map((p, i) => far[i] ? `${p.name} · ${away(i)} km` : p.name);
+  const sides = dmLabels(xy, names);
+  const label = (p, [x, y], i) => {
+    const left = sides[i] === "left";
+    return `<g class="dm-pin${far[i] ? " is-far" : ""}" data-dm="${i}"><circle cx="${x}" cy="${y}" r="9"/><text class="dm-n" x="${x}" y="${y + 3.5}">${i + 1}</text>
+      ${sides[i] ? `<text class="dm-label" x="${left ? x - 13 : x + 13}" y="${y + 4}" text-anchor="${left ? "end" : "start"}">${esc(names[i])}</text>` : ""}</g>`;
+  };
+  const meta = `${points.length} ${points.length === 1 ? "stop" : "stops"}${points.length > 1 ? ` · ${dist < 10 ? dist.toFixed(1) : Math.round(dist)} km` : ""}`;
+  const data = esc(JSON.stringify(points.map(p => [p.lat, p.lon, p.name, p.jp, p.cn ? 1 : 0])));
+  return `<section class="panel daymap" aria-labelledby="daymap-title">
+    <header class="panel-head"><h2 id="daymap-title">${title}</h2><span class="panel-meta">${meta}</span></header>
+    <div class="daymap-map" data-daymap="${data}" aria-label="Map of the day's stops in order">
+      <svg class="dm-draw" viewBox="0 0 ${DM_W} ${DM_H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <polyline points="${xy.map(p => p.join(",")).join(" ")}"/>
+        ${points.map((p, i) => label(p, xy[i], i)).reverse().join("")}
+      </svg>
+    </div>
+    <div class="daymap-foot"><ol class="dm-stops">${points.map((p, i) => `<li><button type="button" data-daystop="${i}"><b>${i + 1}</b>${esc(p.name)}</button></li>`).join("")}</ol>
+      ${href ? `<a class="dm-open" href="${esc(href)}" target="_blank" rel="noopener noreferrer" aria-label="Open the day's route in Google Maps">${icon("map")}Maps</a>` : ""}</div>
+  </section>`;
+}
+
+// Online: a real map (same light Esri topographic tiles as the Route atlas) under the same numbered stops.
+// Offline, or before Leaflet has loaded, the drawn map stays.
+let dmLive;
+function mountDayMap(root) {
+  const slot = root.querySelector(".daymap-map"), L = window.L;
+  if (!slot) { dmLive = undefined; return; }
+  if (!L || !navigator.onLine) return;
+  const key = slot.dataset.daymap;
+  const points = JSON.parse(key);
+  if (!dmLive || dmLive.key !== key) {
+    dmLive?.map.remove();
+    const node = document.createElement("div");
+    node.className = "atlas-live dm-live";
+    const map = L.map(node, { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomSnap: 0.25 });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+      { maxZoom: 18, attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, USGS, NGA, OSM contributors" }).addTo(map);
+    const pts = points.map(([lat, lon]) => [lat, lon]);
+    const far = dmFar(points.map(([lat, lon]) => ({ lat, lon }))), near = pts.filter((p, i) => !far[i]);
+    if (pts.length > 1) {
+      L.polyline(pts, { color: "#fff", weight: 6, opacity: .9, interactive: false }).addTo(map);
+      L.polyline(pts, { color: "#d9472b", weight: 2.5, dashArray: "6 6", interactive: false }).addTo(map);
+    }
+    const markers = points.map(([lat, lon, name, jp, cn], i) => L.marker([lat, lon], { keyboard: false, zIndexOffset: -i, icon: L.divIcon({ className: "atlas-marker dm-marker", iconSize: [26, 26], iconAnchor: [13, 13],
+      html: `<button type="button" data-daystop="${i}" aria-label="${i + 1}. ${esc(name)}"><b>${i + 1}</b><span>${esc(name)}${jp ? `<small lang="${cn ? "zh-CN" : "ja"}">${esc(jp)}</small>` : ""}</span></button>` }) }).addTo(map));
+    map.on("zoomend moveend resize", dmDeclutter);
+    dmLive = { key, map, node, markers, points, fit: () => near.length > 1 ? map.fitBounds(L.latLngBounds(near), { padding: [34, 34], maxZoom: 15 }) : map.setView(near[0], 14) };
+  }
+  slot.append(dmLive.node);
+  slot.classList.add("is-live");
+  requestAnimationFrame(() => { dmLive.map.invalidateSize(); dmLive.fit(); });
+}
+
+// Tapping a numbered stop (on the map or in the list) picks it; tapping it again shows the whole day.
+function pickDayStop(root, index) {
+  const card = root.querySelector(".daymap");
+  if (!card) return;
+  const same = card.dataset.picked === String(index);
+  if (same) delete card.dataset.picked; else card.dataset.picked = index;
+  card.querySelectorAll("[data-daystop],[data-dm]").forEach(el => {
+    const on = !same && (el.dataset.daystop ?? el.dataset.dm) === String(index);
+    el.classList.toggle("is-on", on);
+    if (el.tagName === "BUTTON") el.setAttribute("aria-pressed", on);
+  });
+  if (!dmLive || !card.querySelector(".is-live")) return;
+  dmLive.markers.forEach((m, i) => { m.getElement()?.classList.toggle("is-selected", !same && i === +index); m.setZIndexOffset(!same && i === +index ? 1000 : -i); });
+  if (same) dmLive.fit(); else dmLive.map.flyTo(dmLive.markers[index].getLatLng(), Math.max(dmLive.map.getZoom(), 15), { duration: .6 });
+}
+
+// Same idea on the real map: pins a pin apart, and only the labels that fit.
+function dmDeclutter() {
+  if (!dmLive) return;
+  const { map, markers } = dmLive, size = map.getSize();
+  const at = markers.map(m => { const { x, y } = map.latLngToContainerPoint(m.getLatLng()); return [x, y]; });
+  const pins = dmSpread(at.map(p => [...p]), 30, [size.x, size.y]);
+  const boxes = [], hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const dots = pins.map(([x, y]) => ({ l: x - 14, r: x + 14, t: y - 14, b: y + 14 }));
+  markers.forEach((m, i) => {
+    const button = m.getElement()?.querySelector("button"), label = button?.querySelector("span");
+    if (!button) return;
+    button.style.translate = `${Math.round(pins[i][0] - at[i][0])}px ${Math.round(pins[i][1] - at[i][1])}px`;
+    const w = label.offsetWidth || 90, h = label.offsetHeight || 22, [x, y] = pins[i];
+    let side = "";
+    for (const [name, l] of [["right", x + 17], ["left", x - 17 - w]]) {
+      const box = { l, r: l + w, t: y - h / 2, b: y + h / 2 };
+      if (box.l < 0 || box.r > size.x || dots.some((d, j) => j !== i && hit(box, d)) || boxes.some(b => hit(box, b))) continue;
+      boxes.push(box); side = name; break;
+    }
+    label.dataset.side = side || "none";
+  });
+}
+
 // ---- metro.js
 
 
@@ -5956,6 +6258,7 @@ function taxCardFor(view, date, esc) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
@@ -6011,17 +6314,36 @@ function onMap(place) {
 }
 
 
-// Postcard photos, one per stop, from Wikimedia Commons (1920 px). The postcard crossfades through them.
+// Postcard photos from Wikimedia Commons (1920 px), mostly Featured and Quality pictures, three per stop.
+// Before the trip the postcard crossfades through every stop; during the trip it shows the stop you're in that day.
+// [file path on upload.wikimedia.org, what it shows, author, licence]; the file page is linked from the credit.
 const COMMONS = path => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/1920px-${path.split("/").pop()}`;
 const CITY_PHOTOS = {
-  tokyo: ["6/6d/Tokyo_Tower%2C_Minato_City.jpg", "Tokyo Tower", "David Kernan", "CC BY 4.0", "Tokyo_Tower,_Minato_City.jpg"],
-  fuji: ["5/53/Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg", "Chureito Pagoda and Mount Fuji", "Stjepko Krehula", "CC BY 4.0", "Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg"],
-  hakone: ["b/bb/A_view_of_Lake_Ashi_with_Peace_Torii_gate%2C_Hakone%2C_Japan1.jpg", "Lake Ashi and the Peace Torii", "Joli Rumi", "CC BY-SA 4.0", "A_view_of_Lake_Ashi_with_Peace_Torii_gate,_Hakone,_Japan1.jpg"],
-  kyoto: ["e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg", "Yasaka Pagoda at dawn", "Basile Morin", "CC BY-SA 4.0", "Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_(Hokan-ji_Temple),_Kyoto,_Japan.jpg"],
-  osaka: ["9/90/Glico_Man_sign%2C_Dotonbori.JPG", "Dotonbori", "Schellack", "CC BY-SA 3.0", "Glico_Man_sign,_Dotonbori.JPG"],
-  kobe: ["c/ca/Meriken_Park_at_night.jpg", "Meriken Park and Port Tower", "Kakidai", "CC BY-SA 4.0", "Meriken_Park_at_night.jpg"],
-  shanghai: ["8/83/Bund_at_night_Shanghai.jpg", "The Bund at night", "Ernest Jourdier", "CC BY 4.0", "Bund_at_night_Shanghai.jpg"],
-  beijing: ["9/9a/Temple_of_Heaven%2C_Beijing_-_February_2024.jpg", "Temple of Heaven", "Lloyd Tudor", "CC BY-SA 4.0", "Temple_of_Heaven,_Beijing_-_February_2024.jpg"],
+  tokyo: [["6/6d/Tokyo_Tower%2C_Minato_City.jpg", "Tokyo Tower", "David Kernan", "CC BY 4.0"],
+    ["6/62/Asahi_Breweries_headquarters_building_with_the_Asahi_Flame_and_Skytree_at_blue_hour_with_full_moon%2C_Sumida-ku%2C_Tokyo%2C_Japan.jpg", "Skytree at blue hour", "Basile Morin", "CC BY-SA 4.0"],
+    ["9/92/Kabukicho_red_gate_and_colorful_neon_street_signs_at_night%2C_Shinjuku%2C_Tokyo%2C_Japan.jpg", "Kabukicho at night", "Basile Morin", "CC BY-SA 4.0"]],
+  fuji: [["5/53/Chureito_Pagoda_and_Mount_Fuji_2023-03-07.jpg", "Chureito Pagoda and Mount Fuji", "Stjepko Krehula", "CC BY 4.0"],
+    ["6/66/Mount_Fuji_at_sunset%2C_March_2025.jpg", "Mount Fuji at sunset", "Romain Guy", "CC0"],
+    ["a/a2/View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg", "Fuji from Arakurayama Sengen Park", "Ximonic (Simo Räsänen)", "CC BY-SA 4.0"]],
+  hakone: [["b/bb/A_view_of_Lake_Ashi_with_Peace_Torii_gate%2C_Hakone%2C_Japan1.jpg", "Lake Ashi and the Peace Torii", "Joli Rumi", "CC BY-SA 4.0"],
+    ["d/d7/Lake_Ashi_%26_Mt_Fuji_%26_Hakone_Shrine.jpg", "Lake Ashi, Fuji and Hakone Shrine", "Charlie fong", "CC BY-SA 4.0"],
+    ["1/1d/Mount_Fuji_from_Lake_Ashi_20211202-2.jpg", "Mount Fuji from Lake Ashi", "Suicasmo", "CC BY-SA 4.0"]],
+  kyoto: [["e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg", "Yasaka Pagoda at dawn", "Basile Morin", "CC BY-SA 4.0"],
+    ["d/de/Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day%2C_Kyoto%2C_Japan.jpg", "Kinkaku-ji", "Basile Morin", "CC BY-SA 4.0"],
+    ["8/83/Kiyomizu-dera%2C_Kyoto%2C_November_2016_-01.jpg", "Kiyomizu-dera", "Martin Falbisoner", "CC BY-SA 4.0"],
+    ["6/6c/Togetsu-ky%C5%8D_bridge_at_golden_hour%2C_Kyoto%2C_Japan.jpg", "Togetsu-kyo at golden hour", "Basile Morin", "CC BY-SA 4.0"]],
+  osaka: [["4/47/Dotonbori%2C_Osaka%2C_at_night%2C_November_2016.jpg", "Dotonbori at night", "Martin Falbisoner", "CC BY-SA 4.0"],
+    ["b/b9/Osaka_Castle_Outer_Moat_and_Osaka_Business_Park%2C_November_2016.jpg", "Osaka Castle", "Martin Falbisoner", "CC BY-SA 4.0"],
+    ["9/90/Glico_Man_sign%2C_Dotonbori.JPG", "Dotonbori", "Schellack", "CC BY-SA 3.0"]],
+  kobe: [["1/1c/Kobe_Port_Tower_and_Maritime_Museum%2C_November_2016.jpg", "Port Tower and Maritime Museum", "Martin Falbisoner", "CC BY-SA 4.0"],
+    ["c/ca/Meriken_Park_at_night.jpg", "Meriken Park and Port Tower", "Kakidai", "CC BY-SA 4.0"],
+    ["5/54/Night_view_of_Rokk%C5%8D_Island_and_Higashinada-ku%2C_Kobe%2C_Japan.jpg", "Kobe from Mount Rokko", "Laitr Keiows", "CC BY-SA 3.0"]],
+  shanghai: [["8/8c/Lujiazui_skyline_across_the_Huangpu_River_at_night_Shanghai_dllu.jpg", "Lujiazui across the Huangpu", "Daniel Lu", "CC BY-SA 4.0"],
+    ["d/df/Pudong_Shanghai_November_2017_panorama.jpg", "Pudong skyline", "King of Hearts", "CC BY-SA 4.0"],
+    ["8/83/Bund_at_night_Shanghai.jpg", "The Bund at night", "Ernest Jourdier", "CC BY 4.0"]],
+  beijing: [["e/ef/The_Forbidden_City_-_View_from_Coal_Hill.jpg", "Forbidden City from Jingshan", "Pixelflake", "CC BY-SA 3.0"],
+    ["9/9a/Temple_of_Heaven%2C_Beijing_-_February_2024.jpg", "Temple of Heaven", "Lloyd Tudor", "CC BY-SA 4.0"],
+    ["1/19/Beijing_forbidden_city_Belvedere_of_Embodying_Benevolence-20071018-RM-142403.jpg", "Forbidden City", "Ermell", "CC BY-SA 4.0"]],
 };
 // A day's first timed activities, one per line with the time in its own column (Day 1 and Tomorrow widgets).
 function daySteps(activities, count = 3) {
@@ -6029,15 +6351,16 @@ function daySteps(activities, count = 3) {
   return timed.length ? `<ol class="w-steps">${timed.map(a => `<li><b>${esc(a.time)}</b><span>${esc(splitRoute(a.title)[0].split(/[.(,]/)[0].trim())}</span></li>`).join("")}</ol>` : "";
 }
 function heroSlides(view) {
-  const stops = [...view.data.trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from))).filter(p => CITY_PHOTOS[p.id] && countryOf(p) === "JP");
-  const here = stops.indexOf(placeOn(stops, view.date));
-  // Japan stops only, in trip order from Tokyo; on the trip, start with where you are.
-  const start = Math.max(0, here);
-  const order = [...stops.slice(start), ...stops.slice(0, start)];
-  if (!order.length) return "";
-  return `<div class="hero-slides" aria-hidden="true">${order.map((p, i) => `<img class="hero-slide${i ? "" : " is-on"}" src="${COMMONS(CITY_PHOTOS[p.id][0])}" alt="" ${i ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'} decoding="async">`).join("")}</div>
-    <div class="hero-credits">${order.map((p, i) => { const [, what, who, licence, file] = CITY_PHOTOS[p.id];
-      return `<a class="hero-credit${i ? "" : " is-on"}" href="https://commons.wikimedia.org/wiki/File:${encodeURI(file)}" target="_blank" rel="noopener noreferrer">${icon("pin")}<b>${esc(p.name)}${p.jp ? ` <span lang="${hanLang(p)}">${esc(p.jp)}</span>` : ""}</b><span class="hc-what">· ${esc(what)} · ${esc(who)}, ${licence}</span></a>`; }).join("")}</div>`;
+  const stops = [...view.data.trip.destinations].sort((a, b) => String(a.from).localeCompare(String(b.from))).filter(p => CITY_PHOTOS[p.id]);
+  // During the trip: the stop you're in today, all its photos. Before and after: one photo per Japan stop, from Tokyo.
+  const here = view.phase === "live" && (view.here?.date === view.date && CITY_PHOTOS[view.here.place?.id] ? view.here.place : placeOn(stops, view.date));
+  const slides = here ? CITY_PHOTOS[here.id].map(photo => [here, photo])
+    : stops.filter(p => countryOf(p) === "JP").map(p => [p, CITY_PHOTOS[p.id][0]]);
+  if (!slides.length) return "";
+  const page = path => `https://commons.wikimedia.org/wiki/File:${path.split("/").pop()}`;
+  return `<div class="hero-slides" aria-hidden="true">${slides.map(([, [path]], i) => `<img class="hero-slide${i ? "" : " is-on"}" src="${COMMONS(path)}" alt="" ${i ? 'loading="lazy" fetchpriority="low"' : 'fetchpriority="high"'} decoding="async">`).join("")}</div>
+    <div class="hero-credits">${slides.map(([p, [path, what, who, licence]], i) =>
+      `<a class="hero-credit${i ? "" : " is-on"}" href="${page(path)}" target="_blank" rel="noopener noreferrer">${icon("pin")}<b>${esc(p.name)}${p.jp ? ` <span lang="${hanLang(p)}">${esc(p.jp)}</span>` : ""}</b><span class="hc-what">· ${esc(what)} · ${esc(who)}, ${licence}</span></a>`).join("")}</div>`;
 }
 
 function journeyAtlas(view) {
@@ -6302,7 +6625,7 @@ function liveDashboard(view) {
         <span class="wv">${dayIndex + 1}<small> / ${data.days.length} days</small></span>
         <span class="days">${data.days.map(d => `<i class="${d.date < date ? "past" : d.date === date ? "today" : ""}"></i>`).join("")}</span>
         <span class="ws">${data.days.length - dayIndex - 1} days to go</span></a>
-      ${atlasWidget(view)}
+      ${todayMapWidget(view)}
       ${next ? `<a class="widget glass wide" href="#${dayPath(next.date)}">
         <span class="wl">${gi("calendar", 4, "sm")}Tomorrow · ${niceDate(next.date, { weekday: "short", day: "numeric", month: "short" })}</span>
         <span class="w-title">${esc(next.place)}${next.jp ? ` <span lang="${hanLang(placeOn(trip.destinations, next.date))}">${esc(next.jp)}</span>` : ""}</span>
@@ -6332,8 +6655,8 @@ function syncLine(view) {
 }
 
 
-// Home layout: Postcard (hero + countdown) or Widgets. Auto = Postcard before and after the trip, Widgets during it.
-const homeLayout = view => ["postcard", "widgets"].includes(view.homeMode) ? view.homeMode : view.phase === "live" ? "widgets" : "postcard";
+// Home layout: Postcard (hero + countdown) or Widgets. Auto = Postcard, before, during and after the trip (v1.59.0).
+const homeLayout = view => ["postcard", "widgets"].includes(view.homeMode) ? view.homeMode : "postcard";
 const homeSwitch = mode => `<div class="home-switch" role="group" aria-label="Home layout">${[["postcard", "Postcard"], ["widgets", "Widgets"]]
   .map(([key, label]) => `<button type="button" data-home-mode="${key}" aria-pressed="${key === mode}">${label}</button>`).join("")}</div>`;
 
@@ -6389,6 +6712,9 @@ function bookingsWidget(view) {
     ${upcoming ? `<span class="w-next"><small>Next · ${esc(niceDate(upcoming.date, { day: "numeric", month: "short" }))}</small>${esc(upcoming.title)}</span>` : `<span class="ws">${nights ? `${nights} nights covered` : "Bars = days with a booking"}</span>`}</a>`;
 }
 const atlasWidget = view => `<div class="widget glass wide atlas-w">${journeyAtlas(view)}</div>`;
+// During the trip, home shows today's own route instead of the whole-trip atlas.
+const todayRoute = view => dayMapCard(activeActivities(view.day, view.data.contingencies, view.demoPlan, view.plan).scheduledDay, "Today’s route");
+const todayMapWidget = view => { const card = todayRoute(view); return card ? `<div class="widget glass wide atlas-w">${card}</div>` : atlasWidget(view); };
 
 // Before the trip: the same widget dashboard, pointed at departure.
 function preDashboard(view) {
@@ -6485,7 +6811,7 @@ function overview(view) {
   const updatesHtml = phase === "post" ? "" : `<div class="widgets">${updatesWidget(view, true)}</div>`;
   const dailyBudget = 0, doneCount = 0;
   const headline = phase === "pre" ? "Japan <em>awaits.</em>" : phase === "post" ? "Until <em>next time.</em>"
-    : returnTransit || japanDeparture ? "On the way <em>home.</em>" : outbound ? "On the way <em>to Japan.</em>" : "Good day, <em>Japan.</em>";
+    : returnTransit || japanDeparture ? "On the way <em>home.</em>" : outbound ? "On the way <em>to Japan.</em>" : `Good day, <em${String(stay?.name ?? "").length > 8 ? ' class="is-long"' : ""}>${esc(stay?.name ?? "Japan")}.</em>`;
   const heroDetail = phase === "live" ? esc(day.place) : trip.destinations.filter(place => countryOf(place) === "JP").map(place => esc(place.name)).join(" · ");
   const leadLabel = phase === "pre" ? "First departure" : phase === "post" ? "Trip spending" : nextItem >= 0 ? "Next activity" : "On today’s plan";
   const leadTitle = phase === "pre" ? nextBooking?.title ?? day.place
@@ -6509,13 +6835,13 @@ function overview(view) {
   return `<div class="overview-mast"><span class="date-label">${dateLong(date)}${preview ? " · Phase preview" : ""}</span>
     <span class="mast-right">${badge(phaseLabel, "phase-badge")}</span></div>
     <div class="overview-tools" aria-label="Trip actions">
-      ${phase === "live" ? navButton(planRoute, "Today’s plan", "calendar") : ""}
+      ${phase === "live" ? navButton(planRoute, "Today", "calendar") : ""}
       ${phase === "post" ? navButton("wallet", "Settle expenses", "wallet") : navButton(dayRoute("bookings", day.date), "Bookings", "ticket")}
       ${phase === "post" ? navButton("journal", "Journal", "book") : phase === "pre" ? navButton("tasks", "Checklist", "check") : stay ? navButton(recordRoute("weather", stay.id), "Weather", "sun") : ""}
-      ${(demo || view.expenseEnabled) && phase === "live" ? composeButton("expense", "Log expense") : ""}
+      ${(demo || view.expenseEnabled) && phase === "live" ? composeButton("expense", "Expense") : ""}
     </div>
     ${`<div class="feature-grid" data-phase="${phase}"><section class="hero">
-      <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em>/g, "")}">${headline}</h1>
+      <div class="hero-content"><p class="hero-kicker">${tripLabel} · ${japanDays} days in Japan</p><h1 aria-label="Trip overview, ${headline.replace(/<\/?em[^>]*>/g, "")}">${headline}</h1>
       <p class="hero-destinations">${heroDetail}</p>${phase === "pre" ? navButton(planRoute, "Open itinerary", "calendar") : ""}</div>
       ${heroSlides(view)}
     </section>
@@ -6533,7 +6859,7 @@ function overview(view) {
         : metric("tasks", "check", "Trip checklist", `${pending} open`, pending ? "View planning tasks" : "Checklist complete")}
     </div>
     <div class="main-grid overview-grid"><div class="grid-side">${schedule}</div>
-      <div class="grid-side">${journeyAtlas(view)}${wallet}</div></div>
+      <div class="grid-side">${phase === "live" && todayRoute(view) || journeyAtlas(view)}${wallet}</div></div>
     ${syncLine(view)}${phase === "post" ? "" : homeSwitch("postcard")}`;
 }
 
@@ -6637,7 +6963,7 @@ function itinerary(view) {
     </div><div class="grid-side">
       ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${metroCity && day.move ? `<button type="button" class="mm-move" data-metro="${metroCity}" data-metro-day="${day.date}" aria-label="${esc(day.move)}, open the metro map">${esc(day.move)}${icon("map")}</button>` : esc(day.move) || "—"}</dd>
       <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, pair ? "Timetable" : "Visitor guide"))}
-      ${destination ? journeyAtlas(view) : ""}</div></div>`;
+      ${dayMapCard(day)}</div></div>`;
 }
 
 function record(row, add = "", type = "", kind) {
@@ -7454,6 +7780,7 @@ async function updatePhoneWeather(destinations) {
 
 
 
+
 const main = document.querySelector("#main");
 const sync = document.querySelector("#sync");
 const phaseSelect = document.querySelector("#phase");
@@ -8002,6 +8329,7 @@ function render(keepFocus = false) {
   fitRides();
   (main.querySelector("#more-settings") ?? sidebar).append(settings);
   mountAtlas(view);
+  mountDayMap(main);
   showHeroSlide();
   document.title = `${routes.find(([key]) => key === view.route)[1]} · Japan OS`;
   previousRoute = view.route;
@@ -8330,6 +8658,10 @@ main.addEventListener("click", event => {
   }
   if (button.dataset.jump) {
     jumpTo(document.getElementById(button.dataset.jump));
+    return;
+  }
+  if (button.dataset.daystop !== undefined) {
+    pickDayStop(main, button.dataset.daystop);
     return;
   }
   if (button.dataset.atlas) {
@@ -9102,7 +9434,7 @@ if (!demo && window.__OFFLINE_SW__ && "serviceWorker" in navigator) {
     .then(() => navigator.serviceWorker.ready).then(prepareBriefNotifications).catch(() => {});
 }
 // The map library loads without blocking the page (index.html), so draw the route map once it is here.
-addEventListener("leaflet-ready", () => { if (data && main.querySelector(".atlas-map:not(.is-live)")) mountAtlas(viewState()); });
+addEventListener("leaflet-ready", () => { if (data && main.querySelector(".atlas-map:not(.is-live)")) mountAtlas(viewState()); if (data) mountDayMap(main); });
 // A new release was cached in the background (sw.js): switch to it while the app is out of sight, not under the user.
 navigator.serviceWorker?.addEventListener("message", event => {
   if (event.data?.type !== "japan-os-updated") return;
