@@ -45,6 +45,23 @@ function fromNetwork(request, key, name = CACHE) {
   });
 }
 
+// Each open checks for a new release. The page is about 240 KB over the network, so first ask for version.txt (a few
+// bytes: the page's SHA-256, written by build_webapp.py) and fetch the page only when it differs from the copy here.
+// That keeps the phone's connection free for the trip data and pictures when the app opens.
+async function pageChanged(key) {
+  try {
+    if (!self.crypto?.subtle) return true;
+    const version = new URL("version.txt", key); version.searchParams.set("fresh", Date.now());
+    const [answer, kept] = await Promise.all([fetch(version.href, { cache: "no-store", credentials: "same-origin" }),
+      caches.open(CACHE).then(cache => cache.match(key))]);
+    if (!answer.ok || !kept) return true;
+    const wanted = (await answer.text()).trim();
+    const hash = [...new Uint8Array(await self.crypto.subtle.digest("SHA-256", await kept.arrayBuffer()))]
+      .map(byte => byte.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    return !/^[0-9a-f]{16}$/.test(wanted) || wanted !== hash;
+  } catch { return true; }
+}
+
 // Fetch the page in the background; if it changed, keep it and tell the open app that a new release is ready.
 async function refreshPage(key) {
   // GitHub Pages' CDN keeps a page up to 10 minutes; a unique query asks it for the newest copy. Stored under the plain key.
@@ -88,7 +105,7 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(caches.match(key).then(hit => {
       if (!hit) return fromNetwork(request, key).catch(() => Response.error());
-      event.waitUntil(refreshPage(key).catch(() => {}));
+      event.waitUntil(pageChanged(key).then(changed => changed && refreshPage(key)).catch(() => {}));
       return hit;
     }));
     return;

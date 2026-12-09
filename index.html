@@ -1882,6 +1882,12 @@ div.pl-pass { cursor: default; } .pl-cover { position: absolute; inset: 0; z-ind
 .ps-tips li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; line-height: 1.45; } .ps-tips svg { width: 19px; height: 19px; margin-top: 2px; color: var(--accent); } .ps-tips b { display: block; font-size: .8rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
 .ps-learn { margin: 18px 0 8px; font-size: .8rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
 .ps-creators { display: flex; flex-wrap: wrap; gap: 8px; } .ps-creators a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 16px; border-radius: 22px; color: var(--color-ink); background: var(--pl-card); font-size: .95rem; text-decoration: none; } .ps-creators svg { width: 16px; height: 16px; color: var(--color-muted); }
+/* Press feedback (v1.56.0): cards and big buttons dip the moment a finger lands, before the screen changes.
+   iPhone only shows :active when the page listens for touches, which app.js does. */
+:is(.pl-pass, .pl-bed, .pl-main, .pl-second, .pl-also button, .wa-add, .wa-bsave, .more-grid a, .ps-list button) { transition: transform 160ms cubic-bezier(.2, .8, .2, 1.2); }
+:is(.pl-pass, .pl-bed):active { transform: scale(.98); }
+:is(.pl-main, .pl-second, .pl-also button, .wa-add, .wa-bsave):active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { :is(.pl-pass, .pl-bed, .pl-main, .pl-second, .pl-also button, .wa-add, .wa-bsave):active { transform: none; } }
 
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
@@ -2189,7 +2195,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.55.1"; window.__RELEASE_NOTES__ = [{"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.56.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2267,12 +2273,27 @@ const staleMs = 5 * 60_000;
 const dayMs = 86_400_000;
 const offset = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / dayMs);
 const sum = (rows, value) => rows.reduce((total, row) => total + value(row), 0);
-const money = (amount, currency = "SGD") => new Intl.NumberFormat("en-SG", {
+// Making an Intl formatter is slow (about 1 ms each on a phone) and a screen formats hundreds of dates and amounts, so
+// each formatter is made once and kept.
+const formatters = new Map();
+function dateFormat(locale, options) {
+  const key = locale + JSON.stringify(options);
+  let format = formatters.get(key);
+  if (!format) formatters.set(key, format = new Intl.DateTimeFormat(locale, options));
+  return format;
+}
+function numberFormat(locale, options) {
+  const key = "n" + locale + JSON.stringify(options);
+  let format = formatters.get(key);
+  if (!format) formatters.set(key, format = new Intl.NumberFormat(locale, options));
+  return format;
+}
+const money = (amount, currency = "SGD") => numberFormat("en-SG", {
   style: "currency", currency, currencyDisplay: currency === "CNY" ? "symbol" : "narrowSymbol",
 }).format(amount).replace(/^(-?)\$/, "$1S$$");
 
 function localDate(timezone, now = new Date()) {
-  const parts = new Intl.DateTimeFormat("en", {
+  const parts = dateFormat("en", {
     timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
   }).formatToParts(now);
   return ["year", "month", "day"].map(type => parts.find(part => part.type === type).value).join("-");
@@ -2558,7 +2579,7 @@ const COUNTRIES = {
   CN: { tz: "Asia/Shanghai", zone: "CST", currency: "CNY", symbol: "CN¥", word: "中国" },
 };
 const countryOf = place => COUNTRIES[place?.country] ? place.country : "JP";
-const clockIn = (tz, now) => new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+const clockIn = (tz, now) => dateFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
 
 // The landing time written in a move day's plan: "…, landing 13:40" or a "Land at …" row. Local time of arrival.
 function landingTime(day) {
@@ -3407,7 +3428,7 @@ function deskNow(view) {
 
 /* ---------- Slash commands: quick answers from the trip data on this phone ---------- */
 const deskDate = date => Number.isNaN(Date.parse(date + "T12:00:00Z")) ? String(date ?? "")
-  : new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+  : dateFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 const deskAddDays = (date, n) => new Date(Date.parse(date + "T12:00:00Z") + n * 86_400_000).toISOString().slice(0, 10);
 const deskDays = view => (view.data.days ?? []).map(day => activeActivities(day, view.data.contingencies ?? []).scheduledDay);
 const deskClean = text => String(text ?? "").replace(/\s+/g, " ").trim();
@@ -3729,11 +3750,11 @@ async function deskListChanges(text) {
 }
 
 /* ---------- Drawing ---------- */
-const deskClock = at => at ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at) : "";
+const deskClock = at => at ? dateFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at) : "";
 function deskWhen(at) {
   if (!at) return "";
   const date = new Date(at), days = Math.round((new Date(new Date().toDateString()) - new Date(date.toDateString())) / 86_400_000);
-  return days === 0 ? deskClock(at) : days === 1 ? "Yesterday" : new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(date);
+  return days === 0 ? deskClock(at) : days === 1 ? "Yesterday" : dateFormat("en-GB", { day: "numeric", month: "short" }).format(date);
 }
 
 function deskStart(view) {
@@ -4192,7 +4213,7 @@ function ticketCard(ticket, { view, collection = false, extra = "" } = {}) {
   const used = view && (row.date < view.date || (row.date === view.date && arr < view.time));
   const open = openTickets.has(row.id);
   const japan = kind !== "plane" || /^(NRT|HND|KIX|ITM)$/.test(from.jp);
-  const jaDate = new Intl.DateTimeFormat(japan ? "ja-JP" : "zh-CN", { month: "long", day: "numeric", weekday: "short", timeZone: "UTC" }).format(new Date(row.date + "T12:00:00Z"));
+  const jaDate = dateFormat(japan ? "ja-JP" : "zh-CN", { month: "long", day: "numeric", weekday: "short", timeZone: "UTC" }).format(new Date(row.date + "T12:00:00Z"));
   const long = Math.max(3, from.jp.length, to.jp.length), ride = clockMinutes(arr) - clockMinutes(dep);
   const end = stop => `<span><b lang="ja">${esc(stop.jp)}</b><small>${esc(stop.name)}</small></span>`;
   const time = (value, word) => `<span>${esc(value)}<i lang="ja">${word}</i></span>`;
@@ -4885,6 +4906,7 @@ function sheetFor(button, view) {
 // ---- metro.js
 
 
+
 // Metro maps (B-33): our own subway maps for the trip's cities, drawn from OpenStreetMap data (© OpenStreetMap
 // contributors, ODbL) that tools/metro_osm.mjs turns into assets/metro/<city>.json. Official maps can't be bundled
 // (Tokyo Metro's terms need a usage agreement), so each map links to the operator's own map instead.
@@ -5084,7 +5106,7 @@ function metroLoad(city) {
   return metroCache.get(city);
 }
 const metroHtml = text => String(text ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-const metroDate = (date, options = { day: "numeric", month: "short" }) => new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+const metroDate = (date, options = { day: "numeric", month: "short" }) => dateFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 const metroCjk = text => /[぀-ヿ㐀-鿿]/.test(text ?? "");
 // The short mark in a line's bullet: Tokyo's G, M, JY; Shanghai's 1–18; Beijing's named lines by their initials.
 function metroMark(line) {
@@ -5504,7 +5526,7 @@ const esc = value => String(value ?? "").replace(/[&<>"']/g,
   char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 // The sheet is written by hand and by Muse. A date like "28 Dec" is shown as typed.
 const niceDate = (date, options = { day: "numeric", month: "short" }) => Number.isNaN(Date.parse(date + "T12:00:00Z")) ? String(date ?? "") :
-  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
+  dateFormat("en-GB", { ...options, timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 const dateLong = date => niceDate(date, { weekday: "long", day: "numeric", month: "long" });
 const link = (route, text) => `<a class="text-link" href="#${route}">${text}</a>`;
 const mapUrl = query => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -5861,7 +5883,7 @@ const EMERGENCY = {
 
 function syncLine(view) {
   if (view.demo) return `<p class="sync-line">Sample data</p>`;
-  const at = view.sync?.loadedAt ? new Intl.DateTimeFormat("en-GB", { timeZone: view.here?.tz, hour: "2-digit", minute: "2-digit" }).format(new Date(view.sync.loadedAt)) : "";
+  const at = view.sync?.loadedAt ? dateFormat("en-GB", { timeZone: view.here?.tz, hour: "2-digit", minute: "2-digit" }).format(new Date(view.sync.loadedAt)) : "";
   return `<p class="sync-line">${view.sync?.fresh ? "Live" : "Saved copy"}${at ? ` · fetched ${at} ${esc(view.here?.zone ?? "")}` : ""} · works offline
     <button type="button" class="text-button" data-refresh-now>Get latest</button></p>`;
 }
@@ -6379,13 +6401,15 @@ function walletBody(view, scope, toggle) {
         <div><b>${money(spentSgd(row))}</b>${row.mineOf ? `<span>your part of ${row.currency === "SGD" ? money(row.mineOf) : money(row.amount, row.currency)}</span>` : row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
     <p id="ledger-empty" ${rows.length ? "hidden" : ""}>No transactions match.</p></section>`;
 
-  // Expenses added with no signal, waiting on this phone (app.js sendOutbox). Not in the totals until they're sent.
-  const waiting = view.outbox?.length ? `<section class="wa-card wa-outbox" id="wallet-outbox"><div class="wa-head"><h2>Waiting to send · ${view.outbox.length}</h2>
-      <button type="button" class="text-button" data-outbox-send>Send now</button></div>
-    <p>Saved on this phone with no signal. They're sent by themselves when you're back online, and aren't in the totals yet.</p>
+  // Expenses on their way to the sheet (app.js sendOutbox): just added (Saving), or added with no signal (Waiting to
+  // send). Not in the totals until the sheet has them.
+  const saving = view.outbox?.length && navigator.onLine !== false && view.outbox.every(item => item.sentAt || (!item.error && !item.failed));
+  const waiting = view.outbox?.length ? `<section class="wa-card wa-outbox" id="wallet-outbox"><div class="wa-head"><h2>${saving ? "Saving" : "Waiting to send"} · ${view.outbox.length}</h2>
+      ${saving ? "" : '<button type="button" class="text-button" data-outbox-send>Send now</button>'}</div>
+    <p>${saving ? "On the way to the shared wallet. It joins the totals in a moment." : "Saved on this phone with no signal. They're sent by themselves when you're back online, and aren't in the totals yet."}</p>
     <ul>${view.outbox.map(item => `<li><div><b>${esc(item.payload.merchant)}</b><span>${niceDate(item.payload.date)} · ${esc(personName(item.payload.payer))} paid</span>
       ${item.error ? `<span class="wa-outbox-error">${esc(item.error)}</span>` : ""}
-      <button type="button" class="text-button" data-outbox-remove="${esc(item.requestId)}" aria-label="Remove unsent expense at ${esc(item.payload.merchant)}">Remove</button></div>
+      ${item.sentAt || saving ? "" : `<button type="button" class="text-button" data-outbox-remove="${esc(item.requestId)}" aria-label="Remove unsent expense at ${esc(item.payload.merchant)}">Remove</button>`}</div>
       <div><b>${money(item.payload.amount, item.payload.currency)}</b></div></li>`).join("")}</ul></section>` : "";
   const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
   return heading("Wallet", "") +
@@ -6418,8 +6442,8 @@ function weather(view) {
   const round = value => Number.isFinite(value) ? `${Math.round(value)}°` : "—";
   const tz = COUNTRIES[countryOf(place)]?.tz;
   const readingTime = weather?.observedAt && Number.isFinite(Date.parse(weather.observedAt))
-    ? new Intl.DateTimeFormat("en-GB", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(weather.observedAt)) : "";
-  const localTime = weather?.observedAt?.slice(11, 16) || (tz ? new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()) : view.time);
+    ? dateFormat("en-GB", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(weather.observedAt)) : "";
+  const localTime = weather?.observedAt?.slice(11, 16) || (tz ? dateFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()) : view.time);
   const night = nightAt(localTime);
   const status = !place ? "" : place === here ? (place.to > date ? `You're here · until ${niceDate(place.to)}` : "You're here · last day")
     : place.from > date ? `${dayRange(place)} · in ${offset(place.from, date)} day${offset(place.from, date) === 1 ? "" : "s"}` : `Visited ${dayRange(place)}`;
@@ -7022,30 +7046,45 @@ function queueExpense(requestId, payload) {
   if (!outbox.some(item => item.requestId === requestId)) outbox.push({ requestId, payload, queuedAt: Date.now(), error: "" });
   keepOutbox();
 }
+// Adding an expense with signal goes the same way (v1.56.0): the form closes at once and the expense shows as Saving
+// until the wallet has it. A saved one (sentAt) stays on the card until the next full refresh brings its row.
 async function sendOutbox() {
-  if (demo || outboxSending || !outbox.length || !navigator.onLine) return;
+  if (demo || outboxSending || !navigator.onLine) return;
   outboxSending = true;
   let sent = 0;
+  const tried = new Set();
   try {
-    for (const item of [...outbox]) {
+    // Expenses added while this runs join the same run.
+    for (let item; (item = outbox.find(row => !row.sentAt && !tried.has(row.requestId)));) {
+      tried.add(item.requestId);
       let result;
-      try { result = await appPost("addExpense", { ...item.payload, requestId: item.requestId }); } catch { break; }
+      try { result = await appPost("addExpense", { ...item.payload, requestId: item.requestId }); }
+      catch { item.failed = true; break; }
+      item.failed = false;
       if (result?.id) {
-        outbox = outbox.filter(other => other.requestId !== item.requestId);
+        item.sentAt = Date.now();
+        item.error = "";
         sent++;
       } else if (outboxErrors[result?.error]) item.error = outboxErrors[result.error];
-      else break; // busy or locked: try again later
+      else { item.failed = true; break; } // busy or locked: try again later
       keepOutbox();
     }
   } finally {
     outboxSending = false;
+    keepOutbox();
   }
-  // Redraw the Waiting to send card (not under someone typing to Tomo), then fetch the wallet with the new rows.
+  // Redraw the card (not under someone typing to Tomo), then fetch the wallet with the new rows.
   if (data && !document.activeElement?.matches?.(".desk :is(input, textarea)")) render(true);
   if (sent) {
-    announce(`${sent === 1 ? "1 expense" : `${sent} expenses`} sent to the shared wallet.`);
+    announce(sent === 1 ? "Saved to the shared wallet." : `${sent} expenses saved to the shared wallet.`);
     void refresh(true);
   }
+}
+// Saved expenses leave the card once a refresh that started after the save has finished (its feed has the rows).
+function pruneOutbox(startedAt) {
+  const before = outbox.length;
+  outbox = outbox.filter(item => !(item.sentAt && (item.sentAt <= startedAt || Date.now() - item.sentAt > 180_000)));
+  if (outbox.length !== before) keepOutbox();
 }
 
 async function prepareBriefNotifications() {
@@ -7285,7 +7324,7 @@ function renderSync() {
   if (refreshText) refreshText.textContent = loading ? "Getting latest…" : "Get latest";
   sync.dataset.tone = error ? "warn" : "";
   const here = data && whereNow(data.trip, plannedDays(data));
-  const time = data && new Intl.DateTimeFormat("en-GB", {
+  const time = data && dateFormat("en-GB", {
     timeZone: here.tz, hour: "2-digit", minute: "2-digit",
   }).format(new Date(loadedAt));
   sync.title = `${status} · ${loading ? "Refreshing…" : error ? "Refresh failed" : demo ? "Sample data" : `Fetched ${time} ${here.zone}`}`;
@@ -7324,7 +7363,7 @@ function viewState() {
   const today = here.date;
   const preview = demo ? phaseSelect.value : "auto";
   const phase = preview === "auto" ? tripPhase(data.trip, today) : preview;
-  const time = preview === "live" ? "08:00" : new Intl.DateTimeFormat("en-GB", { timeZone: here.tz,
+  const time = preview === "live" ? "08:00" : dateFormat("en-GB", { timeZone: here.tz,
     hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
   const previewLive = data.days[Math.min(3, data.days.length - 1)].date;
   const date = preview === "live" ? previewLive : preview === "pre" && tripPhase(data.trip, today) !== "pre"
@@ -7593,6 +7632,7 @@ async function refresh(force) {
   // A save during a refresh needs another one, or the wallet shows the old list until the next poll.
   if (loading) { refreshAgain ||= force === true; return; }
   loading = true;
+  const startedAt = Date.now();
   renderSync();
   let shouldRender = !data;
   try {
@@ -7605,6 +7645,9 @@ async function refresh(force) {
       ((previousRoute === "overview" || previousRoute === "itinerary") && viewState().phase === "live" && overviewTime !== viewState().time);
     data = next;
     pruneTaskEdits();
+    const waiting = outbox.length;
+    pruneOutbox(startedAt);
+    if (outbox.length !== waiting) shouldRender = true;
     loadedAt = Date.now();
     error = false;
     lockedOut = false;
@@ -8287,6 +8330,17 @@ entryDialog.addEventListener("submit", async event => {
         render(true);
       };
       if (adding && !navigator.onLine) { queueHere(); return; }
+      // Adding with signal: close the form at once and save in the background (sendOutbox). The request ID makes a
+      // retry safe, and the wallet shows it as Saving until the sheet has it.
+      if (adding) {
+        queueExpense(form.dataset.requestId, payload);
+        delete form.dataset.requestId;
+        entryDialog.close();
+        announce("Saving to the shared wallet…");
+        render(true);
+        void sendOutbox();
+        return;
+      }
       expenseSaving = true;
       const fields = Array.from(form.querySelectorAll("input, select, button"));
       fields.forEach(field => { field.disabled = true; });
@@ -8386,7 +8440,7 @@ setNotesButton();
 const colourStyle = document.head.appendChild(document.createElement("style"));
 const colourSheet = document.querySelector("#colour-sheet"), colourButton = document.querySelector("#colours");
 function setColours() {
-  const time = data ? viewState().time : new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  const time = data ? viewState().time : dateFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   const choice = get("japan-os-colours") ?? "sky", palette = paletteFor(choice, time);
   const theme = get("japan-os-tone") ?? (isNight(palette) ? "dark" : "light");
   if (colourStyle.dataset.now === palette[0] + theme + choice) return;
@@ -8533,6 +8587,26 @@ phaseSelect.addEventListener("change", () => {
   render(true);
 });
 refreshButton.innerHTML = `${icon("refresh")}<span class="refresh-text">Get latest</span>`;
+// iPhone shows a button's pressed look (:active) only when the page listens for touches. This empty listener turns
+// the pressed look on everywhere, so a tap shows at once, before the next screen is drawn.
+document.addEventListener("touchstart", () => {}, { passive: true });
+// The 3D pictures (vehicles, hotels, places): after the first screen, fetch and decode each one in turn, quietly, so a
+// card on another day or tab paints with its picture at once instead of popping in later. On the very first open
+// this also gets them while the trip data is still loading. Holding the decoded pictures here keeps them in memory.
+const warmArt = [];
+function warmUpArt() {
+  const files = [...(window.__ART__ || [])];
+  const next = () => {
+    const file = files.shift();
+    if (!file) return;
+    const picture = new Image();
+    picture.decoding = "async";
+    picture.src = file;
+    warmArt.push(picture);
+    (picture.decode ? picture.decode() : Promise.resolve()).catch(() => {}).then(() => setTimeout(next, 20));
+  };
+  setTimeout(next, data ? 800 : 0);
+}
 // Get latest also asks the service worker for a new release; if one is there, the app switches to it at once.
 refreshButton.addEventListener("click", getLatest);
 // Tomo saved or undid a plan change (desk.js): read the sheet now, past the script's 60 s copy.
@@ -8566,6 +8640,7 @@ if (appVersion) set("japan-os-version-ran", appVersion);
 restoreSnapshot();
 if (data) render();
 refresh();
+warmUpArt();
 
 </script>
 </head>
