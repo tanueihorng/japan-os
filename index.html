@@ -1889,6 +1889,104 @@ div.pl-pass { cursor: default; } .pl-cover { position: absolute; inset: 0; z-ind
 :is(.pl-main, .pl-second, .pl-also button, .wa-add, .wa-bsave):active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) { :is(.pl-pass, .pl-bed, .pl-main, .pl-second, .pl-also button, .wa-add, .wa-bsave):active { transform: none; } }
 
+/* Sun and twilight (sun.js): the day cover pill, the timeline marks, the Weather card and the sheet.
+   One colour per kind of light, calm and bright: plum night, violet and lavender twilight, periwinkle blue hour,
+   amber golden hour, pale sky by day. */
+:root { --sun-night: oklch(47% .1 318); --sun-astro: oklch(58% .12 305); --sun-nautical: oklch(68% .11 290); --sun-blue: oklch(74% .11 258);
+  --sun-golden: oklch(84% .13 72); --sun-day: oklch(94% .04 215); --sun-rise: oklch(72% .16 50); --sun-set: oklch(66% .17 30); }
+.sun-pill { display: inline-flex; align-items: center; gap: 4px; margin: 10px 0 0; padding: 5px 11px 5px 8px; border: 0; border-radius: 999px; cursor: pointer;
+  background: linear-gradient(90deg, color-mix(in oklch, var(--sun-golden) 42%, transparent), color-mix(in oklch, var(--sun-astro) 26%, transparent));
+  color: var(--color-ink); font: 650 .86rem/1 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sun-pill svg { width: 17px; height: 17px; }
+.sun-pill svg:first-child { color: var(--sun-rise); } .sun-pill svg:nth-of-type(2) { color: var(--sun-set); }
+.sun-pill > i { width: 14px; height: 1.5px; margin: 0 3px; border-radius: 1px; background: currentColor; opacity: .35; }
+.day-cover .day-place:has(.sun-pill) { flex-wrap: wrap; row-gap: 8px; } .day-cover .day-place .sun-pill { margin: 0 0 0 4px; }
+
+.pl-stop.pl-sun { min-height: 52px; }
+.pl-sun > button { padding: 8px 0; }
+.pl-sun b { font-size: .95rem; font-weight: 650; }
+.pl-sun > button span { font-size: .82rem !important; }
+.pl-sun time { font-weight: 600 !important; }
+.pl-sun.is-rise time, .pl-sun.is-rise b { color: oklch(56% .15 50); }
+.pl-sun.is-set time, .pl-sun.is-set b { color: oklch(54% .15 28); }
+.pl-sun > .pl-node svg { color: #fff !important; }
+.pl-sun.is-rise > .pl-node svg { background: linear-gradient(180deg, var(--sun-golden), var(--sun-rise)) !important; }
+.pl-sun.is-set > .pl-node svg { background: linear-gradient(180deg, var(--sun-set), var(--sun-astro)) !important; }
+
+.sun-days { display: flex; gap: 6px; margin: 2px 0 10px; overflow-x: auto; scrollbar-width: none; }
+.sun-days a { flex: 0 0 auto; padding: 5px 11px; border-radius: 999px; font-size: .78rem; font-weight: 650; color: var(--color-muted); text-decoration: none;
+  background: color-mix(in oklch, var(--color-ink) 6%, transparent); }
+.sun-days a[aria-current] { color: oklch(30% .06 50); background: color-mix(in oklch, var(--sun-golden) 70%, transparent); }
+
+/* Hero: dawn sky, the sun's arc over soft hills, big sunrise and sunset */
+.sun-hero { position: relative; isolation: isolate; height: 196px; margin: 4px 0 0; border-radius: 24px; overflow: hidden; color: oklch(28% .06 320);
+  background: linear-gradient(180deg, oklch(80% .075 285) 0%, oklch(86% .075 330) 38%, oklch(91% .085 55) 72%, oklch(94% .09 85) 100%); }
+.sun-hero svg { position: absolute; inset: auto 0 0; z-index: -1; width: 100%; height: 168px; }
+.sun-arc { fill: none; stroke: rgb(255 255 255 / .8); stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
+.sun-trail { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.sun-disc { fill: oklch(93% .14 88); stroke: #fff; stroke-width: 2.5; }
+.sun-hero.is-before .sun-disc, .sun-hero.is-after .sun-disc { opacity: .55; }
+.sun-hills { fill: oklch(90% .06 20 / .75); }
+.sun-hero p { position: absolute; margin: 0; }
+.sun-title { top: 14px; left: 16px; right: 16px; display: grid; gap: 2px; }
+.sun-title b { font-size: .95rem; font-weight: 700; }
+.sun-title span { font-size: .76rem; font-weight: 600; opacity: .78; }
+.sun-end { bottom: 12px; display: grid; line-height: 1; }
+.sun-end.is-rise { left: 16px; } .sun-end.is-set { right: 16px; text-align: right; }
+.sun-end small { margin-bottom: 4px; font-size: .74rem; font-weight: 650; opacity: .8; }
+.sun-end b { font: 300 2.5rem/1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.sun-end.is-rise b { color: oklch(52% .15 45); } .sun-end.is-set b { color: oklch(48% .14 20); }
+
+/* Morning and evening strips */
+.sun-strips { display: grid; gap: 4px; }
+.sun-strip { padding: 14px 2px 2px; }
+.sun-strip h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 26px; font-size: .9rem; font-weight: 700; }
+.sun-strip h3 svg { width: 17px; height: 17px; }
+.sun-strip.is-am h3 svg { color: var(--sun-rise); } .sun-strip.is-pm h3 svg { color: var(--sun-set); }
+.sun-strip h3 small { margin-left: auto; font-size: .76rem; font-weight: 600; color: var(--color-muted); }
+.sun-bar { position: relative; margin: 0 4px; }
+.sun-track { display: flex; height: 12px; border-radius: 6px; overflow: hidden; }
+.sun-track i { display: block; height: 100%; }
+.sun-track .sun-astro { background: var(--sun-astro); } .sun-track .sun-nautical { background: var(--sun-nautical); }
+.sun-track .sun-blue { background: var(--sun-blue); } .sun-track .sun-golden { background: var(--sun-golden); }
+.sun-strip.is-am .sun-track .sun-golden { background: linear-gradient(90deg, var(--sun-golden), oklch(90% .1 90)); }
+.sun-strip.is-pm .sun-track .sun-golden { background: linear-gradient(90deg, oklch(90% .1 90), var(--sun-golden)); }
+.sun-at { position: absolute; bottom: 18px; transform: translateX(-50%); font-size: .74rem; font-weight: 650; color: var(--color-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sun-at.is-first { transform: none; } .sun-at.is-last { transform: translateX(-100%); }
+.sun-at.is-key { bottom: 20px; font-size: .95rem; font-weight: 750; }
+.sun-strip.is-am .sun-at.is-key { color: oklch(56% .15 50); } .sun-strip.is-pm .sun-at.is-key { color: oklch(54% .15 28); }
+.sun-key { position: absolute; top: -5px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; border: 3px solid #fff;
+  background: radial-gradient(circle, oklch(93% .14 88) 0 45%, var(--sun-rise) 46%); box-shadow: 0 2px 8px rgb(150 70 20 / .3); }
+.sun-strip.is-pm .sun-key { background: radial-gradient(circle, oklch(90% .12 70) 0 45%, var(--sun-set) 46%); }
+.sun-wins { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sun-wins li { display: grid; grid-template-columns: 8px minmax(0, 1fr); column-gap: 7px; align-items: center; padding: 8px 10px; border-radius: 14px;
+  background: color-mix(in oklch, var(--color-ink) 4%, transparent); }
+.sun-wins li i { grid-row: span 2; align-self: stretch; width: 4px; border-radius: 2px; }
+.sun-wins span { font-size: .74rem; font-weight: 600; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sun-wins b { font-size: .95rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sun-wins li:is(.sun-blue, .sun-golden) { background: color-mix(in oklch, var(--sun-tint) 22%, transparent); }
+.sun-wins .sun-blue { --sun-tint: var(--sun-blue); } .sun-wins .sun-golden { --sun-tint: var(--sun-golden); }
+.sun-wins .sun-blue i { background: var(--sun-blue); } .sun-wins .sun-golden i { background: var(--sun-golden); }
+.sun-wins .sun-nautical i { background: var(--sun-nautical); } .sun-wins .sun-astro i { background: var(--sun-astro); }
+.sun-more { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 2px 0; font-size: .76rem; color: var(--color-muted); }
+.sun-more span { display: inline-flex; align-items: center; gap: 6px; } .sun-more b { color: var(--color-ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+.sun-more i { width: 8px; height: 8px; border-radius: 50%; } .sun-more .sun-astro i { background: var(--sun-astro); } .sun-more .sun-nautical i { background: var(--sun-nautical); }
+.sun-foot { margin: 12px 0 0 !important; font-size: .72rem !important; line-height: 1.4; color: var(--color-muted); }
+#place-sheet .sun-sheet .sun-hero { margin-top: 30px; }
+.sun-check { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 4px; font-size: .86rem; font-weight: 600; }
+.sun-check a { display: inline-flex; align-items: center; gap: 5px; }
+.sun-check svg { width: 16px; height: 16px; }
+[data-theme="dark"] .sun-hero { color: oklch(96% .02 60); background: linear-gradient(180deg, oklch(42% .09 300) 0%, oklch(50% .1 330) 40%, oklch(62% .11 40) 75%, oklch(70% .12 65) 100%); }
+[data-theme="dark"] .sun-hills { fill: oklch(52% .1 20 / .55); }
+[data-theme="dark"] .sun-end.is-rise b { color: oklch(90% .11 75); } [data-theme="dark"] .sun-end.is-set b { color: oklch(88% .1 45); }
+[data-theme="dark"] .sun-strip.is-am .sun-at.is-key { color: oklch(82% .13 65); } [data-theme="dark"] .sun-strip.is-pm .sun-at.is-key { color: oklch(78% .13 35); }
+[data-theme="dark"] .sun-key { border-color: oklch(25% .02 300); }
+.wx-hours li.is-sun b { font-size: .78rem; font-weight: 700; }
+.wx-hours li.is-sun span { color: oklch(56% .15 50); }
+.wx-hours .wx-i[data-sky="sun"] { color: oklch(72% .16 55); }
+[data-theme="dark"] :is(.pl-sun.is-rise time, .pl-sun.is-rise b, .wx-hours li.is-sun span) { color: oklch(82% .13 65); }
+[data-theme="dark"] :is(.pl-sun.is-set time, .pl-sun.is-set b) { color: oklch(78% .13 35); }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -2195,7 +2293,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.56.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.57.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -2214,6 +2312,8 @@ const paths = {
   bus: '<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
   ticket: '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
   wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  sunrise: '<path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
+  sunset: '<path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 6-4 4-4-4"/><path d="M16 18a4 4 0 0 0-8 0"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
   compass: '<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/>',
   flag: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
@@ -4664,7 +4764,230 @@ function photoSheet(id, view) {
     <div class="pl-acts"><a class="pl-main" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.map)}">${icon("go")}Google Maps</a><button type="button" class="pl-icon" data-copy="${esc(spot.jp)}" aria-label="Copy the local name">${icon("copy")}</button></div>`;
 }
 
+// ---- sun.js
+// Sunrise, sunset and twilight, worked out on the phone (no network). NOAA's sunSolar position formulas (Meeus,
+// "Astronomical Algorithms"), refined by iteration at each event; good to about a minute for the trip's cities.
+// Times are in the city's own zone (JST or CST), shown to the minute with the seconds dropped, like timeanddate (so never later than the real moment).
+//
+// Phases, by the sun's height above the horizon (centre of the disc):
+//   sunrise / sunset  -0.833° (upper edge on the horizon, standard refraction; the tables' definition)
+//   civil -6°, nautical -12°, astronomical -18°
+//   blue hour -6° to -4°, golden hour -4° to +6° (the usual photographers' bands)
+
+
+
+const SUN_RAD = Math.PI / 180;
+const SUN_ANGLES = { astro: -18, nautical: -12, civil: -6, blue: -4, rise: -0.833, golden: 6 };
+
+// Sun's declination (degrees) and equation of time (minutes) at a Julian date
+function sunSolar(jd) {
+  const t = (jd - 2451545) / 36525;
+  const l0 = (280.46646 + t * (36000.76983 + t * 0.0003032)) % 360;
+  const m = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+  const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+  const c = Math.sin(m * SUN_RAD) * (1.914602 - t * (0.004817 + 0.000014 * t)) + Math.sin(2 * m * SUN_RAD) * (0.019993 - 0.000101 * t) + Math.sin(3 * m * SUN_RAD) * 0.000289;
+  const omega = 125.04 - 1934.136 * t;
+  const lambda = l0 + c - 0.00569 - 0.00478 * Math.sin(omega * SUN_RAD);
+  const eps = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(omega * SUN_RAD);
+  const decl = Math.asin(Math.sin(eps * SUN_RAD) * Math.sin(lambda * SUN_RAD)) / SUN_RAD;
+  const y = Math.tan(eps * SUN_RAD / 2) ** 2;
+  const eot = 4 / SUN_RAD * (y * Math.sin(2 * l0 * SUN_RAD) - 2 * e * Math.sin(m * SUN_RAD) + 4 * e * y * Math.sin(m * SUN_RAD) * Math.cos(2 * l0 * SUN_RAD)
+    - 0.5 * y * y * Math.sin(4 * l0 * SUN_RAD) - 1.25 * e * e * Math.sin(2 * m * SUN_RAD));
+  return { decl, eot };
+}
+
+const sunJulian = ms => ms / 86400000 + 2440587.5;
+
+// Minutes from the zone's midnight to a given UTC instant
+const sunZoneOffset = (tz, ms) => {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(ms)).map(part => [part.type, part.value]));
+  return (Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) - Math.floor(ms / 60000) * 60000) / 60000;
+};
+const sunOffsets = new Map();
+const sunOffsetFor = (tz, date) => {
+  const key = tz + date;
+  if (!sunOffsets.has(key)) sunOffsets.set(key, sunZoneOffset(tz, Date.parse(date + "T12:00:00Z")));
+  return sunOffsets.get(key);
+};
+
+// UTC time (ms) when the sun crosses `angle` on the local date, morning (-1) or evening (+1); null if it never does
+function sunCrossing(date, lat, lon, angle, side) {
+  const midnight = Date.parse(date + "T00:00:00Z");
+  let minutes = 720 - 4 * lon; // first guess: sunSolar noon, UTC minutes
+  for (let i = 0; i < 4; i++) {
+    const { decl, eot } = sunSolar(sunJulian(midnight + minutes * 60000));
+    const cosH = (Math.sin(angle * SUN_RAD) - Math.sin(lat * SUN_RAD) * Math.sin(decl * SUN_RAD)) / (Math.cos(lat * SUN_RAD) * Math.cos(decl * SUN_RAD));
+    if (cosH < -1 || cosH > 1) return null;
+    minutes = 720 - 4 * lon - eot + side * 4 * Math.acos(cosH) / SUN_RAD;
+  }
+  return midnight + minutes * 60000;
+}
+
+/** Minutes after local midnight (0–1440) → "06:49" */
+const sunClock = minutes => {
+  if (minutes == null) return "—";
+  const m = ((Math.floor(minutes + 1e-9) % 1440) + 1440) % 1440; // seconds dropped, like timeanddate: never later than the real moment
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+};
+
+/**
+ * Every light phase for one place on one local date. Each value is minutes after local midnight (unrounded; sunClock() drops the seconds).
+ * place: { lat, lon }, tz: IANA zone, date: "2026-12-27".
+ */
+function sunDay(place, tz, date) {
+  if (!Number.isFinite(place?.lat) || !Number.isFinite(place?.lon) || !/^\d{4}-\d\d-\d\d$/.test(date ?? "")) return null;
+  // The local date's UTC window: shift the UTC calendar date by the zone offset so the events land on this local day
+  const offset = sunOffsetFor(tz, date);
+  const at = (angle, side) => {
+    const ms = sunCrossing(date, place.lat, place.lon, angle, side);
+    return ms == null ? null : (ms - Date.parse(date + "T00:00:00Z")) / 60000 + offset;
+  };
+  const out = {};
+  for (const [name, angle] of Object.entries(SUN_ANGLES)) { out[name + "Am"] = at(angle, -1); out[name + "Pm"] = at(angle, 1); }
+  const noon = 720 - 4 * place.lon - sunSolar(sunJulian(Date.parse(date + "T00:00:00Z") + (720 - 4 * place.lon) * 60000)).eot + offset;
+  return {
+    date, tz, offset, place,
+    astroDawn: out.astroAm, nauticalDawn: out.nauticalAm, civilDawn: out.civilAm, blueEndAm: out.blueAm, sunrise: out.riseAm, goldenEndAm: out.goldenAm,
+    goldenStartPm: out.goldenPm, sunset: out.risePm, blueStartPm: out.bluePm, civilDusk: out.civilPm, nauticalDusk: out.nauticalPm, astroDusk: out.astroPm,
+    noon, length: out.riseAm != null && out.risePm != null ? Math.floor(out.risePm) - Math.floor(out.riseAm) : null,
+  };
+}
+
+/** The sun's height (degrees) at a UTC instant, for the "now" dot */
+function sunHeight(place, ms) {
+  const { decl, eot } = sunSolar(sunJulian(ms));
+  const utcMinutes = (ms / 60000) % 1440;
+  const hourAngle = (utcMinutes + eot + 4 * place.lon) / 4 - 180;
+  return Math.asin(Math.sin(place.lat * SUN_RAD) * Math.sin(decl * SUN_RAD) + Math.cos(place.lat * SUN_RAD) * Math.cos(decl * SUN_RAD) * Math.cos(hourAngle * SUN_RAD)) / SUN_RAD;
+}
+
+// ── Where the sun is watched from ────────────────────────────────────────────────────────────────────────────────
+// A day's sunrise is where you wake up and its sunset where you sleep: the first and last trip city the day's place
+// names ("Kawaguchiko → Hakone": sunrise at the lake, sunset in Hakone). A day trip with no city in its name
+// ("Kamakura day trip") uses the stay around it.
+const sunNamed = (places, text) => places.map(place => [place, String(text ?? "").toLowerCase().indexOf(String(place.name).toLowerCase())])
+  .filter(([place, at]) => at >= 0 && Number.isFinite(place.lat)).sort((a, b) => a[1] - b[1]).map(([place]) => place);
+// Home is not a trip stop, but the first morning and the last evening are spent there.
+const SUN_HOME = { id: "singapore", name: "Singapore", lat: 1.3521, lon: 103.8198, tz: "Asia/Singapore", zone: "SGT" };
+function sunPlaces(data, date) {
+  const places = [...(data.trip?.destinations ?? []).filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon)), SUN_HOME];
+  const day = (data.days ?? []).find(item => item.date === date);
+  const list = day ? sunNamed(places, day.place) : [];
+  const stay = placeOn(places, date);
+  return { morning: list[0] ?? stay, evening: list.at(-1) ?? stay };
+}
+const sunTz = place => place.tz ?? COUNTRIES[countryOf(place)].tz;
+const sunZone = place => place?.zone ?? COUNTRIES[countryOf(place)].zone;
+const sunAt = (place, date) => place ? sunDay(place, sunTz(place), date) : null;
+
+/** The traveller's day: sunrise and the morning light where they wake, sunset and dusk where they sleep. */
+function daySun(data, date) {
+  const { morning, evening } = sunPlaces(data, date);
+  const am = sunAt(morning, date), pm = sunAt(evening, date);
+  return am && pm ? { date, morning, evening, am, pm } : null;
+}
+
+// ── Drawing ──────────────────────────────────────────────────────────────────────────────────────────────────────
+const sunEsc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const sunLength = minutes => minutes == null ? "" : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} m`;
+const sunSpan = (a, b) => `${sunClock(a)}–${sunClock(b)}`;
+const sunShortDate = date => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(new Date(date + "T00:00:00Z"));
+
+
+// "Now" in minutes after the zone's midnight, only when `date` is today there.
+function sunNowOn(place, date, now = new Date()) {
+  if (!place) return null;
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: sunTz(place), hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit" }).formatToParts(now).map(part => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day}` === date ? parts.hour * 60 + +parts.minute : null;
+}
+
+// The hero: a sky from dawn to dusk with the sun's path as an arc over the hills, sunrise and sunset in big type.
+// Today the sun sits where it is now (on the horizon before sunrise and after sunset); any other day at noon.
+function sunHero(sun, now, title) {
+  const { am, pm } = sun, W = 340, H = 168, horizon = 128, left = 34, right = W - 34, top = 56;
+  const rx = (right - left) / 2, cx = left + rx, ry = horizon - top;
+  const f = now == null ? 0.5 : Math.max(-0.06, Math.min(1.06, (now - am.sunrise) / (pm.sunset - am.sunrise)));
+  const t = Math.max(0, Math.min(1, f)), angle = Math.PI * (1 - t);
+  const sx = cx + rx * Math.cos(angle), sy = horizon - ry * Math.sin(angle) - (f <= 0 || f >= 1 ? 2 : 0);
+  const done = now != null && f > 0 ? `<path class="sun-trail" d="M${left} ${horizon}A${rx} ${ry} 0 0 1 ${sx.toFixed(1)} ${Math.min(horizon, sy).toFixed(1)}"/>` : "";
+  const state = now == null ? "" : f < 0 ? " is-before" : f > 1 ? " is-after" : " is-up";
+  return `<div class="sun-hero${state}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="sun-halo-${am.date}"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+    <path class="sun-hills" d="M0 ${horizon + 6}C40 ${horizon - 6} 72 ${horizon - 7} 108 ${horizon + 2}S172 ${horizon - 12} 218 ${horizon}S292 ${horizon - 8} ${W} ${horizon + 4}V${H}H0Z"/>
+    <path class="sun-arc" d="M${left} ${horizon}A${rx} ${ry} 0 0 1 ${right} ${horizon}"/>${done}
+    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="34" fill="url(#sun-halo-${am.date})"/><circle class="sun-disc" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9"/></svg>
+    <p class="sun-title"><b>${title[0]}</b><span>${title[1]} · ${sunLength(Math.floor(pm.sunset) - Math.floor(am.sunrise))} of daylight</span></p>
+    <p class="sun-end is-rise"><small><span lang="ja">日の出</span> Sunrise</small><b>${sunClock(am.sunrise)}</b></p>
+    <p class="sun-end is-set"><small>Sunset <span lang="ja">日の入り</span></small><b>${sunClock(pm.sunset)}</b></p></div>`;
+}
+
+// A zoomed strip of the morning or evening light: each colour as long as it lasts, key times above, the windows below.
+function sunStrip(kind, s, place, moved) {
+  const morning = kind === "am";
+  const parts = morning
+    ? [["astro", s.astroDawn, s.nauticalDawn], ["nautical", s.nauticalDawn, s.civilDawn], ["blue", s.civilDawn, s.blueEndAm], ["golden", s.blueEndAm, s.goldenEndAm]]
+    : [["golden", s.goldenStartPm, s.blueStartPm], ["blue", s.blueStartPm, s.civilDusk], ["nautical", s.civilDusk, s.nauticalDusk], ["astro", s.nauticalDusk, s.astroDusk]];
+  const from = parts[0][1], to = parts.at(-1)[2], at = t => `${(((t - from) / (to - from)) * 100).toFixed(2)}%`;
+  const key = morning ? s.sunrise : s.sunset;
+  const pins = [[from, "first"], [key, "key"], [to, "last"]]
+    .map(([t, where]) => `<span class="sun-at is-${where}" style="left:${at(t)}">${sunClock(t)}</span>`).join("");
+  const windows = morning
+    ? [["blue", "Blue hour", sunSpan(s.civilDawn, s.blueEndAm)], ["golden", "Golden hour", sunSpan(s.blueEndAm, s.goldenEndAm)], ["astro", "First glow", sunClock(s.astroDawn)], ["nautical", "Nautical dawn", sunClock(s.nauticalDawn)]]
+    : [["golden", "Golden hour", sunSpan(s.goldenStartPm, s.blueStartPm)], ["blue", "Blue hour", sunSpan(s.blueStartPm, s.civilDusk)], ["nautical", "Nautical dusk", sunClock(s.nauticalDusk)], ["astro", "Full dark", sunClock(s.astroDusk)]];
+  return `<section class="sun-strip is-${kind}"><h3>${icon(morning ? "sunrise" : "sunset")}${morning ? "Morning light" : "Evening light"}${moved ? `<small>${sunEsc(place.name)}</small>` : ""}</h3>
+    <div class="sun-bar" aria-hidden="true">${pins}<div class="sun-track">${parts.map(([phase, a, b]) => `<i class="sun-${phase}" style="width:${(((b - a) / (to - from)) * 100).toFixed(2)}%"></i>`).join("")}</div>
+      <span class="sun-key" style="left:${at(key)}"></span></div>
+    <ul class="sun-wins">${windows.slice(0, 2).map(([phase, label, value]) => `<li class="sun-${phase}"><i></i><span>${label}</span><b>${value}</b></li>`).join("")}</ul>
+    <p class="sun-more">${windows.slice(2).map(([phase, label, value]) => `<span class="sun-${phase}"><i></i>${label} <b>${value}</b></span>`).join("")}</p></section>`;
+}
+
+const sunFoot = sun => `<p class="sun-foot">${[...new Set([sunZone(sun.morning), sunZone(sun.evening)])].join(" / ")} · worked out on this phone, no signal needed. Hills can hide the sun a few minutes longer.</p>`;
+const sunBody = (sun, now, title) => { const moved = sun.morning.id !== sun.evening.id;
+  return `${sunHero(sun, now, title)}<div class="sun-strips">${sunStrip("am", sun.am, sun.morning, moved)}${sunStrip("pm", sun.pm, sun.evening, moved)}</div>${sunFoot(sun)}`; };
+
+/** Weather screen: one city's sun on one of the days you're there (date chips switch day). */
+function sunCard(place, date, dates = [], now = new Date()) {
+  const am = sunAt(place, date);
+  if (!am) return "";
+  const sun = { am, pm: am, morning: place, evening: place };
+  const chips = dates.length > 1 ? `<nav class="sun-days" aria-label="Days in ${sunEsc(place.name)}">${dates.map(item =>
+    `<a href="#${recordRoute("weather", place.id)}/${item}"${item === date ? ' aria-current="date"' : ""}>${sunShortDate(item)}</a>`).join("")}</nav>` : "";
+  return `<section class="wx-card glass sun-card" aria-label="Sunrise, sunset and twilight"><h2>${icon("sunrise")}Sun &amp; twilight</h2>
+    ${chips}${sunBody(sun, sunNowOn(place, date, now), [sunEsc(place.name), sunShortDate(date)])}</section>`;
+}
+
+/** The day's sheet: where you wake and where you sleep, with links to check. */
+function sunSheet(data, date, now = new Date()) {
+  const sun = daySun(data, date);
+  if (!sun) return "";
+  const { morning, evening } = sun, moved = morning.id !== evening.id;
+  const check = place => `https://www.timeanddate.com/sun/@${place.lat},${place.lon}?month=${+date.slice(5, 7)}&year=${date.slice(0, 4)}`;
+  return `<div class="sun-sheet">${sunBody(sun, sunNowOn(evening, date, now), [sunEsc(moved ? `${morning.name} → ${evening.name}` : morning.name), sunShortDate(date)])}
+    <p class="sun-check"><a href="#${recordRoute("weather", evening.id)}/${date}">${icon("sun")}${sunEsc(evening.name)} weather</a>
+    <a href="${sunEsc(check(morning))}" target="_blank" rel="noopener">Compare on timeanddate</a></p></div>`;
+}
+
+/** A tappable pill for the day cover: "06:52 – 16:38". */
+function sunPill(data, date) {
+  const sun = daySun(data, date);
+  return sun ? `<button type="button" class="sun-pill" data-sheet-sun="${date}" aria-label="Sunrise ${sunClock(sun.am.sunrise)}, sunset ${sunClock(sun.pm.sunset)}. Open twilight times">
+    ${icon("sunrise")}<b>${sunClock(sun.am.sunrise)}</b><i aria-hidden="true"></i>${icon("sunset")}<b>${sunClock(sun.pm.sunset)}</b></button>` : "";
+}
+
+/** Two thin marks for the day's timeline: sunrise with its golden hour, sunset with its blue hour. */
+function sunMarks(data, date) {
+  const sun = daySun(data, date);
+  if (!sun) return [];
+  return [
+    { at: sunClock(sun.am.sunrise), html: `<li class="pl-stop pl-sun is-rise"><time>${sunClock(sun.am.sunrise)}</time><i class="pl-node">${icon("sunrise")}</i><button type="button" data-sheet-sun="${date}"><b>Sunrise</b><span>Blue hour from ${sunClock(sun.am.civilDawn)} · golden light till ${sunClock(sun.am.goldenEndAm)}</span></button></li>` },
+    { at: sunClock(sun.pm.sunset), html: `<li class="pl-stop pl-sun is-set"><time>${sunClock(sun.pm.sunset)}</time><i class="pl-node">${icon("sunset")}</i><button type="button" data-sheet-sun="${date}"><b>Sunset</b><span>Golden light from ${sunClock(sun.pm.goldenStartPm)} · blue hour till ${sunClock(sun.pm.civilDusk)}</span></button></li>` },
+  ];
+}
+
 // ---- places.js
+
 
 
 
@@ -4840,7 +5163,7 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
   const next = today ? rows.findIndex(row => clock.test(row.time) && row.time >= view.time) : -1;
   const from = !ahead ? 0 : next < 0 ? rows.findLastIndex(row => row.kind === "ticket" || clock.test(row.time ?? "")) + 1 : next + 1;
   let lounge = rows.some(row => row.kind === "ticket" && row.ticket.kind === "plane") && loungeFor(view.data, day.date, rows.flatMap(row => row.kind === "ticket" ? flightNos(row.ticket.row) : []));
-  const list = rows.slice(from).map((row, i) => {
+  const items = rows.slice(from).map((row, i) => {
     const at = i + from, old = today && (next < 0 || at < next) && clock.test(row.time ?? "");
     if (row.kind === "ticket") {
       // The pass rides on the first flight of the day only.
@@ -4854,7 +5177,18 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
     const state = `${old ? " old" : ""}${at === next ? " next" : ""}`, node = name => name ? `<i class="pl-node">${icon(name)}</i>` : "<i></i>";
     const ride = row.by ? `<li class="pl-stop pl-move${state}"><time>${esc(row.time)}</time>${node(/\bbus\b/i.test(row.by.text) ? "bus" : "train")}<div><span>${row.by.length ? `<b>${esc(row.by.length)}</b> ` : ""}${esc(row.by.text)}</span></div></li>` : "";
     return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at))}</li>`;
-  }).join("");
+  });
+  // Sunrise and sunset sit in the day at their time, so early starts and photo stops can be planned around them.
+  // On the home page only the ones still to come show.
+  const times = rows.slice(from).map(row => row.kind === "ticket" ? row.ticket.dep : row.time);
+  for (const mark of sunMarks(view.data, day.date).reverse()) {
+    if (ahead && today && mark.at < view.time) continue;
+    if (!items.length && ahead) continue;
+    const at = times.findIndex(time => clock.test(time ?? "") && time > mark.at);
+    items.splice(at < 0 ? items.length : at, 0, mark.html);
+    times.splice(at < 0 ? times.length : at, 0, mark.at);
+  }
+  const list = items.join("");
   const bed = tonight && !(ahead && from >= rows.length) ? `<button type="button" class="pl-bed sky-night ${tonight.art}" data-sheet-stay="${esc(tonight.row.id)}"><i class="pl-stub" lang="ja" aria-hidden="true">${stubText("宿泊")}</i><i class="pl-art" aria-hidden="true"></i>
     <span class="pl-k"><span lang="${tonight.cn ? "zh-CN" : "ja"}">${tonight.cn ? "今晚" : "今夜"}</span> Tonight · ${stayKind(tonight.art)}</span><b>${esc(tonight.row.title)}</b>
     <small>${esc(String(tonight.row.detail).replace(/ · (\d+) nights?$/, (_, n) => ` · ${n} night${n === "1" ? "" : "s"}`))}</small></button>` : "";
@@ -5501,6 +5835,7 @@ function taxCardFor(view, date, esc) {
 }
 
 // ---- views.js
+
 
 
 
@@ -6172,7 +6507,7 @@ function itinerary(view) {
       ${dayControl(nextDay, "next", "Next day")}
     </div>
     <section class="day-cover${pair ? " has-plans" : ""}"><div><p class="date-label">${dateLong(day.date)} · <span>Day ${dayIndex + 1} of ${data.days.length}</span></p>
-    <h2>${esc(day.title)}</h2><p class="day-place">${icon("pin")}${esc(day.place)}</p>${pair ? planLine(pair, active) : ""}</div>
+    <h2>${esc(day.title)}</h2><p class="day-place">${icon("pin")}<span>${esc(day.place)}</span>${sunPill(data, day.date)}</p>${pair ? planLine(pair, active) : ""}</div>
     ${pair ? "" : badge(statusForPlan(view, active))}${pair ? planPicker(view, pair, active) : ""}${day.jp ? `<span class="day-kanji" style="--n:${[...day.jp].length}" lang="${hanLang(placeOn(data.trip.destinations, day.date))}" aria-hidden="true">${esc(day.jp)}</span>` : ""}</section>
     <div class="day-actions" aria-label="For this day">
       ${currentDay && currentDay.date !== day.date ? navButton(dayPath(currentDay.date), "Today", "calendar") : ""}
@@ -6425,6 +6760,7 @@ const skyIcon = (sky, night = false) => ({ storm: "cloud-storm", snow: "cloud-sn
 const wxIcon = (text, night = false) => `<i class="wx-i" data-sky="${wxSky(text)}">${icon(skyIcon(wxSky(text), night))}</i>`;
 const nightAt = time => { const hour = Number(String(time ?? "").slice(0, 2)); return Number.isFinite(hour) && (hour < 6 || hour >= 18); };
 const tempHue = t => Math.round(Math.max(55, Math.min(250, 250 - (t + 5) * 6.5))); // icy blue at -5°, teal, green, warm sand at 25°
+const nextDate = day => new Date(Date.parse(day + "T00:00:00Z") + 86_400_000).toISOString().slice(0, 10);
 const tripStops = destinations => [...destinations].sort((a, b) => String(a.from).localeCompare(String(b.from)) || String(a.to).localeCompare(String(b.to)));
 const dayRange = place => {
   const [a, b] = [niceDate(place.from), niceDate(place.to)];
@@ -6454,9 +6790,13 @@ function weather(view) {
       ${item === here ? '<i class="wx-here" aria-label="You are here"></i>' : ""}${esc(item.name)}${row && Number.isFinite(row.temp) ? `<small>${round(row.temp)}</small>` : ""}</a>`;
   }).join("")}</nav>`;
   if (!place) return heading("Weather", "Conditions along your route") + empty("No destinations yet.");
+  // Sun and twilight for a day you're in this city (sunrise or sunset there), picked by the route's date or today.
+  const sunDates = view.data.days.map(item => item.date).filter(when => { const { morning, evening } = sunPlaces(view.data, when); return morning?.id === place.id || evening?.id === place.id; });
+  const sunDate = sunDates.includes(view.contextDay?.date) ? view.contextDay.date : sunDates.includes(date) ? date : sunDates[0] ?? place.from;
+  const sun = sunCard(place, sunDate, sunDates);
   if (!weather) return heading("Weather", "Conditions along your route") + chips +
     `<section class="wx-sky glass" data-sky="cloud"><p class="wx-where"><b>${esc(place.name)}</b>${place.jp ? `<span lang="${hanLang(place)}">${esc(place.jp)}</span>` : ""}</p>
-      <p class="wx-status">${esc(status)}</p><p class="wx-none">No forecast yet. It appears once the phone or the sheet can reach the weather service.</p></section>`;
+      <p class="wx-status">${esc(status)}</p><p class="wx-none">No forecast yet. It appears once the phone or the sheet can reach the weather service.</p></section>` + `<div class="wx-side">${sun}</div>`;
 
   const sky = wxSky(weather.condition);
   const range = Number.isFinite(weather.low) && Number.isFinite(weather.high);
@@ -6471,9 +6811,25 @@ function weather(view) {
   let hourly = (weather.hourly ?? []).filter(row => Number.isFinite(row.temp));
   const from = view.demo ? hourly.findIndex(row => row.time.slice(0, 2) === localTime.slice(0, 2)) : -1; // sample hours start at this hour
   if (from > 0) hourly = [...hourly.slice(from), ...hourly.slice(0, from)];
+  // Sunrise and sunset slot in after their hour, like the phone's own weather app.
+  const sunIn = (() => {
+    if (!hourly.some(row => row.condition)) return () => "";
+    let day = weather.observedAt?.slice(0, 10) || date, last = -1;
+    const stamped = hourly.map(row => { const hour = +row.time.slice(0, 2); if (hour < last) day = nextDate(day); last = hour; return `${day} ${row.time.slice(0, 2)}`; });
+    const marks = new Map();
+    for (const when of [...new Set(stamped.map(item => item.slice(0, 10)))]) {
+      const sun = sunAt(place, when);
+      if (!sun) continue;
+      for (const [label, glyph, at] of [["Sunrise", "sunrise", sun.sunrise], ["Sunset", "sunset", sun.sunset]]) {
+        const key = `${when} ${String(Math.floor(at / 60)).padStart(2, "0")}`;
+        if (stamped.indexOf(key) > 0 || (stamped.indexOf(key) === 0 && localTime < sunClock(at))) marks.set(key, `<li class="is-sun"><span>${sunClock(at)}</span><i class="wx-i" data-sky="sun">${icon(glyph)}</i><b>${label}</b></li>`);
+      }
+    }
+    return n => marks.get(stamped[n]) ?? "";
+  })();
   const hours = hourly.length ? `<section class="wx-card glass" aria-label="Next hours"><h2>${icon("clock")}${hourly.some(row => row.condition) ? "Next 24 hours" : "Through the day"}</h2>
     <ol class="wx-hours">${hourly.map((row, n) => `<li${n === 0 && row.condition ? ' class="is-now"' : ""}><span>${n === 0 && row.condition ? "Now" : esc(row.time.replace(/:00$/, ""))}</span>
-      ${row.condition ? wxIcon(row.condition, nightAt(row.time)) : ""}<b>${round(row.temp)}</b>${Number(row.rain) >= 20 ? `<small>${Math.round(row.rain)}%</small>` : ""}</li>`).join("")}</ol></section>` : "";
+      ${row.condition ? wxIcon(row.condition, nightAt(row.time)) : ""}<b>${round(row.temp)}</b>${Number(row.rain) >= 20 ? `<small>${Math.round(row.rain)}%</small>` : ""}</li>${sunIn(n)}`).join("")}</ol></section>` : "";
 
   const days = (weather.forecast ?? []).filter(row => Number.isFinite(row.low) && Number.isFinite(row.high));
   const lo = Math.min(...days.map(row => row.low)), hi = Math.max(...days.map(row => row.high));
@@ -6493,7 +6849,7 @@ function weather(view) {
     weather.url ? `<a href="${esc(weather.url)}" target="_blank" rel="noopener">Source</a>` : "",
     `<a href="#${dayPath(view.contextDay?.date ?? (place === here ? date : place.from))}">${view.contextDay ? "Back to day plan" : "Day plan"}</a>`].filter(Boolean).join(" · ")}</p>`;
   return heading("Weather", "Along your route") +
-    chips + `<div class="wx">${hero}<div class="wx-side">${hours}${week}${foot}</div></div>`;
+    chips + `<div class="wx">${hero}<div class="wx-side">${hours}${sun}${week}${foot}</div></div>`;
 }
 
 function explore(view) {
@@ -6970,6 +7326,7 @@ async function updatePhoneWeather(destinations) {
 }
 
 // ---- app.js
+
 
 
 
@@ -8037,9 +8394,9 @@ async function saveBudget(form) {
 const placeSheet = document.querySelector("#place-sheet"), sheetBody = placeSheet.querySelector("div");
 placeSheet.querySelector("button").innerHTML = icon("close");
 document.addEventListener("click", event => {
-  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket],[data-sheet-explore],[data-sheet-shuttle],[data-sheet-photo]");
+  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket],[data-sheet-explore],[data-sheet-shuttle],[data-sheet-photo],[data-sheet-sun]");
   if (opener && data) {
-    const html = opener.dataset.sheetPhoto ? photoSheet(opener.dataset.sheetPhoto, viewState()) : opener.dataset.sheetExplore ? exploreSheet(opener.dataset.sheetExplore, viewState()) : sheetFor(opener, viewState());
+    const html = opener.dataset.sheetSun ? sunSheet(viewState().data, opener.dataset.sheetSun) : opener.dataset.sheetPhoto ? photoSheet(opener.dataset.sheetPhoto, viewState()) : opener.dataset.sheetExplore ? exploreSheet(opener.dataset.sheetExplore, viewState()) : sheetFor(opener, viewState());
     if (!html) return;
     sheetBody.innerHTML = html;
     if (!placeSheet.open) placeSheet.showModal();
