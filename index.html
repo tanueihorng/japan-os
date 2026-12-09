@@ -1850,6 +1850,23 @@ div.pl-pass { cursor: default; } .pl-cover { position: absolute; inset: 0; z-ind
 .sh-msg + .pl-en { font-size: .86rem; }
 .pl-shuttle { display: inline-flex; align-items: center; gap: 6px; margin: 10px 16px 0 0; border: 0; background: none; font: inherit; cursor: pointer; }
 
+/* Photo spots (photos.js): city chips, one row per spot, the rest in the sheet. */
+.ps-cities { display: flex; gap: 8px; margin: 0 -16px 10px; padding: 2px 16px 6px; overflow-x: auto; scrollbar-width: none; } .ps-cities::-webkit-scrollbar { display: none; }
+.ps-cities a { flex: none; padding: 9px 15px; border-radius: 20px; color: var(--color-ink); background: var(--pl-card); font: 500 .95rem/1 var(--font-body); text-decoration: none; box-shadow: var(--shadow-d); }
+.ps-cities a[aria-current] { color: var(--on-accent); background: var(--accent); }
+.ps-city { margin: 4px 2px 10px; font-size: .9rem; color: var(--color-muted); } .ps-city b { margin-right: 4px; font-weight: 600; color: var(--color-ink); }
+.ps-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ps-list button { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; padding: 8px 14px 8px 8px; border: 0; border-radius: 22px; color: var(--color-ink); background: var(--pl-card); font: inherit; text-align: left; box-shadow: var(--shadow-d); cursor: pointer; } .ps-list button:active { transform: scale(.98); }
+.ps-thumb { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.ps-list b { display: block; line-height: 1.25; } .ps-list small { display: block; margin-top: 2px; font-size: .86rem; color: var(--color-muted); }
+.ps-list em { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: .78rem; font-style: normal; color: var(--accent); } .ps-list em svg { width: 13px; height: 13px; } .ps-list button > svg { width: 18px; height: 18px; color: var(--color-muted); }
+.ps-foot { margin: 14px 2px 0; font-size: .78rem; color: var(--color-muted); }
+.ps-photo img { height: 230px; } .ps-photo figcaption a { color: inherit; text-decoration: none; }
+#place-sheet ul.ps-tips { display: grid; gap: 12px; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--color-line); list-style: none; }
+.ps-tips li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; line-height: 1.45; } .ps-tips svg { width: 19px; height: 19px; margin-top: 2px; color: var(--accent); } .ps-tips b { display: block; font-size: .8rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+.ps-learn { margin: 18px 0 8px; font-size: .8rem; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+.ps-creators { display: flex; flex-wrap: wrap; gap: 8px; } .ps-creators a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 16px; border-radius: 22px; color: var(--color-ink); background: var(--pl-card); font-size: .95rem; text-decoration: none; } .ps-creators svg { width: 16px; height: 16px; color: var(--color-muted); }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -2156,7 +2173,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.53.0"; window.__RELEASE_NOTES__ = [{"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.54.0"; window.__RELEASE_NOTES__ = [{"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4450,6 +4467,166 @@ function exploreSheet(id, view) {
     <div class="record-actions">${external(row.menuUrl, "Menu")}${external(row.reservationUrl, "Reserve")}${external(row.priceUrl, "Price")}${external(row.url, "Details")}</div>`;
 }
 
+// ---- photos.js
+
+
+
+// Photo spots (More → Photo spots): the must-take shot in each trip city, how to frame and pose it, when to go, and the
+// map. Pictures are Wikimedia Commons files under free licences, loaded from Commons and credited. How creators shoot a
+// spot is a link out to Instagram, TikTok, Pinterest or Xiaohongshu: their photos are never copied into the app.
+// `find` matches a day of the plan (its place and stops) so a spot shows "On your plan · 30 Dec".
+const PS_COMMONS = (file, width = 960) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
+const PS_FILE_PAGE = file => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`;
+
+const PHOTO_CITIES = [
+  ["shanghai", "Shanghai", "上海"], ["tokyo", "Tokyo", "東京"], ["kamakura", "Kamakura", "鎌倉", "2026-12-26"],
+  ["fuji", "Kawaguchiko", "河口湖"], ["hakone", "Hakone", "箱根"], ["kyoto", "Kyoto", "京都"], ["nara", "Nara", "奈良", "2027-01-02"],
+  ["osaka", "Osaka", "大阪"], ["kobe", "Kobe", "神戸"], ["beijing", "Beijing", "北京"],
+];
+
+// [id, city, title, local name, map search, Commons file, author, licence, frame, pose, when, heads-up, hashtag, plan match, social search words]
+const photoSpot = (id, city, title, jp, map, file, author, licence, frame, pose, when, note, tag, find, words) =>
+  ({ id, city, title, jp, map, file, author, licence, frame, pose, when, note, tag, find, words: words ?? title });
+const PHOTO_SPOTS = [
+  photoSpot("ps-bund", "shanghai", "The Bund skyline", "外滩", "The Bund Shanghai", "Lujiazui skyline by night from Bund, fully illuminated.jpg", "Daniel Case", "CC BY-SA 3.0",
+    "Stand on the riverside promenade and put the Pearl Tower and the three supertalls across the river behind you.", "Lean on the rail, look back over your shoulder; or a wide shot with you small on the left.", "Blue hour, about 17:00–17:30. The lights go off around 22:00.", "Your Shanghai stop is overnight near the airport, so this only fits a longer layover.", "thebund", /\bbund\b|外滩/i, "外滩 拍照"),
+  photoSpot("ps-wukang", "shanghai", "Wukang Mansion", "武康大楼", "Wukang Mansion Shanghai", "Wukang Mansion (20191114161507).jpg", "N509FZ", "CC BY-SA 4.0",
+    "The ship's-bow corner at the Huaihai Road junction, shot from the opposite pavement.", "Walk across the zebra crossing as the lights change; the corner fills the top of the frame.", "Late afternoon, when the brick glows.", "Busy road: shoot from the pavement, never stand in the traffic.", "wukangmansion", /wukang|武康/i, "武康大楼 拍照"),
+  photoSpot("ps-shibuya", "tokyo", "Shibuya Scramble", "渋谷スクランブル交差点", "Shibuya Scramble Crossing", "Shibuya Crossing, Aerial.jpg", "David Kernan", "CC BY 4.0",
+    "From above: the Mag's Park rooftop on Shibuya 109-MEN'S, or the station's bridge windows. A slow shutter turns the crowd into streaks.", "At street level, stand still mid-crossing while everyone moves around you (Live Photo → Long Exposure).", "Dusk to night, 16:30–19:00; the crossing is busiest on Friday evening.", "Cross with the green light and be off the road before it turns red.", "shibuyacrossing", /shibuya|渋谷/i),
+  photoSpot("ps-shibuya-sky", "tokyo", "Shibuya Sky edge", "渋谷スカイ", "Shibuya Sky", "Scramble from above, SHIBUYA SKY (49367161357).jpg", "Sei F", "CC BY-SA 2.0",
+    "The glass corner called Sky Edge, with the city falling away behind you.", "Silhouette at sunset: stand in the corner, arms out or looking away, and shoot against the light.", "Book a slot about an hour before sunset (sunset is about 16:30 in late December).", "Bags, hats, selfie sticks and tripods go in the ¥100 lockers; phones and strapped cameras only.", "shibuyasky", /shibuya sky|scramble square/i),
+  photoSpot("ps-kaminarimon", "tokyo", "Kaminarimon and Senso-ji", "雷門・浅草寺", "Kaminarimon Asakusa", "Asakusa Sensoji Kaminarimon 2012.JPG", "Kakidai", "CC BY-SA 3.0",
+    "Square on to the gate with the red lantern centred; inside, the Hozomon gate and five-storey pagoda line up from Nakamise.", "Stand just under the lantern looking up, or walk towards the camera through the gate.", "Before 08:00, or after dark when the shops close and the gates are lit.", "The lantern is crowded all day; early is the only empty shot.", "sensoji", /asakusa|senso-?ji|浅草/i),
+  photoSpot("ps-tokyu-plaza", "tokyo", "Tokyu Plaza mirror entrance", "東急プラザ表参道原宿", "Tokyu Plaza Omotesando Harajuku", "Mirrored Entrance to Tokyu Plaza Omotesando Shopping Building, Harajuku (53416819913).jpg", "Stephen Kelly", "CC BY 2.0",
+    "The kaleidoscope of mirrors over the entrance escalator, shot from the bottom step looking up.", "Ride the escalator and look back down at the camera, or stand at the foot with the mirrors above you.", "Weekday morning after opening, before the shoppers.", "Keep moving on the escalator; shoot from the side, not in the way.", "tokyuplazaomotesando", /tokyu plaza|omotesando|harajuku|原宿/i),
+  photoSpot("ps-tokyo-tower", "tokyo", "Tokyo Tower from Zojo-ji", "東京タワー・増上寺", "Zojoji Temple Tokyo", "Tokyo Tower and Zojoji temple (7475558188).jpg", "KimonBerlin", "CC BY-SA 2.0",
+    "The temple roof in front and Tokyo Tower rising behind it, from the main hall's courtyard.", "Turn sideways to the camera at the bottom of the steps so the tower sits over your shoulder.", "Blue hour, 16:45–17:30, when the tower lights up.", "Be quiet in the temple grounds; the main hall is a place of worship.", "tokyotower", /tokyo tower|zojo|東京タワー/i),
+  photoSpot("ps-omoide", "tokyo", "Omoide Yokocho", "思い出横丁", "Omoide Yokocho Shinjuku", "Omoide Yokocho (53136554988).jpg", "Dick Thomas Johnson", "CC BY 2.0",
+    "Down the narrow lane from one end, red lanterns and smoke filling the frame.", "Walk away from the camera mid-alley, or sit at a counter with a skewer.", "After dark, 18:00–21:00.", "Many stalls ask you not to photograph them or their customers. Shoot the lane, not inside.", "omoideyokocho", /omoide|思い出横丁/i),
+  photoSpot("ps-kokomae", "kamakura", "Kamakurakokomae crossing", "鎌倉高校前踏切", "Kamakurakokomae Station level crossing", "Kamakurakokomae Station from a distance - 2022 June 13 various.jpeg", "Nesnad", "CC BY 4.0",
+    "From the uphill pavement: the level crossing, the Enoden train passing and the sea behind.", "Stand on the pavement beside the crossing, facing the sea as the train goes by.", "Trains about every 12 minutes; sunny afternoons light the sea.", "Guards keep people off the road. Never stand in the road or on the tracks.", "kamakurakokomae", /kokomae|enoden|江ノ電/i),
+  photoSpot("ps-daibutsu", "kamakura", "Great Buddha of Kamakura", "鎌倉大仏", "Kotoku-in Great Buddha Kamakura", "Kamakura Daibutsu 20170210.jpg", "Suicasmo", "CC BY-SA 4.0",
+    "From the path to the left of the incense burner, so the Buddha is three-quarters on and the sky clear behind.", "Small in the bottom corner, looking up at it; keep it respectful.", "Opening at 08:00, before the tour groups.", "No posing that mocks the statue.", "kamakuradaibutsu", /daibutsu|great buddha|kotoku/i),
+  photoSpot("ps-chureito", "fuji", "Chureito Pagoda", "忠霊塔", "Chureito Pagoda", "Chureito Pagoda and Mount Fuji 2023-03-07.jpg", "Stjepko Krehula", "CC BY 4.0",
+    "From the viewing deck above the pagoda: pagoda on the left third, Fuji on the right. About 400 steps up.", "Stand at the rail with your back to the camera, both looking at Fuji.", "Sunrise to 09:00; winter mornings are the clearest.", "The deck is narrow: take your shot and give way.", "chureitopagoda", /chureito|arakura|忠霊塔/i),
+  photoSpot("ps-honcho", "fuji", "Honcho Street with Fuji", "本町通り", "Honcho Street Fujiyoshida", "Honcho Street with Mount Fuji in the daytime, Fujiyoshida, 2016.jpg", "DimiTalen", "CC0",
+    "Down the old shopping street with Fuji at the end, from the pavement by the pedestrian bridge.", "Walk on the pavement towards the camera with Fuji above you; zoom 2–3× to make Fuji big.", "Morning, before cloud builds over Fuji.", "The town asks: no photos from the road, and keep quiet. It is a busy residential street.", "honchodori", /honcho|fujiyoshida|本町/i, "Honcho street Fujiyoshida"),
+  photoSpot("ps-lawson", "fuji", "Fuji over the Lawson", "ローソン河口湖駅前店", "Lawson Fujikawaguchiko Station Front", "That famous Lawson and Mount Fuji in Kawaguchiko (54244854384).jpg", "Sergiy Galyonkin", "CC BY-SA 2.0",
+    "From the pavement across the road from the shop: the Lawson sign with Fuji sitting on its roof.", "Stand on the pavement with the shop behind you; a 2× zoom makes Fuji bigger.", "Morning, before cloud covers Fuji.", "A low barrier (since Aug 2025) keeps people off the road. Stay on the pavement, don't cross mid-road or block the shop.", "lawsonfuji", /lawson|ローソン/i, "Lawson Mount Fuji Kawaguchiko"),
+  photoSpot("ps-oishi", "fuji", "Oishi Park lakeside", "大石公園", "Oishi Park Kawaguchiko", "Kawaguchiko, Part III - Kawaguchiko6783.jpg", "lumoplank", "CC0",
+    "From the lakeside path, Fuji across Lake Kawaguchi with the water as the foreground.", "Sit on the lake wall facing Fuji, or a low shot with the lake reflection.", "Early morning, when the lake is still and you may get a reflection.", "Cold by the water in December; dress warm.", "oishipark", /oishi|大石/i),
+  photoSpot("ps-nenba", "fuji", "Iyashi no Sato Nenba", "西湖いやしの里根場", "Saiko Iyashi no Sato Nenba", "Mount Fuji view from Saiko Iyashi no Sato Nenba - Oct 31, 2024.jpg", "sergejf", "CC BY 2.0",
+    "Thatched roofs in front, Fuji behind, from the upper path of the village.", "Walk the path between houses; kimono rental is in the village.", "Morning, while Fuji is clear.", "Paid entry; it closes earlier in winter.", "iyashinosatonenba", /nenba|saiko|西湖/i),
+  photoSpot("ps-heiwa-torii", "hakone", "Torii of Peace", "平和の鳥居", "Hakone Shrine Torii of Peace", "Hakone-jinja torii - Hakone, Japan -DSC05709.jpg", "Daderot", "CC0",
+    "Front on from the top of the lakeside steps, the torii framing Lake Ashi.", "Stand centred under the torii, facing the lake or looking back; each person gets a turn.", "07:00–08:00: the queue is minutes early and can pass 45 minutes at midday.", "Queue for your turn and keep it short. No drones, no big tripods.", "hakoneshrine", /hakone shrine|heiwa-?no-?torii|箱根神社/i),
+  photoSpot("ps-ashi", "hakone", "Lake Ashi with Fuji", "芦ノ湖", "Lake Ashi Moto-Hakone", "Lake Ashi & Mt Fuji & Hakone Shrine.jpg", "Charlie fong", "CC BY-SA 4.0",
+    "From the deck of the sightseeing ship leaving Moto-Hakone: the red torii on the shore and Fuji over the hills.", "At the stern rail with the wake behind you.", "Morning; Fuji is usually hidden by early afternoon.", "Sit on the right side for Fuji when sailing from Togendai to Moto-Hakone.", "lakeashi", /lake ashi|芦ノ湖|pirate ship|sightseeing (?:boat|ship|cruise)/i),
+  photoSpot("ps-owakudani", "hakone", "Owakudani steam", "大涌谷", "Owakudani", "Owakudani Valley and Mount Kammurigatake near Owakudani Station 1.JPG", "そらみみ", "CC BY-SA 3.0",
+    "From the ropeway or the station terrace: the sulphur vents steaming, Fuji behind on a clear day.", "Hold up a black egg (kuro-tamago) in the foreground.", "Morning, on a clear day.", "Sulphur fumes: paths close at short notice; follow the signs.", "owakudani", /owakudani|大涌谷|ropeway/i),
+  photoSpot("ps-inari", "kyoto", "Fushimi Inari torii", "伏見稲荷大社 千本鳥居", "Fushimi Inari Taisha", "Fushimi Inari Taisha- Part II - FushimiInari256.jpg", "lumoplank", "CC0",
+    "Down the tunnel of torii, phone low and centred so the gates stack to a point.", "Walk away from the camera, or turn back with a hand on a gate post.", "Before 07:30, or climb past the Yotsutsuji crossing where crowds thin.", "Shoot in the gaps between walkers; don't block the path.", "fushimiinari", /inari|伏見/i),
+  photoSpot("ps-yasaka", "kyoto", "Yasaka Pagoda lane", "八坂の塔", "Hokan-ji Yasaka Pagoda", "Yasaka-dori early morning with street lanterns and the Tower of Yasaka (Hokan-ji Temple), Kyoto, Japan.jpg", "Basile Morin", "CC BY-SA 4.0",
+    "Up the sloping lane of Yasaka-dori with the pagoda at the top, from the Sannenzaka end.", "Walk up the lane in a kimono, looking back at the camera.", "Before 08:00; the lane is packed by 10:00.", "It is a residential street: keep off doorsteps and don't block cars.", "yasakapagoda", /yasaka pagoda|hokan-?ji|sannenzaka|ninenzaka|八坂の塔/i),
+  photoSpot("ps-bamboo", "kyoto", "Arashiyama bamboo grove", "竹林の小径", "Arashiyama Bamboo Grove", "Bamboo Grove, Arashiyama, Kyoto, Japan.jpg", "Basile Morin", "CC BY-SA 4.0",
+    "Low and pointing up the path so the bamboo closes overhead; 0.5× wide works well.", "Walk down the middle of the path, or look up into the bamboo.", "Before 08:00; by 09:00 it is shoulder to shoulder.", "Don't touch or carve the bamboo.", "arashiyamabambooforest", /arashiyama|bamboo|嵐山/i),
+  photoSpot("ps-kiyomizu", "kyoto", "Kiyomizu-dera stage", "清水寺", "Kiyomizu-dera", "Kiyomizu-dera, Kyoto, November 2016 -01.jpg", "Martin Falbisoner", "CC BY-SA 4.0",
+    "From the Okunoin viewpoint across the valley: the wooden stage and the city behind.", "On the stage itself, lean on the rail with Kyoto behind you.", "Opens 06:00; early morning or late afternoon light.", "Busy at midday; the viewpoint has room for one shot at a time.", "kiyomizudera", /kiyomizu|清水/i),
+  photoSpot("ps-kinkaku", "kyoto", "Kinkaku-ji reflection", "金閣寺", "Kinkaku-ji", "Water reflection of Kinkaku-ji Temple a sunny day, Kyoto, Japan.jpg", "Basile Morin", "CC BY-SA 4.0",
+    "From the first viewing spot after the entrance, the gold pavilion and its reflection in the pond.", "Space is tight: a selfie with the pavilion over your shoulder works best.", "Opening at 09:00, in sun; snow on the roof if you're lucky.", "One-way route: you can't come back to the first spot.", "kinkakuji", /kinkaku|金閣/i),
+  photoSpot("ps-byodoin", "kyoto", "Byodo-in Phoenix Hall", "平等院鳳凰堂", "Byodoin Uji", "Byodoin a098.jpg", "Michael Gunther", "CC BY-SA 4.0",
+    "Across the pond, the hall's reflection centred; it is the building on the ¥10 coin.", "Hold a ¥10 coin up to match the real hall behind it.", "Opening at 08:30, still water.", "Hold the coin, don't toss it in the pond.", "byodoin", /byodo|\buji\b|平等院/i),
+  photoSpot("ps-todaiji", "nara", "Todai-ji Great Buddha Hall", "東大寺", "Todaiji Nara", "The Great Buddha Hall of Tōdai-ji, Nara, November 2016.jpg", "Martin Falbisoner", "CC BY-SA 4.0",
+    "From the far end of the stone path inside the Chumon gate: the whole hall, one of the largest wooden buildings in the world, with you small on the path.", "Stand centred on the stone path facing the camera, arms relaxed, so the hall towers over you. For a closer one, stand by the big bronze lantern in front.", "Morning, before the day-trip crowds.", "Deer roam the approach and will crowd anyone holding crackers, so don't carry any while you shoot.", "todaiji", /todai|nara|奈良/i),
+  photoSpot("ps-kasuga", "nara", "Kasuga Taisha lanterns", "春日大社", "Kasuga Taisha", "Lanterns Kasuga-taisha Nara.jpg", "Gzzz", "CC BY-SA 4.0",
+    "Along the mossy stone-lantern path to the shrine, lanterns receding into the forest.", "Walk slowly up the path between the lanterns, looking ahead or glancing back. A 2× zoom from a few metres behind stacks the lanterns around you.", "Morning light through the trees.", "Stay on the path; the lanterns are shrine property.", "kasugataisha", /kasuga|春日/i),
+  photoSpot("ps-glico", "osaka", "Glico Running Man", "グリコサイン", "Ebisubashi Glico sign", "Glico sign at night, 25th October 2014.JPG", "Tokumeigakarinoaoshima", "CC0",
+    "From the riverside walk at the foot of the Ebisubashi bridge stairs: the whole sign, less crowded than the bridge, whose railings cut it off.", "Copy the Running Man: arms up, one knee high. Shoot from low so you line up with the sign.", "After dark; the canal reflects the neon.", "Ask someone to shoot from the low riverside railing. The small Glico runner figure at the Glico-ya shop is for close-ups.", "glicoman", /dotonbori|ebisubashi|namba|道頓堀/i),
+  photoSpot("ps-osaka-castle", "osaka", "Osaka Castle", "大阪城", "Osaka Castle", "Osaka Castle, South outer moat 20190415 1.jpg", "DXR", "CC BY-SA 4.0",
+    "From the Gokuraku-bashi bridge over the inner moat, the keep above the stone walls.", "Sit on the stone ledge with the keep framed behind.", "Late afternoon light, or lit up after dark.", "Big park: allow 20 minutes to walk in from the station.", "osakacastle", /osaka castle|大阪城/i),
+  photoSpot("ps-lion", "osaka", "Namba Yasaka lion head", "難波八阪神社", "Namba Yasaka Shrine", "Namba-Yasaka-Shrine-entrance seeing lion head.jpg", "Immanuelle", "CC BY 4.0",
+    "Straight on to the 12-metre lion head stage, from the middle of the small courtyard.", "Stand just in front of the open mouth, or turn sideways as if the lion is about to swallow you; a 0.5× wide fits it all in.", "Daytime; quiet early in the morning.", "A working shrine: bow at the gate and keep the poses tasteful.", "nambayasakashrine", /namba yasaka|lion head|難波八阪/i),
+  photoSpot("ps-shinsekai", "osaka", "Shinsekai and Tsutenkaku", "新世界・通天閣", "Tsutenkaku Shinsekai", "Shinsekai and Tsutenkaku at night 2019-04-12.jpg", "Dick Thomas Johnson", "CC BY 2.0",
+    "Down the main street towards Tsutenkaku tower, neon signs and the giant fugu lantern on both sides.", "Mid-street with a kushikatsu in hand.", "Dusk, when the neon comes on.", "Busy street with cars: wait for gaps.", "shinsekai", /shinsekai|tsutenkaku|新世界/i),
+  photoSpot("ps-umeda", "osaka", "Umeda Sky Building", "梅田スカイビル", "Umeda Sky Building", "Umeda Sky Building, Osaka, November 2016 -01.jpg", "Martin Falbisoner", "CC BY-SA 4.0",
+    "From below, the twin towers joined by the floating garden; inside, the escalator tube across the gap.", "On the open-air rooftop ring at sunset, back to the city.", "Sunset, about 16:50 in January.", "Paid observatory; last entry before closing.", "umedaskybuilding", /umeda|梅田/i),
+  photoSpot("ps-usj", "osaka", "Universal Studios globe", "ユニバーサル・スタジオ・ジャパン", "Universal Studios Japan", "UNIVERSAL STUDIOS JAPAN ENTRANCE.jpg", "Tokumeigakarinoaoshima", "CC0",
+    "The spinning globe outside the gate, shot from the side so it isn't hidden by the queue.", "Jump shot in front of the globe; take it on the way out when it's empty.", "After the park closes, or at rope drop.", "Bags are checked at the gate.", "universalstudiosjapan", /universal|usj/i),
+  photoSpot("ps-meriken", "kobe", "Port Tower and BE KOBE", "神戸ポートタワー", "Meriken Park Kobe", "Kobe Port Tower and Maritime Museum, November 2016.jpg", "Martin Falbisoner", "CC BY-SA 4.0",
+    "In Meriken Park, the red Port Tower and the white Maritime Museum together; the BE KOBE letters are on the waterfront.", "Sit on the BE KOBE letters with the harbour behind.", "Dusk, when the tower and museum light up.", "Windy on the waterfront in January.", "bekobe", /meriken|port tower|ポートタワー/i),
+  photoSpot("ps-harborland", "kobe", "Harborland at night", "ハーバーランド", "Kobe Harborland umie MOSAIC", "Kobe Port Tower and Harborland at night 20190202-2.jpg", "そらみみ", "CC BY-SA 4.0",
+    "From the umie MOSAIC deck, Port Tower and Meriken Park lit across the water.", "At the rail with the lights reflecting behind you.", "After dark.", "", "kobeharborland", /harborland|mosaic|ハーバーランド/i),
+  photoSpot("ps-weathercock", "kobe", "Weathercock House", "風見鶏の館", "Kazamidori no Yakata Kobe", "Weathercock House Kobe Kitano Ijinkan 風見鶏の館（旧トーマス住宅）.jpg", "Manish Prabhune", "CC BY 4.0",
+    "From Kitano square below, the brick house with the weathercock on the spire.", "Walk up the square's steps towards the house.", "Morning or late afternoon.", "A steep walk up from Sannomiya.", "kitanoijinkan", /kitano|weathercock|ijinkan|北野/i),
+  photoSpot("ps-jiaolou", "beijing", "Forbidden City corner tower", "故宫角楼", "Forbidden City Northwest Corner Tower", "Forbidden City northwest corner tower and moat.jpg", "Daniel Case", "CC BY-SA 3.0",
+    "From the moat path outside the northwest corner, the tower and its reflection in the moat.", "Lean on the moat wall with the tower over your shoulder.", "Dusk to after dark, when it's lit (your evening on 7 Jan).", "Outside the palace, free and open in the evening.", "forbiddencity", /forbidden|palace museum|故宫/i, "故宫角楼 拍照"),
+  photoSpot("ps-tiananmen", "beijing", "Tiananmen Gate at night", "天安门", "Tiananmen", "Tian'anmen Gate at night (20231231185830).jpg", "N509FZ", "CC BY-SA 4.0",
+    "From the pavement on the north side of Chang'an Avenue, the lit gate front on.", "A simple standing shot; keep it low-key.", "After dark, before the area closes.", "Security check with your passport. No drones, no tripods; police may stop staged shoots.", "tiananmen", /tiananmen|天安门/i, "天安门 夜景 拍照"),
+  photoSpot("ps-taihedian", "beijing", "Hall of Supreme Harmony", "太和殿", "Hall of Supreme Harmony", "Beijing China Forbidden-City-03.jpg", "CEphoto, Uwe Aranas", "CC BY-SA 3.0",
+    "From the far side of the great square, the hall on its white marble terraces, symmetrical.", "Stand dead centre on the square, small against the hall.", "Your 09:00 entry on 8 Jan: go straight to the square before it fills.", "Passport and a booked ticket needed. Red-wall lanes to the west make good portrait shots.", "palacemuseum", /forbidden|palace museum|故宫/i, "故宫 红墙 拍照"),
+];
+
+const PS_CN = new Set(["shanghai", "beijing"]);
+const psCredit = spot => `<a href="${PS_FILE_PAGE(spot.file)}" target="_blank" rel="noopener noreferrer">${esc(spot.author)} · ${esc(spot.licence)}</a>`;
+const psImg = (spot, cls = "") => `<img${cls ? ` class="${cls}"` : ""} src="${PS_COMMONS(spot.file, cls ? 250 : 960)}" alt="${esc(spot.title)}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+
+// The days of the plan that visit a spot, by its name in the day's place and stops.
+function spotDates(spot, days = [], [from, to] = []) {
+  return days.filter(day => (!from || from <= day.date && day.date <= to) && spot.find.test([day.place, day.title, ...(day.activities ?? []).map(row => row.title)].join(" "))).map(day => day.date);
+}
+const psDates = (city, data) => {
+  const dest = data.trip.destinations.find(place => place.id === city[0]);
+  return city[3] ? [city[3], city[3]] : dest ? [dest.from, dest.to] : [];
+};
+const cityOf = id => PHOTO_CITIES.find(([key]) => key === id);
+// The plan as it will run (Plan A/B and active alternatives applied), only the days in the spot's city.
+// A city's last day runs into the next morning (Hakone's torii is on the way to Kyoto).
+const dayAfter = date => new Date(Date.parse(date + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+const planDates = (spot, data) => { const [from, to] = psDates(cityOf(spot.city), data); return spotDates(spot, plannedDays(data), from ? [from, dayAfter(to)] : []); };
+const psRange = ([from, to]) => !from ? "" : from === to ? niceDate(from) : `${niceDate(from)} – ${niceDate(to)}`;
+
+function photoCity(view) {
+  const ids = PHOTO_CITIES.map(([id]) => id);
+  if (ids.includes(view.target)) return view.target;
+  const here = PHOTO_CITIES.find(city => { const [from, to] = psDates(city, view.data); return from && from <= view.date && view.date <= to && city[3]; }) ??
+    PHOTO_CITIES.find(city => { const [from, to] = psDates(city, view.data); return from && from <= view.date && view.date <= to && city[0] !== "shanghai"; });
+  return view.phase === "live" && here ? here[0] : "tokyo";
+}
+
+function photosView(view) {
+  const city = photoCity(view), spots = PHOTO_SPOTS.filter(spot => spot.city === city);
+  const [, name, jp] = PHOTO_CITIES.find(([id]) => id === city);
+  const when = psRange(psDates(PHOTO_CITIES.find(([id]) => id === city), view.data));
+  return `<div class="page-heading route-heading"><div><h1>Photo spots</h1><p>The shot, the pose and when to go</p></div></div>
+  <nav class="ps-cities" aria-label="City">${PHOTO_CITIES.map(([id, label]) => `<a href="#photos/${id}"${id === city ? ' aria-current="true"' : ""}>${label}</a>`).join("")}</nav>
+  <p class="ps-city"><b lang="${PS_CN.has(city) ? "zh-CN" : "ja"}">${jp}</b> ${name}${when ? ` · ${when}` : ""} · ${spots.length} spots</p>
+  <ul class="ps-list">${spots.map(spot => {
+    const dates = planDates(spot, view.data);
+    return `<li><button type="button" data-sheet-photo="${spot.id}">${psImg(spot, "ps-thumb")}<span><b>${esc(spot.title)}</b><small>${esc(spot.when.split(/[;,.]/)[0])}</small>${dates.length ? `<em>${icon("calendar")}On your plan · ${dates.map(date => niceDate(date)).join(", ")}</em>` : ""}</span>${icon("next")}</button></li>`;
+  }).join("")}</ul>
+  <p class="ps-foot">Photos from Wikimedia Commons, credited on each spot. Creator shots open in Instagram, TikTok${PS_CN.has(city) ? " or Xiaohongshu" : " or Pinterest"}.</p>`;
+}
+
+function photoSheet(id, view) {
+  const spot = PHOTO_SPOTS.find(row => row.id === id);
+  if (!spot) return "";
+  const [, cityName] = PHOTO_CITIES.find(([key]) => key === spot.city), cn = PS_CN.has(spot.city);
+  const dates = planDates(spot, view.data);
+  const tips = [["camera", "The shot", spot.frame], ["sparkle", "You in the shot", spot.pose], ["clock", "When", spot.when], ["flag", "Heads-up", spot.note]].filter(([, , text]) => text);
+  const words = encodeURIComponent(spot.words), pose = encodeURIComponent(`${spot.words}${cn ? "" : " photo pose"}`);
+  const creators = [["Instagram", `https://www.instagram.com/explore/tags/${spot.tag}/`],
+    ["TikTok", `https://www.tiktok.com/search?q=${pose}`],
+    cn ? ["小红书", `https://www.xiaohongshu.com/search_result?keyword=${words}`] : ["Pinterest", `https://www.pinterest.com/search/pins/?q=${pose}`]];
+  return `<figure class="ex-photo ps-photo">${psImg(spot)}<figcaption>${psCredit(spot)}</figcaption></figure>
+    <p class="ex-kind">${icon("camera")}Photo spot · ${esc(cityName)}${dates.length ? ` · ${dates.map(date => niceDate(date)).join(", ")}` : ""}</p>
+    <h2>${esc(spot.title)}</h2><p class="pl-say" lang="${cn ? "zh-CN" : "ja"}">${esc(spot.jp)}</p>
+    <ul class="ps-tips">${tips.map(([glyph, label, text]) => `<li>${icon(glyph)}<span><b>${label}</b>${esc(text)}</span></li>`).join("")}</ul>
+    <p class="ps-learn">See how creators shoot it</p>
+    <div class="ps-creators">${creators.map(([label, href]) => `<a target="_blank" rel="noopener noreferrer" href="${href}">${esc(label)}${icon("next")}</a>`).join("")}</div>
+    ${navigator.onLine === false ? "" : `<iframe class="pl-map" title="Map of ${esc(spot.title)}" loading="lazy" referrerpolicy="no-referrer" src="https://www.google.com/maps?q=${encodeURIComponent(spot.map)}&z=16&output=embed"></iframe>`}
+    <div class="pl-acts"><a class="pl-main" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.map)}">${icon("go")}Google Maps</a><button type="button" class="pl-icon" data-copy="${esc(spot.jp)}" aria-label="Copy the local name">${icon("copy")}</button></div>`;
+}
+
 // ---- places.js
 
 
@@ -5297,11 +5474,12 @@ function taxCardFor(view, date, esc) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
   ["Trip tools", [["wallet", "Travel wallet", "wallet"], ["weather", "Weather", "sun"],
-    ["explore", "Explore", "compass"], ["intel", "Trip Intelligence", "flag"],
+    ["explore", "Explore", "compass"], ["photos", "Photo spots", "camera"], ["intel", "Trip Intelligence", "flag"],
     ["tasks", "Checklist", "check"]]],
   ["Archive", [["journal", "Journal", "book"], ["resources", "Resources", "link"]]],
 ];
@@ -6458,6 +6636,7 @@ function more(view) {
     ["bookings", "Bookings", "ticket", "Tickets and hotels"],
     ["tasks", "Checklist", "check", left ? `${left} left to do` : "All done"],
     ["explore", "Explore", "compass", "Food and sights"],
+    ["photos", "Photo spots", "camera", "The must-take shots"],
     ["transport", "Transport", "train", "Routes and fares"],
     ["weather", "Weather", "sun", "Every city"],
     ["intel", "Trip Intelligence", "flag", unread ? `${unread} new from Muse` : "From Muse"],
@@ -6470,7 +6649,7 @@ function more(view) {
   <section class="panel more-box" id="more-settings"></section>`;
 }
 
-const views = { more, desk: deskView, lounge: loungeView, overview, itinerary, wallet, weather, transport, bookings, explore, intel, tasks, journal, resources };
+const views = { more, desk: deskView, lounge: loungeView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
 
 // ---- notes.js
 // What's new: the release notes for the travellers, one card per version, each line tagged New, Improved or Fixed.
@@ -6744,6 +6923,7 @@ async function updatePhoneWeather(destinations) {
 }
 
 // ---- app.js
+
 
 
 
@@ -7712,9 +7892,9 @@ async function saveBudget(form) {
 const placeSheet = document.querySelector("#place-sheet"), sheetBody = placeSheet.querySelector("div");
 placeSheet.querySelector("button").innerHTML = icon("close");
 document.addEventListener("click", event => {
-  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket],[data-sheet-explore],[data-sheet-shuttle]");
+  const opener = event.target.closest("[data-sheet-place],[data-sheet-stay],[data-sheet-ticket],[data-sheet-explore],[data-sheet-shuttle],[data-sheet-photo]");
   if (opener && data) {
-    const html = opener.dataset.sheetExplore ? exploreSheet(opener.dataset.sheetExplore, viewState()) : sheetFor(opener, viewState());
+    const html = opener.dataset.sheetPhoto ? photoSheet(opener.dataset.sheetPhoto, viewState()) : opener.dataset.sheetExplore ? exploreSheet(opener.dataset.sheetExplore, viewState()) : sheetFor(opener, viewState());
     if (!html) return;
     sheetBody.innerHTML = html;
     if (!placeSheet.open) placeSheet.showModal();
