@@ -47,7 +47,9 @@ function fromNetwork(request, key, name = CACHE) {
 
 // Fetch the page in the background; if it changed, keep it and tell the open app that a new release is ready.
 async function refreshPage(key) {
-  const response = await fetch(key, { cache: "no-store", credentials: "same-origin" });
+  // GitHub Pages' CDN keeps a page up to 10 minutes; a unique query asks it for the newest copy. Stored under the plain key.
+  const latest = new URL(key); latest.searchParams.set("fresh", Date.now());
+  const response = await fetch(latest.href, { cache: "no-store", credentials: "same-origin" });
   if (!response.ok) return;
   const cache = await caches.open(CACHE);
   const [fresh, old] = await Promise.all([response.clone().text(), cache.match(key).then(hit => hit ? hit.text() : "")]);

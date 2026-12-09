@@ -963,6 +963,16 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .desk-photos img { display: block; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1px var(--hair); }
 .desk-photos button { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: var(--color-ink); color: #fff; } .desk-photos button svg { width: 14px; }
 .desk-thumb { display: block; width: 72px; height: 72px; margin-bottom: 6px; border-radius: 12px; object-fit: cover; }
+/* v1.51.2: readable own bubble, times that never wrap, a clear Saved state, See the day */
+.desk-me { color: var(--pl-on, #fff); }
+.desk-edit-day details li { display: block; padding-left: 3.3em; text-indent: -3.3em; }
+.desk-edit-day details li > b { display: inline-block; width: 3.3em; text-indent: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desk-edit-day li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.desk-edit-head b { display: inline-flex; align-items: center; gap: 5px; } .desk-edit-head b svg { width: 16px; height: 16px; }
+.desk-edit-card.is-saved .desk-edit-head b { font-size: .9rem; }
+.desk-edit-card.is-saved { --saved: #2f7d52; background: color-mix(in srgb, var(--saved) 9%, var(--pl-card)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--saved) 40%, transparent); } .desk-edit-card.is-saved .desk-edit-head b { color: var(--saved); }
+[data-theme="dark"] .desk-edit-card.is-saved { --saved: #86d9a8; }
+.desk-edit-acts .desk-edit-see { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); font: 600 .95rem var(--font-ui); text-decoration: none; } .desk-edit-see svg { width: 17px; }
 
 /* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
  * These are fallbacks: palettes.js sets the real colours (More → Colours), an accent and four hues
@@ -2117,7 +2127,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.51.0"; window.__RELEASE_NOTES__ = [{"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.51.1"; window.__RELEASE_NOTES__ = [{"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3561,7 +3571,7 @@ function deskEditCard(view, edit, ref) {
   const days = view?.data?.days ?? [], state = edit.state ?? "saved";
   const busy = state === "saving" || state === "undoing";
   const what = edit.kind === "expense" ? "wallet" : "plan";
-  const head = { proposed: `Change to your ${what} · not saved yet`, saving: "Saving…", saved: `Saved to your ${what}`, undoing: "Undoing…",
+  const head = { proposed: `Change to your ${what} · not saved yet`, saving: "Saving…", saved: `${icon("check")}Saved to your ${what}`, undoing: "Undoing…",
     undone: `Undone · ${what} put back`, dismissed: "Not saved", failed: "Not saved" }[state] ?? "Change";
   const travellers = view?.data?.trip?.travellers ?? [];
   const body = edit.kind === "expense" ? `<div class="desk-edit-day"><h4>Shared wallet</h4><ul>${edit.changes.flatMap(change => deskEditDiff(change, travellers))
@@ -3575,10 +3585,12 @@ function deskEditCard(view, edit, ref) {
     return `<div class="desk-edit-day"><h4>${deskEsc(deskDate(change.date))}${day?.place ? ` · ${deskEsc(deskClean(day.place))}` : ""}${change.tab === "Contingencies" && change.after?.status === undefined ? ` <small>(${deskEsc(/^Plan [AB]\s*·/.test(change.backup ?? "") ? (change.backup ?? "").slice(0, 6) : "backup plan")})</small>` : ""}</h4>
       <ul>${deskEditDiff(change).map(([kind, html]) => `<li class="is-${kind}"><i aria-hidden="true">${{ add: "+", drop: "−", move: "↻", field: "✎" }[kind]}</i><span>${html}</span></li>`).join("")}</ul>${full}</div>`;
   }).join("");
+  const seeDay = edit.kind === "expense" ? "" : [...new Set(edit.changes.map(change => change.date || change.legDate).filter(date => /^\d{4}-\d\d-\d\d$/.test(date ?? "")))].length === 1
+    ? edit.changes.map(change => change.date || change.legDate).find(Boolean) : "";
   const when = edit.at && state === "saved" ? ` <time>${deskEsc(deskWhen(Date.parse(edit.at)))}</time>` : "";
   const acts = state === "proposed" || (state === "failed" && edit.retry)
     ? `<button type="button" class="is-primary" data-desk-confirm="${ref}">${icon("check")}Confirm</button><button type="button" data-desk-dismiss="${ref}">Not now</button>`
-    : state === "saved" ? `<button type="button" data-desk-undo="${ref}">${icon("refresh")}Undo</button>`
+    : state === "saved" ? `${seeDay ? `<a class="desk-edit-see" href="#itinerary/${deskEsc(seeDay)}">${icon("calendar")}See the day</a>` : ""}<button type="button" data-desk-undo="${ref}">${icon("refresh")}Undo</button>`
     : busy ? `<span class="desk-edit-wait" role="status">One moment…</span>` : "";
   return `<div class="desk-edit-card is-${state}" data-edit-id="${deskEsc(edit.id)}"><p class="desk-edit-head"><b>${head}</b>${when}</p>
     <p class="desk-edit-sum">${deskEsc(edit.summary)}</p>${body}
@@ -3676,8 +3688,8 @@ function deskThread(view) {
   const lastUser = messages.findLastIndex(m => m.role === "user"), lastAnswer = messages.length - 1;
   const canShare = typeof navigator !== "undefined" && Boolean(navigator.share);
   return messages.map((message, index) => message.role === "user"
-    ? `<div class="desk-me-row">${index === lastUser && !deskState.busy && !message.local ? `<button type="button" class="desk-edit" data-desk-edit aria-label="Edit and resend">${icon("pencil")}</button>` : ""}<p class="desk-me${message.local ? " is-cmd" : ""}">${(message.thumbs ?? []).map(t => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? `<img class="desk-thumb" src="${t}" alt="Photo">` : "").join("")}${deskEsc(message.content)}</p></div>`
-    : `<div class="desk-tomo">${tomoFace}<div class="desk-answer${message.local ? " is-local" : ""}">${deskMarkup(message.content)}
+    ? `<div class="desk-me-row">${index === lastUser && !deskState.busy && !message.local ? `<button type="button" class="desk-edit" data-desk-edit aria-label="Edit and resend">${icon("pencil")}</button>` : ""}<p class="desk-me${message.local ? " is-cmd" : ""}">${(message.thumbs ?? []).map(t => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(t) ? `<img class="desk-thumb" src="${t}" alt="Photo">` : "").join("")}${deskEsc(message.shown ?? message.content)}</p></div>`
+    : `<div class="desk-tomo">${tomoFace}<div class="desk-answer${message.local ? " is-local" : ""}">${message.edit && deskClean(message.content).replace(/[.\s]+$/, "") === deskClean(message.edit.summary).replace(/[.\s]+$/, "") ? "" : deskMarkup(message.content)}
         ${message.edit ? deskEditCard(view, message.edit, String(index)) : ""}${(message.edits ?? []).map((edit, j) => deskEditCard(view, edit, `${index}:${j}`)).join("")}
         <div class="desk-foot">${message.local ? `<span class="desk-tag">From your plan</span>` : ""}${(message.sources ?? []).map(source => `<a href="${deskEsc(source.url)}" target="_blank" rel="noopener noreferrer" title="${deskEsc(source.title)}">${deskEsc(deskHost(source.url))}</a>`).join("")}
         <span class="desk-acts"><time>${deskClock(message.at)}</time>${index === lastAnswer && !deskState.busy && !message.local ? `<button type="button" data-desk-retry aria-label="Ask again">${icon("refresh")}</button>` : ""}${canShare ? `<button type="button" data-desk-share="${index}" aria-label="Share answer">${icon("share")}</button>` : ""}<button type="button" data-desk-copy="${index}" aria-label="Copy answer">${icon("copy")}</button></span></div></div></div>`).join("")
@@ -3732,7 +3744,7 @@ const deskSendButton = () => deskState.busy ? `<button type="button" class="desk
 function deskView(view) {
   return `<div class="page-heading route-heading"><div><h1>${assistant.name}</h1><p></p></div></div>
     <section class="desk">${deskBar()}<div id="desk-thread" aria-live="polite">${deskState.panel ? deskList() : deskThread(view)}</div>
-      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}${deskPhotoStrip()}</div><button type="button" class="desk-photo" data-desk-photo aria-label="Add a photo or screenshot">${icon("camera")}</button><input type="file" id="desk-file" accept="image/*" multiple hidden><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}, or type /" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}${deskPhotoStrip()}</div><button type="button" class="desk-photo" data-desk-photo aria-label="Add a photo or screenshot">${icon("camera")}</button><button type="button" class="desk-photo" data-desk-command="edit" aria-label="Change the plan or an expense (/edit)">${icon("pencil")}</button><input type="file" id="desk-file" accept="image/*" multiple hidden><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}, or type /" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
         ${deskSendButton()}</form></section>`;
 }
 
@@ -3778,7 +3790,8 @@ function deskRunCommand({ command: [name, about, run], words }, text) {
     if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     return;
   }
-  if (typeof run === "string") return deskAsk(words ? `${run}. ${words}` : run, about.replace(/^Ask Tomo: /, ""));
+  // The bubble shows what was typed ("/edit …"); Tomo gets the command's words.
+  if (typeof run === "string") return deskAsk(words ? `${run}. ${words}` : run, name === "edit" ? words : about.replace(/^Ask Tomo: /, ""), text.trim());
   if (run === deskCmdChanges) return deskListChanges(text);
   let answer;
   try { answer = run(deskNowView, words); } catch (error) { console.error(error); answer = "I couldn't read that from the trip data. Try Get latest, then ask again."; }
@@ -3832,7 +3845,7 @@ async function deskAddPhotos(files) {
 const deskPhotoStrip = () => deskState.photos.length ? `<div class="desk-photos">${deskState.photos.map((p, i) =>
   `<span><img src="${p.thumb}" alt="Photo ${i + 1}"><button type="button" data-desk-unphoto="${i}" aria-label="Remove photo ${i + 1}">${icon("close")}</button></span>`).join("")}</div>` : "";
 
-async function deskAsk(question, title) {
+async function deskAsk(question, title, shown) {
   question = String(question ?? "").trim();
   if (!question && deskState.photos.length && !deskState.busy) question = "Here's a photo.";
   if (!question || deskState.busy) return;
@@ -3840,7 +3853,7 @@ async function deskAsk(question, title) {
   if (found) return deskRunCommand(found, question);
   const chat = deskOpenChat(title ?? question);
   const photos = deskState.photos.splice(0);
-  chat.messages.push({ role: "user", content: question, at: Date.now(), ...(photos.length ? { thumbs: photos.map(p => p.thumb) } : {}) });
+  chat.messages.push({ role: "user", content: question, at: Date.now(), ...(shown && shown !== question ? { shown } : {}), ...(photos.length ? { thumbs: photos.map(p => p.thumb) } : {}) });
   deskState.sending = photos;
   chat.updated = Date.now();
   deskState.error = ""; deskState.panel = false;
@@ -3887,7 +3900,7 @@ async function deskSend(chat, question) {
 
 function deskLastQuestion(chat) {
   const at = chat ? chat.messages.findLastIndex(m => m.role === "user" && !m.local) : -1;
-  return at < 0 || chat.messages.slice(at + 1).some(m => m.local) ? null : { at, question: chat.messages[at].content };
+  return at < 0 || chat.messages.slice(at + 1).some(m => m.local) ? null : { at, question: chat.messages[at].content, typed: chat.messages[at].shown ?? chat.messages[at].content };
 }
 
 function deskRetry() {
@@ -3902,10 +3915,10 @@ function deskEdit() {
   if (!last || deskState.busy) return;
   chat.messages.splice(last.at);
   if (!chat.messages.length) deskStore.current = "";
-  deskState.draft = last.question; deskState.error = "";
+  deskState.draft = last.typed; deskState.error = "";
   deskSave(); deskPaint(false);
   const input = deskRoot.querySelector("#desk-input");
-  input.value = last.question; input.style.height = ""; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; input.focus();
+  input.value = last.typed; input.style.height = ""; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; input.focus();
 }
 
 function deskNew() {
