@@ -2319,6 +2319,31 @@ html.is-presenting { background: #fbf8f2; }
 .usj-ks-map svg { width: 17px; height: 17px; }
 .usj-ks-all { align-self: center; margin: 22px 0 8px; }
 
+/* Sky tickets 展望台 (usj.js skyView): Shibuya Sky at sunset. Warm dusk, not dark blue: peach sky, coral sun,
+   a lilac city skyline. The ticket keeps the sunset gradient. */
+.tone-sky { --t1: #ff9d6c; --t2: #e8607a; --t-ink: #fff; --t-soft: #ffe8de; --t-line: #e8607a; }
+.tone-sky .usj-face { background-image: linear-gradient(155deg, #ffb27a 0%, #ff8a73 48%, #d96a9a 100%); }
+.tone-sky .usj-face::after { background: var(--color-canvas, #f4f5f7); }
+.sky-hero { padding-bottom: 92px; background: linear-gradient(180deg, #fff1e4 0%, #ffd9c4 55%, #ffc2b4 100%); }
+.sky-hero .usj-eb { color: #c2506e; }
+.sky-hero h1 em { color: #e8607a; }
+.sky-hero .usj-who button[aria-pressed="true"] { background: #e8607a; box-shadow: 0 6px 14px -8px rgba(232, 96, 122, .8); }
+.sky-scene { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 110px; pointer-events: none; }
+.sky-sun { fill: #ff9d6c; opacity: .9; }
+.sky-far { fill: #e9a3b6; opacity: .75; }
+.sky-near { fill: #b97aa6; opacity: .9; }
+.sky-rail { stroke: #fff; stroke-width: 2; opacity: .7; }
+.sky-pass { color: #7a2f45; background: #ffe8de; box-shadow: inset 0 0 0 1px #f6c2b0; }
+.sky-pass > svg:first-child { color: #e8607a; }
+.sky-pass small { color: #8c4a5c; }
+.usj-entry.is-sky .usj-entry-g { background: linear-gradient(150deg, #ffb27a, #e8607a); }
+.usj-entry.is-sky > svg { color: #e8607a; }
+.usj-tab.is-sky svg { color: #e8607a; }
+.lxp.is-usj.tone-sky .lxp-eb { color: #c2506e; }
+.tone-sky .usj-stamp { color: rgba(255, 255, 255, .24); }
+.usj-entry.is-sky { background: linear-gradient(120deg, #fff1e4 0%, #ffd9c4 55%, #f6d0e0 100%); }
+.pl-stop > .usj-tab.is-sky { background: linear-gradient(120deg, #fff1e4, #ffd9c4 60%, #f6d0e0); }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -2504,7 +2529,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.65.4"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.65.5"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3603,6 +3628,7 @@ function presentPass(data, loungeId) {
 
 
 // Park tickets 遊園 (#park): the USJ Studio Pass, Super Nintendo World timed entry, the food voucher and the Kansai pass.
+// Sky tickets 展望台 (#sky, from v1.65.5): Shibuya Sky, Passes kind "Attraction", same wallet, own page and colours.
 // Rows come from the private Passes tab (kind "Park") through the passcode-locked feed: the QR text per traveller in
 // codeYou / codeFriend, the ticket files' tokens in `photos` ("you friend"), the vault key in `credit`.
 // The real ticket pages and PDFs sit encrypted in the public site (assets/vault, tools/vault.py); the phone decrypts
@@ -3617,6 +3643,7 @@ const USJ_LOOKS = [
   { test: /studio|admission/i, tone: "sun", ja: "入場券", en: "Studio Pass", big: () => "1 Day", sub: t => t.access || "Main gate", stamp: "入" },
   { test: /nintendo.*(timed|entry)|timed entry/i, tone: "mario", ja: "整理券", en: "Nintendo World entry", big: t => t.hours || "Timed", sub: () => "Area timed entry", stamp: "時" },
   { test: /food|voucher/i, tone: "yoshi", ja: "食事券", en: "Food voucher", big: () => "1 snack", sub: () => "Inside Nintendo World", stamp: "食" },
+  { test: /shibuya sky/i, tone: "sky", ja: "展望台", en: "Shibuya Sky", big: t => t.hours || "Sky", sub: t => t.access || "14F entrance", stamp: "空" },
   { test: /kansai|have fun/i, tone: "sakura", ja: "関西パス", en: "Kansai pass", big: t => usjText(t.access).match(/^\d+ spots?/)?.[0] ?? "Pass", sub: t => usjText(t.access).replace(/^\d+ spots?\s*/, "") || "Kansai", stamp: "遊" },
 ];
 const usjLook = ticket => USJ_LOOKS.find(look => look.test.test(`${ticket.id} ${ticket.title}`)) ?? { tone: "sun", ja: "チケット", en: "Ticket", big: t => t.hours || "", sub: t => t.place, stamp: "券" };
@@ -3628,10 +3655,10 @@ const usjBlock = `<svg class="usj-block" viewBox="0 0 32 32" aria-hidden="true">
 const usjPipe = `<svg class="usj-pipe" viewBox="0 0 60 90" aria-hidden="true"><rect x="8" y="20" width="44" height="74" fill="#3cc85a" stroke="#1d7a35" stroke-width="2.5"/><rect x="2" y="4" width="56" height="20" rx="3" fill="#4ed86a" stroke="#1d7a35" stroke-width="2.5"/><rect x="9" y="8" width="7" height="12" rx="2" fill="#b8f5c4"/><rect x="15" y="24" width="6" height="66" fill="#8ee8a0" opacity=".7"/></svg>`;
 const usjScene = () => `<div class="usj-scene" aria-hidden="true">${usjPipe}${usjBlock}${usjCoin("c1")}${usjCoin("c2")}${usjCoin("c3")}${usjStar("s1")}<i class="usj-bricks"></i></div>`;
 
-function parksOf(data) {
+function ticketsOf(data, kind) {
   const rows = Array.isArray(data?.passes) ? data.passes : [];
   const travellers = data?.trip?.travellers ?? [];
-  return rows.filter(row => /^park$/i.test(usjText(row.kind)) && usjText(row.id)).map(row => {
+  return rows.filter(row => kind.test(usjText(row.kind)) && usjText(row.id)).map(row => {
     const tokens = usjText(row.photos).split(/\s+/).filter(token => /^[a-z0-9-]{8,64}$/i.test(token));
     const ticket = { id: usjText(row.id), title: usjText(row.title), place: usjText(row.place), date: usjIso(row.date),
       from: usjIso(row.validFrom), to: usjIso(row.validTo), hours: usjText(row.hours), access: usjText(row.access),
@@ -3645,6 +3672,11 @@ function parksOf(data) {
     return { ...ticket, look: usjLook(ticket) };
   }).filter(ticket => ticket.guests.length);
 }
+const parksOf = data => ticketsOf(data, /^park$/i);
+// Timed sights with their own ticket (Shibuya Sky): Passes kind "Attraction".
+const skiesOf = data => ticketsOf(data, /^attraction$/i);
+const anyTicket = (data, id) => [...parksOf(data), ...skiesOf(data)].find(t => t.id === id);
+const skiesOn = (data, date) => skiesOf(data).filter(t => t.date === date);
 // The park tickets for a day (the Kansai pass has no day of its own, so it only rides along with the others).
 const parksOn = (data, date) => { const all = parksOf(data); return all.some(t => t.date === date) ? all : []; };
 const usjDay = data => parksOf(data).find(t => t.date)?.date ?? "";
@@ -3782,7 +3814,7 @@ const usjSwitch = (ticket, guest) => ticket.guests.length > 1 ? `<div class="lxp
   `<button type="button" data-usj-dwho="${esc(g.id)}" data-usj-ticket="${esc(ticket.id)}" aria-pressed="${g.id === guest.id}">${esc(usjFirst(g.name))}</button>`).join("")}</div>` : "";
 
 function presentUsj(data, id) {
-  const ticket = parksOf(data).find(t => t.id === id);
+  const ticket = anyTicket(data, id);
   if (!ticket) return;
   usjData = data;
   const guest = usjGuest(ticket), look = ticket.look, dialog = usjDialog("usj-present");
@@ -3798,7 +3830,7 @@ function presentUsj(data, id) {
     ${ticket.directions.length ? `<ul class="usj-how">${ticket.directions.map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}
     ${ticket.key && guest.token ? `<button type="button" class="usj-pill" data-usj-original="${esc(ticket.id)}">${icon("ticket")}Show the original ticket</button>` : ""}
     ${look.tone === "sakura" ? `<button type="button" class="usj-pill" data-usj-kansai>${icon("pin")}Where to use it</button>` : ""}
-    <p class="lxp-note">${icon("sun")}<span>${look.tone === "sun" ? "The gate wants this QR on paper: print it. This screen is the backup. " : ""}Turn brightness up. The screen stays awake while the ticket is open.</span></p>`;
+    <p class="lxp-note">${icon("sun")}<span>${look.tone === "sun" ? "The gate wants this QR on paper: print it. This screen is the backup. " : look.tone === "sky" ? "You enter with your passport at the gate; show this QR only if staff ask. " : ""}Turn brightness up. The screen stays awake while the ticket is open.</span></p>`;
   usjShow(dialog);
 }
 
@@ -3835,10 +3867,10 @@ async function vaultOpen(keyText, token, ext) {
 
 // Every locked ticket file, saved on this phone the first time the park page opens (≈ 7 MB, once).
 let usjSaving = null;
-function usjPrefetch(data) {
-  const files = parksOf(data).flatMap(t => t.key ? t.guests.filter(g => g.token).flatMap(g => [[g.token, "jpg"], [g.token, "pdf"]]) : []);
+function usjPrefetch(data, tickets = parksOf(data)) {
+  const files = tickets.flatMap(t => t.key ? t.guests.filter(g => g.token).flatMap(g => [[g.token, "jpg"], [g.token, "pdf"]]) : []);
   if (!files.length || typeof caches === "undefined") return;
-  usjSaving ??= Promise.all(files.map(([token, ext]) => vaultFile(token, ext))).then(() => true, () => { usjSaving = null; return false; });
+  usjSaving = usjSaving && usjSaving.count === files.length ? usjSaving : Object.assign(Promise.all(files.map(([token, ext]) => vaultFile(token, ext))).then(() => true, () => { usjSaving = null; return false; }), { count: files.length });
   usjSaving.then(ok => {
     const line = document.querySelector("[data-usj-offline]");
     if (line && ok) { line.classList.add("is-saved"); line.querySelector("span").textContent = `All ${files.length / 2} tickets saved on this phone. They open without internet.`; }
@@ -3846,7 +3878,7 @@ function usjPrefetch(data) {
 }
 
 async function openUsjOriginal(data, id) {
-  const ticket = parksOf(data).find(t => t.id === id);
+  const ticket = anyTicket(data, id);
   const guest = ticket && usjGuest(ticket);
   if (!guest?.token || !ticket.key) return;
   usjData = data;
@@ -3883,6 +3915,41 @@ async function usjShare(button) {
 
 /* ---------- The day: a slim tab on the park stop of the itinerary ---------- */
 const usjTab = tickets => `<a class="usj-tab" href="#park" aria-label="Open the park tickets">${icon("qr")}<b>Park tickets</b><span>${tickets.length} passes each</span>${icon("next")}</a>`;
+
+/* ---------- Sky tickets 展望台 (#sky): Shibuya Sky at sunset ---------- */
+// Entry is by passport at the gate (the voucher says so); the QR is for staff checks. Our own drawing of a city
+// skyline at dusk, a setting sun and the open rooftop rail, no logos.
+const skyScene = () => `<svg class="sky-scene" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <circle class="sky-sun" cx="300" cy="78" r="30"/>
+  <path class="sky-far" d="M0 120V86h18V70h14v16h10V60h20v26h12V74h16v12h14V52h10l6-8 6 8h8v34h12V66h18v20h10V58h22v28h10V72h16v14h12V62h18v24h14V76h12v10h18V68h20V80h26V64h18v22h18V72h22v48z"/>
+  <path class="sky-near" d="M0 120V98h26V84h22v14h16V90h24v8h20V76h12v-8h14v8h10v22h22V86h18v12h26V80h16v18h22V88h20v10h18V82h24v16h20V92h28V84h22v8h20v28z"/>
+  <path class="sky-rail" d="M0 106h400" />
+</svg>`;
+function skyView(view) {
+  const tickets = skiesOf(view.data);
+  if (!tickets.length) {
+    return `<div class="page-heading route-heading"><div><h1>Sky tickets</h1><p>Shibuya Sky</p></div></div>
+      <p class="empty">No sky tickets yet. They come from the Passes tab of the trip sheet.</p>`;
+  }
+  const people = tickets[0].guests, me = usjGuest(tickets[0]), first = tickets[0];
+  const slot = usjText(first.access).match(/\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}/)?.[0] ?? first.hours;
+  if (typeof document !== "undefined") setTimeout(() => usjPrefetch(view.data, tickets), 400);
+  return `<article class="usj-w sky-w">
+    <header class="usj-hero sky-hero">
+      <a class="usj-back" href="#bookings" aria-label="Back">${icon("back")}</a>
+      ${skyScene()}
+      <p class="usj-eb"><span lang="ja">渋谷スカイ</span> · Shibuya Scramble Square</p>
+      <h1>Sky at <em>sunset</em></h1>
+      <p class="usj-date">${first.date ? esc(niceDate(first.date, { weekday: "long", day: "numeric", month: "long" })) : ""}${slot ? ` · enter <b>${esc(slot)}</b>` : ""}</p>
+      ${people.length > 1 ? `<div class="usj-who" role="group" aria-label="Whose tickets">${people.map(g =>
+        `<button type="button" data-usj-who="${esc(g.id)}" aria-pressed="${g.id === me.id}">${esc(usjFirst(g.name))}</button>`).join("")}</div>` : ""}
+    </header>
+    <div class="usj-print sky-pass">${icon("flag")}<span><b>Bring both passports</b><small>Each of you holds your own passport over the gate reader on 14F. The QR is only for staff checks.</small></span></div>
+    <ol class="usj-stack">${tickets.map(usjCard).join("")}</ol>
+    <p class="usj-off" data-usj-offline>${icon("lock")}<span>Locked on this phone. Opens without internet once saved.</span></p>
+  </article>`;
+}
+const skyTab = tickets => `<a class="usj-tab is-sky" href="#sky" aria-label="Open the Shibuya Sky tickets">${icon("qr")}<b>Sky tickets</b><span>${tickets[0]?.guests.length ?? 2} people · passports at the gate</span>${icon("next")}</a>`;
 
 // ---- desk.js
 // Tomo 友 ("friend, companion"), the trip assistant (B-06): ask questions about the trip. Answers come from Claude through the
@@ -5843,6 +5910,7 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
   const from = !ahead ? 0 : next < 0 ? rows.findLastIndex(row => row.kind === "ticket" || clock.test(row.time ?? "")) + 1 : next + 1;
   // Park tickets ride on the first stop that's about the park (the gates, USJ, Nintendo World).
   let park = parksOn(view.data, day.date);
+  let sky = skiesOn(view.data, day.date);
   let lounge = rows.some(row => row.kind === "ticket" && row.ticket.kind === "plane") && loungeFor(view.data, day.date, rows.flatMap(row => row.kind === "ticket" ? flightNos(row.ticket.row) : []));
   const items = rows.slice(from).map((row, i) => {
     const at = i + from, old = today && (next < 0 || at < next) && clock.test(row.time ?? "");
@@ -5860,9 +5928,11 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
     const open = pick ? `data-sheet-explore="${esc(pick.id)}"` : tap(row);
     const parkTab = park.length && /\b(USJ|Universal|Nintendo|gates?)\b/i.test(`${row.title} ${row.detail ?? ""} ${row.text ?? ""}`) ? usjTab(park) : "";
     if (parkTab) park = [];
+    const skyTabHtml = sky.length && /Shibuya Sky/i.test(`${row.title} ${row.detail ?? ""} ${row.text ?? ""}`) ? skyTab(sky) : "";
+    if (skyTabHtml) sky = [];
     const state = `${old ? " old" : ""}${at === next ? " next" : ""}`, node = name => name ? `<i class="pl-node">${icon(name)}</i>` : "<i></i>";
     const ride = row.by ? `<li class="pl-stop pl-move${state}"><time>${esc(row.time)}</time>${node(/\bbus\b/i.test(row.by.text) ? "bus" : "train")}<div><span>${row.by.length ? `<b>${esc(row.by.length)}</b> ` : ""}${esc(row.by.text)}</span></div></li>` : "";
-    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at)?.filter(item => item.id !== pick?.id))}${parkTab}</li>`;
+    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at)?.filter(item => item.id !== pick?.id))}${parkTab}${skyTabHtml}</li>`;
   });
   // Sunrise and sunset sit in the day at their time, so early starts and photo stops can be planned around them.
   // On the home page only the ones still to come show.
@@ -7540,6 +7610,14 @@ function parkEntry(data, date = "") {
   return `<a class="usj-entry" href="#park"><i class="usj-entry-g" aria-hidden="true">${icon("qr")}</i>
     <span><b>Park tickets</b><small>${day ? `${esc(niceDate(day, { weekday: "short", day: "numeric", month: "short" }))} · ` : ""}${tickets.length} passes each · QR and original tickets</small></span>${icon("next")}</a>`;
 }
+// Shibuya Sky (and any other timed sight with its own ticket): one slim card to its page.
+function skyEntry(data, date = "") {
+  const tickets = skiesOf(data).filter(t => !date || t.date === date);
+  if (!tickets.length) return "";
+  const first = tickets[0], time = first.hours ? ` · ${first.hours}` : "";
+  return `<a class="usj-entry is-sky" href="#sky"><i class="usj-entry-g" aria-hidden="true">${icon("qr")}</i>
+    <span><b>${esc(first.title)}</b><small>${first.date ? esc(niceDate(first.date, { weekday: "short", day: "numeric", month: "short" })) : ""}${esc(time)} · ${first.guests.length} people · passports at the gate</small></span>${icon("next")}</a>`;
+}
 function bookings(view) {
   const { data, contextDay, filters } = view;
   const kinds = [...new Set(data.bookings.map(row => row.type).filter(Boolean))];
@@ -7547,7 +7625,7 @@ function bookings(view) {
   const records = (contextDay ? dayBookings(data.bookings, contextDay) : [...data.bookings]).sort((a, b) => String(a.date ?? "").localeCompare(String(b.date ?? "")));
   const choices = [["", "All types"], ...kinds.map(kind => [kind, kind === "Stay" ? "Stays" : kind === "Flight" ? "Flights" : kind])];
   return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") +
-    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + parkEntry(data, contextDay?.date) + section("Reservations",
+    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + parkEntry(data, contextDay?.date) + skyEntry(data, contextDay?.date) + section("Reservations",
     collectionTools("Find a booking", "Flight number, city or hotel", choices, filters?.kind, contextDay ? clearDay("bookings", contextDay.date) : "", filters?.query) +
     records.map(row => {
       const options = { view, collection: true, extra: !contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : "" };
@@ -8042,7 +8120,7 @@ function more(view) {
   <section class="panel more-box" id="more-settings"></section>`;
 }
 
-const views = { more, desk: deskView, lounge: loungeView, park: usjView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
+const views = { more, desk: deskView, lounge: loungeView, park: usjView, sky: skyView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
 
 // ---- notes.js
 // What's new: the release notes for the travellers, one card per version, each line tagged New, Improved or Fixed.
@@ -8511,7 +8589,7 @@ let budgetEdit = "", budgetDraft, budgetError = "", budgetSaving = false;
 let walletScope = (() => { try { return localStorage.getItem("japanOsWalletScope") || "together"; } catch { return "together"; } })();
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
-const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"], ["park", "Park tickets", "ticket"]];
+const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"], ["park", "Park tickets", "ticket"], ["sky", "Shibuya Sky", "ticket"]];
 
 function routeParts() {
   const [route, key, context] = location.hash.slice(1).split("/");
@@ -9089,7 +9167,7 @@ main.addEventListener("input", event => {
   }
 });
 // A ticket opened full screen can switch traveller; the park page follows when it closes.
-document.addEventListener("usj-who", () => { if (routeParts().route === "park") render(true); });
+document.addEventListener("usj-who", () => { if (["park", "sky"].includes(routeParts().route)) render(true); });
 main.addEventListener("change", event => {
   const input = event.target;
   if (input.name === "record-kind") {
@@ -9971,9 +10049,9 @@ mobile.addEventListener("change", layoutUtilities);
 layoutUtilities();
 window.addEventListener("hashchange", event => {
   if (location.hash === "#main") return;
-  if (/^#(park|lounge)\b/.test(location.hash)) {
+  if (/^#(park|sky|lounge)\b/.test(location.hash)) {
     const from = new URL(event.oldURL).hash;
-    if (from && !/^#(park|lounge)\b/.test(from)) passBack = from;
+    if (from && !/^#(park|sky|lounge)\b/.test(from)) passBack = from;
   } else passBack = "";
   if (location.hash === "#whats-new") { history.replaceState(null, "", "#overview"); openNotes(); render(); return; }
   if (location.hash.startsWith("#itinerary/")) atlasId = undefined;
