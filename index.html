@@ -2169,6 +2169,130 @@ html.is-presenting { background: #fbf8f2; }
 .me-select select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
 .me-select i { display: grid; font-style: normal; }
 
+/* Park tickets 遊園 (usj.js): a bright, calm wallet. Each ticket keeps the colour of the real one:
+   Studio Pass sun yellow, Nintendo World entry Mario red, food voucher Yoshi green, Kansai pass sakura pink. */
+.usj-w { --usj-ink: #142033; margin: 0 0 24px; }
+.tone-sun { --t1: #ffd84d; --t2: #ffb020; --t-ink: #3b2a00; --t-soft: #fff4c7; --t-line: #e7a514; }
+.tone-mario { --t1: #ff5a4e; --t2: #e3262f; --t-ink: #fff; --t-soft: #ffe3df; --t-line: #e3262f; }
+.tone-yoshi { --t1: #6fd36a; --t2: #2fae4e; --t-ink: #fff; --t-soft: #e2f7df; --t-line: #2fae4e; }
+.tone-sakura { --t1: #ffa3bd; --t2: #ff6f95; --t-ink: #fff; --t-soft: #ffe6ee; --t-line: #ff6f95; }
+.usj-hero { position: relative; overflow: hidden; padding: 18px 20px 20px; border-radius: 28px; color: var(--usj-ink);
+  background: radial-gradient(120% 90% at 100% 0%, #bfe6ff 0%, rgba(191, 230, 255, 0) 60%), linear-gradient(160deg, #eaf6ff 0%, #fdfbf4 70%); box-shadow: inset 0 0 0 1px rgba(20, 32, 51, .06); }
+.usj-back { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--usj-ink); background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(20, 32, 51, .08); }
+/* The globe: a few latitude lines and a ring, drawn in CSS */
+.usj-globe { position: absolute; right: -38px; top: -44px; width: 170px; height: 170px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a6dcff 0, #4aa6f2 55%, #2f8fe8 100%); opacity: .85;
+  box-shadow: inset -18px -22px 40px rgba(10, 40, 100, .25); }
+.usj-globe::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 255, 255, .35) 22px 24px), radial-gradient(ellipse 30% 50% at 50% 50%, transparent 96%, rgba(255, 255, 255, .35) 97% 100%, transparent 101%); }
+.usj-globe::after { content: ""; position: absolute; left: -18px; right: -18px; top: 46%; height: 34px; border: 5px solid #fff; border-radius: 50%; transform: rotate(-14deg); opacity: .9; }
+.usj-eb { position: relative; margin: 26px 0 0; color: #1f6fd0; font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.usj-hero h1 { position: relative; margin: 6px 0 0 !important; font: 400 2.6rem/1 "Instrument Serif", "Newsreader", Georgia, serif !important; letter-spacing: -.01em; }
+.usj-hero h1 em { color: #e3262f; }
+.usj-date { position: relative; margin: 8px 0 0; color: #4a5872; font-size: .9rem; } .usj-date b { color: var(--usj-ink); font-weight: 600; }
+.usj-who { position: relative; display: inline-flex; gap: 4px; margin-top: 16px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .8); box-shadow: inset 0 0 0 1px rgba(20, 32, 51, .08); }
+.usj-who button, .lxp.is-usj .lxp-who button, .usj-ov .lxp-who button { min-width: 92px; padding: 9px 16px; border: 0; border-radius: 999px; color: #4a5872; background: none; font: 600 .92rem var(--font-ui, system-ui); cursor: pointer; }
+.usj-who button[aria-pressed="true"] { color: #fff; background: #1f6fd0; box-shadow: 0 6px 14px -8px rgba(31, 111, 208, .8); }
+.usj-print { display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 13px 14px; border: 0; border-radius: 20px; color: #5b3d00; background: #fff4c7; box-shadow: inset 0 0 0 1px #f3d77a; font: inherit; text-align: left; cursor: pointer; }
+.usj-print > svg:first-child { flex: none; width: 22px; height: 22px; color: #d08a00; } .usj-print > svg:last-child { flex: none; margin-left: auto; color: #d08a00; }
+.usj-print b { display: block; font-size: .98rem; } .usj-print small { display: block; margin-top: 2px; color: #7a5a14; font-size: .8rem; line-height: 1.35; }
+.usj-stack { display: grid; gap: 14px; margin: 14px 0 0; padding: 0; list-style: none; }
+.usj-c { border-radius: 26px; background: #fff; box-shadow: 0 18px 36px -24px rgba(20, 32, 51, .45), inset 0 0 0 1px rgba(20, 32, 51, .05); }
+.usj-face { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 118px; grid-template-rows: auto 1fr auto; column-gap: 14px; width: 100%; min-height: 168px; padding: 18px 16px 16px 20px; overflow: hidden; border: 0; border-radius: 26px 26px 0 0;
+  color: var(--t-ink); background: linear-gradient(150deg, var(--t1), var(--t2)); font: inherit; text-align: left; cursor: pointer; }
+/* Ticket notches where the face meets the stub */
+.usj-face::before, .usj-face::after { content: ""; position: absolute; bottom: -11px; width: 22px; height: 22px; border-radius: 50%; background: var(--color-canvas, #f4f5f7); }
+.usj-face::before { left: -11px; } .usj-face::after { right: -11px; }
+.usj-art { position: absolute; right: 118px; top: -30px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 70%); pointer-events: none; }
+.usj-stamp { position: absolute; left: 50%; bottom: 10px; color: rgba(255, 255, 255, .22); font: 700 4.6rem/1 "Hiragino Mincho ProN", serif; font-style: normal; pointer-events: none; }
+.tone-sun .usj-stamp { color: rgba(120, 70, 0, .12); }
+.usj-k { grid-column: 1; font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .92; }
+.usj-k span { margin-right: 4px; letter-spacing: .1em; }
+.usj-big { grid-column: 1; align-self: end; margin-top: 10px; font: 400 3rem/1 "Instrument Serif", "Newsreader", Georgia, serif; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.usj-sub { grid-column: 1; margin-top: 6px; font-size: .84rem; opacity: .92; }
+.usj-qr { grid-column: 2; grid-row: 1 / 3; align-self: start; display: block; padding: 7px; border-radius: 14px; background: #fff; box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .35); }
+.usj-qr svg { display: block; width: 100%; height: auto; }
+.usj-name { grid-column: 2; grid-row: 3; justify-self: center; margin-top: 8px; font-size: .74rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; opacity: .92; }
+.usj-code { color: #142033; font-size: .8rem; word-break: break-all; }
+.usj-foot { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 20px; border-top: 2px dashed color-mix(in srgb, var(--t-line) 35%, transparent); }
+.usj-foot p { flex: 1; min-width: 0; margin: 0; color: #4a5872; font-size: .82rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.usj-orig, .usj-pill { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 8px 13px; border: 0; border-radius: 999px; color: var(--t-line); background: var(--t-soft); font: 600 .84rem var(--font-ui, system-ui); text-decoration: none; cursor: pointer; }
+.tone-sun .usj-orig, .tone-sun .usj-pill { color: #8a5a00; }
+.usj-orig svg, .usj-pill svg { width: 16px; height: 16px; }
+.usj-pill.is-solid { color: #fff; background: var(--t-line); } .tone-sun .usj-pill.is-solid { color: #3b2a00; background: #ffc93a; }
+.usj-pill[aria-disabled="true"], .usj-pill:disabled { opacity: .45; pointer-events: none; }
+.usj-off { display: flex; align-items: center; gap: 8px; margin: 14px 4px 0; color: #6a7891; font-size: .8rem; } .usj-off svg { flex: none; width: 16px; height: 16px; }
+.usj-off.is-saved { color: #2f8a4e; }
+/* Full-screen ticket: the calm ivory screen of the other passes, in the ticket's colour */
+.lxp.is-usj .lxp-eb { color: var(--t-line); letter-spacing: .14em; } .lxp.is-usj.tone-sun .lxp-eb { color: #b07800; }
+.lxp.is-usj .lxp-qr { box-shadow: 0 0 0 1px var(--t-soft), 0 0 0 7px #fbf8f2, 0 0 0 9px var(--t-line); }
+.lxp.is-usj .lxp-who button[aria-pressed="true"], .usj-ov .lxp-who button[aria-pressed="true"] { color: #fff; background: var(--t-line); }
+.lxp.is-usj.tone-sun .lxp-who button[aria-pressed="true"], .usj-ov.tone-sun .lxp-who button[aria-pressed="true"] { color: #3b2a00; background: #ffc93a; }
+.lxp.is-usj .lxp-num { margin-top: 6px; color: #6b7686; font-size: .84rem; letter-spacing: .06em; }
+.lxp.is-usj { overflow-y: auto; }
+.usj-how { width: 100%; max-width: 380px; margin: 16px 0 14px; padding: 0; list-style: none; text-align: left; }
+.usj-how li { position: relative; padding: 7px 0 7px 18px; border-bottom: 1px solid #efe7d8; color: #4a3f2e; font-size: .86rem; line-height: 1.35; }
+.usj-how li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--t-line); }
+.lxp.is-usj .lxp-note { margin-top: 16px; }
+/* The original ticket, decrypted on the phone */
+.usj-ov { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); border: 0; color: #142033; background: #eef1f5; }
+.usj-ov[open] { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.usj-ov::backdrop { background: #eef1f5; }
+.usj-ov-top { display: flex; align-items: center; gap: 12px; width: 100%; } .usj-ov-top .lxp-x { align-self: center; flex: none; background: #fff; }
+.usj-ov-top b { display: block; font-size: 1rem; } .usj-ov-top small { display: block; color: #6a7891; font-size: .8rem; }
+.usj-ov .lxp-who { margin: 0; background: #fff; }
+.usj-ov-page { flex: 0 1 auto; width: 100%; min-height: 0; overflow: auto; border-radius: 16px; background: #fff; box-shadow: 0 12px 30px -18px rgba(20, 32, 51, .5); -webkit-overflow-scrolling: touch; }
+.usj-ov-page img { display: block; width: 100%; height: auto; }
+.usj-ov-wait { display: grid; place-items: center; height: 100%; margin: 0; padding: 30px; color: #6a7891; font-size: .9rem; text-align: center; }
+.usj-ov-bar { margin-top: auto; display: flex; gap: 10px; justify-content: center; width: 100%; } .usj-ov-bar .usj-pill { padding: 11px 18px; font-size: .92rem; }
+/* Entry points: Bookings card and the slim tab on the park stop of the day */
+.usj-entry { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 14px 16px; border-radius: 22px; color: #142033; text-decoration: none;
+  background: linear-gradient(120deg, #fff4c7 0%, #ffe3df 40%, #e2f7df 70%, #ffe6ee 100%); box-shadow: inset 0 0 0 1px rgba(20, 32, 51, .06); }
+.usj-entry b { display: block; font-size: 1.02rem; } .usj-entry small { display: block; color: #4a5872; font-size: .8rem; } .usj-entry > svg { margin-left: auto; color: #1f6fd0; }
+.usj-entry-g { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: linear-gradient(150deg, #ff5a4e, #e3262f); }
+.pl-stop > .usj-tab { grid-column: 3 / -1; display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; padding: 9px 12px; border-radius: 14px; color: #142033; text-decoration: none;
+  background: linear-gradient(120deg, #fff4c7, #ffe3df 55%, #e2f7df); box-shadow: inset 0 0 0 1px rgba(20, 32, 51, .06); font-size: .84rem; }
+.pl-stop:has(.usj-tab) { grid-template-rows: auto auto; }
+.usj-tab svg { flex: none; width: 17px; height: 17px; color: #e3262f; } .usj-tab b { white-space: nowrap; } .usj-tab span { min-width: 0; overflow: hidden; color: #4a5872 !important; font-size: .78rem !important; white-space: nowrap; text-overflow: ellipsis; } .usj-tab > svg:last-child { margin-left: auto; color: #4a5872; }
+[data-theme="dark"] .usj-c { background: #1f232b; } [data-theme="dark"] .usj-foot p { color: #b7c0cf; } [data-theme="dark"] .usj-off { color: #9aa6b8; }
+[data-theme="dark"] .usj-hero { color: #142033; }
+/* Park art: game-world nods (coins, bricks, a pipe, a star block), our own drawings */
+.usj-hero { padding-bottom: 46px; }
+.usj-scene { position: absolute; inset: auto 0 0 0; height: 120px; pointer-events: none; }
+.usj-bricks { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background-color: #e07a43;
+  background-image: linear-gradient(#a2522a 0 0), linear-gradient(#a2522a 0 0), repeating-linear-gradient(90deg, transparent 0 30px, #a2522a 30px 32px), repeating-linear-gradient(90deg, transparent 0 14px, #a2522a 14px 16px, transparent 16px 32px);
+  background-size: 100% 2px, 100% 2px, 100% 11px, 100% 11px; background-position: 0 0, 0 13px, 0 2px, 0 15px; background-repeat: no-repeat;
+  box-shadow: inset 0 3px 0 #f6a36d; }
+.usj-pipe { position: absolute; right: 16px; bottom: 18px; width: 46px; height: 64px; }
+.usj-block { position: absolute; right: 150px; bottom: 82px; width: 30px; height: 30px; }
+.usj-hero .usj-block { animation: usj-bump 3.2s ease-in-out infinite; }
+.usj-coin { position: absolute; width: 20px; height: 24px; }
+.usj-scene .c1 { right: 118px; bottom: 44px; animation: usj-spin 2.4s linear infinite; }
+.usj-scene .c2 { right: 92px; bottom: 56px; animation: usj-spin 2.4s linear .4s infinite; }
+.usj-scene .c3 { right: 72px; bottom: 90px; animation: usj-spin 2.4s linear .8s infinite; }
+.usj-scene .s1 { position: absolute; right: 36px; bottom: 96px; width: 22px; height: 22px; animation: usj-twinkle 2.8s ease-in-out infinite; }
+.usj-hero .usj-who { z-index: 1; }
+@keyframes usj-spin { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.15); } }
+@keyframes usj-bump { 0%, 82%, 100% { transform: translateY(0); } 88% { transform: translateY(-7px); } }
+@keyframes usj-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.8) rotate(12deg); opacity: .7; } }
+/* On the tickets */
+.usj-deco { position: absolute; inset: 0; pointer-events: none; }
+.tone-mario .usj-face { background-image: linear-gradient(150deg, var(--t1), var(--t2)); }
+.tone-mario .usj-face::after { background: var(--color-canvas, #f4f5f7); }
+.tone-mario .usj-deco .usj-block { position: absolute; right: auto; left: 47%; top: 54px; bottom: auto; width: 26px; height: 26px; opacity: .95; }
+.tone-mario .usj-deco .d1 { left: 40%; top: 96px; transform: rotate(-12deg); }
+.tone-mario .usj-deco .d2 { left: 55%; top: 104px; transform: rotate(10deg) scale(.8); }
+.tone-sun .usj-deco .d1 { position: absolute; left: 44%; top: 16px; width: 26px; height: 26px; transform: rotate(-10deg); }
+/* Yoshi green: soft egg spots. Sakura pink: falling petals. */
+.tone-yoshi .usj-face { background: radial-gradient(circle at 30% 78%, rgba(255, 255, 255, .22) 0 14px, transparent 15px), radial-gradient(circle at 58% 30%, rgba(255, 255, 255, .18) 0 10px, transparent 11px), radial-gradient(circle at 12% 30%, rgba(255, 255, 255, .16) 0 8px, transparent 9px), linear-gradient(150deg, var(--t1), var(--t2)); }
+.tone-sakura .usj-face { background: radial-gradient(ellipse 7px 4px at 38% 22%, rgba(255, 255, 255, .55) 98%, transparent), radial-gradient(ellipse 6px 3.5px at 56% 58%, rgba(255, 255, 255, .45) 98%, transparent), radial-gradient(ellipse 5px 3px at 18% 46%, rgba(255, 255, 255, .5) 98%, transparent), linear-gradient(150deg, var(--t1), var(--t2)); }
+/* Full screen: a block pops a coin when a Nintendo ticket opens */
+.usj-pop { position: relative; width: 40px; height: 64px; margin: 6px 0 -10px; }
+.usj-pop .usj-block { position: absolute; left: 5px; right: auto; bottom: 0; width: 30px; height: 30px; animation: usj-bump .5s ease-out 1; }
+.usj-pop .pop { left: 10px; bottom: 26px; opacity: 0; animation: usj-coinpop 1s ease-out .15s 1 forwards; }
+@keyframes usj-coinpop { 0% { transform: translateY(14px); opacity: 0; } 30% { opacity: 1; } 60% { transform: translateY(-14px) scaleX(.2); } 100% { transform: translateY(-6px) scaleX(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .usj-scene *, .usj-hero .usj-block, .usj-pop * { animation: none !important; opacity: 1 !important; } }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -2354,7 +2478,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.63.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.64.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -3446,6 +3570,245 @@ function presentPass(data, loungeId) {
     <p class="lxp-note">${icon("sun")}<span>Turn your brightness up for the scanner. The screen stays awake while the pass is open.</span></p>`;
   showPassDialog(dialog);
 }
+
+// ---- usj.js
+
+
+
+
+// Park tickets 遊園 (#park): the USJ Studio Pass, Super Nintendo World timed entry, the food voucher and the Kansai pass.
+// Rows come from the private Passes tab (kind "Park") through the passcode-locked feed: the QR text per traveller in
+// codeYou / codeFriend, the ticket files' tokens in `photos` ("you friend"), the vault key in `credit`.
+// The real ticket pages and PDFs sit encrypted in the public site (assets/vault, tools/vault.py); the phone decrypts
+// them with the key from the feed and keeps the locked files for offline use. Nothing private is in this source.
+
+const usjText = value => String(value ?? "").trim();
+const usjIso = value => /^\d{4}-\d{2}-\d{2}$/.test(usjText(value)) ? usjText(value) : "";
+const usjFirst = name => usjText(name).split(/\s+/)[0];
+
+// The look of each ticket: colour, the Japanese word, what the big line says.
+const USJ_LOOKS = [
+  { test: /studio|admission/i, tone: "sun", ja: "入場券", en: "Studio Pass", big: () => "1 Day", sub: t => t.access || "Main gate", stamp: "入" },
+  { test: /nintendo.*(timed|entry)|timed entry/i, tone: "mario", ja: "整理券", en: "Nintendo World entry", big: t => t.hours || "Timed", sub: () => "Area timed entry", stamp: "時" },
+  { test: /food|voucher/i, tone: "yoshi", ja: "食事券", en: "Food voucher", big: () => "1 snack", sub: () => "Inside Nintendo World", stamp: "食" },
+  { test: /kansai|have fun/i, tone: "sakura", ja: "関西パス", en: "Kansai pass", big: t => usjText(t.access).match(/^\d+ spots?/)?.[0] ?? "Pass", sub: t => usjText(t.access).replace(/^\d+ spots?\s*/, "") || "Kansai", stamp: "遊" },
+];
+const usjLook = ticket => USJ_LOOKS.find(look => look.test.test(`${ticket.id} ${ticket.title}`)) ?? { tone: "sun", ja: "チケット", en: "Ticket", big: t => t.hours || "", sub: t => t.place, stamp: "券" };
+
+/* ---------- Park art: our own drawings of game-world things (coins, bricks, a pipe, stars), no characters ---------- */
+const usjCoin = (cls = "") => `<svg class="usj-coin ${cls}" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="8" ry="10" fill="#ffc93a" stroke="#b77900" stroke-width="1.6"/><rect x="10.6" y="6.5" width="2.8" height="11" rx="1.4" fill="#fff3b0" stroke="#b77900" stroke-width="1"/></svg>`;
+const usjStar = (cls = "") => `<svg class="usj-star ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z" fill="#ffd84d" stroke="#c98a00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="10" cy="11" r="1" fill="#3b2a00"/><circle cx="14" cy="11" r="1" fill="#3b2a00"/></svg>`;
+const usjBlock = `<svg class="usj-block" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="4" fill="#ffc93a" stroke="#a86a00" stroke-width="2"/><circle cx="6" cy="6" r="1.4" fill="#a86a00"/><circle cx="26" cy="6" r="1.4" fill="#a86a00"/><circle cx="6" cy="26" r="1.4" fill="#a86a00"/><circle cx="26" cy="26" r="1.4" fill="#a86a00"/><path d="M16 7.5l2.3 5 5.4.5-4.1 3.6 1.2 5.3L16 19.2l-4.8 2.7 1.2-5.3-4.1-3.6 5.4-.5z" fill="#fff6d1"/></svg>`;
+const usjPipe = `<svg class="usj-pipe" viewBox="0 0 60 90" aria-hidden="true"><rect x="8" y="20" width="44" height="74" fill="#3cc85a" stroke="#1d7a35" stroke-width="2.5"/><rect x="2" y="4" width="56" height="20" rx="3" fill="#4ed86a" stroke="#1d7a35" stroke-width="2.5"/><rect x="9" y="8" width="7" height="12" rx="2" fill="#b8f5c4"/><rect x="15" y="24" width="6" height="66" fill="#8ee8a0" opacity=".7"/></svg>`;
+const usjScene = () => `<div class="usj-scene" aria-hidden="true">${usjPipe}${usjBlock}${usjCoin("c1")}${usjCoin("c2")}${usjCoin("c3")}${usjStar("s1")}<i class="usj-bricks"></i></div>`;
+
+function parksOf(data) {
+  const rows = Array.isArray(data?.passes) ? data.passes : [];
+  const travellers = data?.trip?.travellers ?? [];
+  return rows.filter(row => /^park$/i.test(usjText(row.kind)) && usjText(row.id)).map(row => {
+    const tokens = usjText(row.photos).split(/\s+/).filter(token => /^[a-z0-9-]{8,64}$/i.test(token));
+    const ticket = { id: usjText(row.id), title: usjText(row.title), place: usjText(row.place), date: usjIso(row.date),
+      from: usjIso(row.validFrom), to: usjIso(row.validTo), hours: usjText(row.hours), access: usjText(row.access),
+      reference: usjText(row.reference), directions: usjText(row.directions).split(/\s*(?:\n|\|)\s*/).filter(Boolean),
+      notes: usjText(row.notes), key: /^[A-Za-z0-9_-]{43}$/.test(usjText(row.credit)) ? usjText(row.credit) : "",
+      guests: travellers.map((person, i) => {
+        const tail = person.id === "you" ? "You" : person.id === "friend" ? "Friend" : "";
+        const code = usjText(row["code" + tail]).replace(/\s+/g, "");
+        return code && code.length <= 200 ? { id: person.id, name: person.name, holder: usjText(row["holder" + tail]) || person.name, code, token: tokens[i] ?? "" } : null;
+      }).filter(Boolean) };
+    return { ...ticket, look: usjLook(ticket) };
+  }).filter(ticket => ticket.guests.length);
+}
+// The park tickets for a day (the Kansai pass has no day of its own, so it only rides along with the others).
+const parksOn = (data, date) => { const all = parksOf(data); return all.some(t => t.date === date) ? all : []; };
+const usjDay = data => parksOf(data).find(t => t.date)?.date ?? "";
+
+/* ---------- Whose tickets: this phone's traveller first, one tap to the other ---------- */
+let usjWho = "";
+const setUsjWho = id => { usjWho = id; };
+const usjGuest = ticket => ticket.guests.find(g => g.id === usjWho) ?? ticket.guests.find(g => g.id === myTraveller()) ?? ticket.guests[0];
+const usjQr = (code, label) => { try { return qrSvg(code, label); } catch { return `<b class="usj-code">${esc(code)}</b>`; } };
+const usjWhen = ticket => ticket.date ? niceDate(ticket.date, { weekday: "short", day: "numeric", month: "short" })
+  : ticket.to ? `Until ${niceDate(ticket.to, { day: "numeric", month: "short", year: "numeric" })}` : "";
+
+function usjCard(ticket) {
+  const guest = usjGuest(ticket), look = ticket.look;
+  const hint = look.tone === "yoshi" && ticket.directions.length > 1 ? `One each: ${ticket.directions.map(line => line.split(/[,:(]/)[0].trim()).join(" · ")}` : ticket.directions[0] ?? ticket.notes;
+  return `<li class="usj-c tone-${look.tone}" data-item="${esc(ticket.id)}">
+    <button type="button" class="usj-face" data-usj-present="${esc(ticket.id)}" aria-label="Show ${esc(guest.name)}'s ${esc(look.en)} full screen">
+      <i class="usj-art" aria-hidden="true"></i>${look.tone === "mario" ? `<i class="usj-deco">${usjCoin("d1")}${usjCoin("d2")}${usjBlock}</i>` : look.tone === "sun" ? `<i class="usj-deco">${usjStar("d1")}</i>` : ""}<i class="usj-stamp" lang="ja" aria-hidden="true">${look.stamp}</i>
+      <span class="usj-k"><span lang="ja">${look.ja}</span> ${esc(look.en)}</span>
+      <span class="usj-big">${esc(look.big(ticket))}</span>
+      <span class="usj-sub">${[look.sub(ticket), usjWhen(ticket)].filter(Boolean).map(esc).join(" · ")}</span>
+      <span class="usj-qr">${usjQr(guest.code, `${guest.name} ${look.en}`)}</span>
+      <span class="usj-name">${esc(usjFirst(guest.name))}</span>
+    </button>
+    <div class="usj-foot"><p>${esc(hint)}</p>${ticket.key && guest.token ? `<button type="button" class="usj-orig" data-usj-original="${esc(ticket.id)}">${icon("ticket")}Original</button>` : ""}</div>
+  </li>`;
+}
+
+function usjView(view) {
+  const tickets = parksOf(view.data);
+  if (!tickets.length) {
+    return `<div class="page-heading route-heading"><div><h1>Park tickets</h1><p>USJ and Kansai passes</p></div></div>
+      <p class="empty">No park tickets yet. They come from the Passes tab of the trip sheet.</p>`;
+  }
+  const people = tickets[0].guests, me = usjGuest(tickets[0]);
+  const day = usjDay(view.data), studio = tickets.find(t => t.look.tone === "sun");
+  const snw = tickets.find(t => t.look.tone === "mario");
+  if (typeof document !== "undefined") setTimeout(() => usjPrefetch(view.data), 400);
+  return `<article class="usj-w">
+    <header class="usj-hero">
+      <a class="usj-back" href="#bookings" aria-label="Back to bookings">${icon("back")}</a>
+      <i class="usj-globe" aria-hidden="true"></i>
+      ${usjScene()}
+      <p class="usj-eb"><span lang="ja">遊園</span> · Universal Studios Japan</p>
+      <h1>Park <em>day</em></h1>
+      <p class="usj-date">${day ? esc(niceDate(day, { weekday: "long", day: "numeric", month: "long" })) : ""}${snw?.hours ? ` · Nintendo World at <b>${esc(snw.hours)}</b>` : ""}</p>
+      ${people.length > 1 ? `<div class="usj-who" role="group" aria-label="Whose tickets">${people.map(g =>
+        `<button type="button" data-usj-who="${esc(g.id)}" aria-pressed="${g.id === me.id}">${esc(usjFirst(g.name))}</button>`).join("")}</div>` : ""}
+    </header>
+    ${studio ? `<button type="button" class="usj-print" ${studio.key && usjGuest(studio).token ? `data-usj-original="${esc(studio.id)}"` : "disabled"}>${icon("flag")}
+      <span><b>Print both Studio Passes</b><small>The gate takes the paper ticket on A4, not a phone screen. Bring passports.</small></span>${icon("next")}</button>` : ""}
+    <ol class="usj-stack">${tickets.map(usjCard).join("")}</ol>
+    <p class="usj-off" data-usj-offline>${icon("lock")}<span>Locked on this phone. Opens without internet once saved.</span></p>
+  </article>`;
+}
+
+/* ---------- Full screen, to hold at the scanner ---------- */
+let usjLock = null, usjData = null;
+function usjDialog(id) {
+  let dialog = document.querySelector(`#${id}`);
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = id;
+    document.body.append(dialog);
+    dialog.addEventListener("click", event => {
+      const who = event.target.closest("[data-usj-dwho]");
+      const orig = event.target.closest("[data-usj-original]");
+      if (who) { usjWho = who.dataset.usjDwho; (id === "usj-present" ? presentUsj : openUsjOriginal)(usjData, who.dataset.usjTicket); }
+      else if (orig) openUsjOriginal(usjData, orig.dataset.usjOriginal);
+      else if (event.target.closest("[data-usj-share]")) usjShare(event.target.closest("[data-usj-share]"));
+      else if (event.target.closest("[data-close-pass]") || event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      usjLock?.release().catch(() => {}); usjLock = null;
+      document.documentElement.classList.remove("is-presenting");
+      document.dispatchEvent(new CustomEvent("usj-who"));
+    });
+  }
+  return dialog;
+}
+function usjShow(dialog) {
+  document.querySelectorAll("dialog[open]").forEach(open => open !== dialog && open.id?.startsWith("usj-") && open.close());
+  if (!dialog.open) dialog.showModal();
+  document.documentElement.classList.add("is-presenting");
+  if (!usjLock) navigator.wakeLock?.request("screen").then(lock => { usjLock = lock; }).catch(() => {});
+}
+const usjSwitch = (ticket, guest) => ticket.guests.length > 1 ? `<div class="lxp-who" role="group" aria-label="Whose ticket">${ticket.guests.map(g =>
+  `<button type="button" data-usj-dwho="${esc(g.id)}" data-usj-ticket="${esc(ticket.id)}" aria-pressed="${g.id === guest.id}">${esc(usjFirst(g.name))}</button>`).join("")}</div>` : "";
+
+function presentUsj(data, id) {
+  const ticket = parksOf(data).find(t => t.id === id);
+  if (!ticket) return;
+  usjData = data;
+  const guest = usjGuest(ticket), look = ticket.look, dialog = usjDialog("usj-present");
+  dialog.className = `lxp is-usj tone-${look.tone}`;
+  dialog.innerHTML = `<button type="button" class="lxp-x" data-close-pass aria-label="Close">${icon("close")}</button>
+    ${["mario", "yoshi"].includes(look.tone) ? `<div class="usj-pop" aria-hidden="true">${usjBlock}${usjCoin("pop")}</div>` : ""}
+    <p class="lxp-eb"><span lang="ja">${look.ja}</span> · ${esc(ticket.title)}</p>
+    ${usjSwitch(ticket, guest)}
+    <h2 class="lxp-nm">${esc(guest.holder)}</h2>
+    <div class="lxp-qr">${usjQr(guest.code, `${guest.holder} ${look.en}`)}</div>
+    <p class="lxp-seat">${esc([look.big(ticket), usjWhen(ticket)].filter(Boolean).join(" · "))}</p>
+    ${ticket.reference ? `<p class="lxp-num">${esc(ticket.reference)}</p>` : ""}
+    ${ticket.directions.length ? `<ul class="usj-how">${ticket.directions.map(line => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}
+    ${ticket.key && guest.token ? `<button type="button" class="usj-pill" data-usj-original="${esc(ticket.id)}">${icon("ticket")}Show the original ticket</button>` : ""}
+    <p class="lxp-note">${icon("sun")}<span>${look.tone === "sun" ? "The gate wants this QR on paper: print it. This screen is the backup. " : ""}Turn brightness up. The screen stays awake while the ticket is open.</span></p>`;
+  usjShow(dialog);
+}
+
+/* ---------- The original ticket: decrypted on the phone ---------- */
+const VAULT_CACHE = "japan-os-vault-v1";
+const vaultUrl = (token, ext) => new URL(`./assets/vault/${token}.${ext}.bin`, location.href).href;
+const vaultBlobs = new Map();
+async function vaultFile(token, ext) {
+  const url = vaultUrl(token, ext);
+  const cache = await caches?.open(VAULT_CACHE).catch(() => null);
+  let answer = await cache?.match(url);
+  if (!answer) {
+    answer = await fetch(url, { cache: "no-cache" });
+    if (!answer.ok) throw new Error(`Ticket file ${answer.status}`);
+    await cache?.put(url, answer.clone()).catch(() => {});
+  }
+  return new Uint8Array(await answer.arrayBuffer());
+}
+function vaultKeyBytes(text) {
+  const plain = atob(text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - text.length % 4) % 4));
+  return Uint8Array.from(plain, ch => ch.charCodeAt(0));
+}
+async function vaultOpen(keyText, token, ext) {
+  const name = `${token}.${ext}`;
+  if (vaultBlobs.has(name)) return vaultBlobs.get(name);
+  const key = await crypto.subtle.importKey("raw", vaultKeyBytes(keyText), "AES-GCM", false, ["decrypt"]);
+  const sealed = await vaultFile(token, ext);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: sealed.slice(0, 12), additionalData: new TextEncoder().encode(token) }, key, sealed.slice(12));
+  const blob = new Blob([plain], { type: ext === "pdf" ? "application/pdf" : "image/jpeg" });
+  const item = { blob, url: URL.createObjectURL(blob) };
+  vaultBlobs.set(name, item);
+  return item;
+}
+
+// Every locked ticket file, saved on this phone the first time the park page opens (≈ 7 MB, once).
+let usjSaving = null;
+function usjPrefetch(data) {
+  const files = parksOf(data).flatMap(t => t.key ? t.guests.filter(g => g.token).flatMap(g => [[g.token, "jpg"], [g.token, "pdf"]]) : []);
+  if (!files.length || typeof caches === "undefined") return;
+  usjSaving ??= Promise.all(files.map(([token, ext]) => vaultFile(token, ext))).then(() => true, () => { usjSaving = null; return false; });
+  usjSaving.then(ok => {
+    const line = document.querySelector("[data-usj-offline]");
+    if (line && ok) { line.classList.add("is-saved"); line.querySelector("span").textContent = `All ${files.length / 2} tickets saved on this phone. They open without internet.`; }
+  });
+}
+
+async function openUsjOriginal(data, id) {
+  const ticket = parksOf(data).find(t => t.id === id);
+  const guest = ticket && usjGuest(ticket);
+  if (!guest?.token || !ticket.key) return;
+  usjData = data;
+  const dialog = usjDialog("usj-original");
+  dialog.className = `usj-ov tone-${ticket.look.tone}`;
+  dialog.innerHTML = `<header class="usj-ov-top"><button type="button" class="lxp-x" data-close-pass aria-label="Close">${icon("close")}</button>
+      <div><b>${esc(ticket.title)}</b><small>${esc(guest.holder)} · original ticket</small></div></header>
+    ${usjSwitch(ticket, guest)}
+    <div class="usj-ov-page" aria-busy="true"><span class="usj-ov-wait">Unlocking the ticket…</span></div>
+    <footer class="usj-ov-bar"><a class="usj-pill is-solid" data-usj-pdf aria-disabled="true">${icon("book")}Open PDF</a>
+      ${navigator.canShare ? `<button type="button" class="usj-pill" data-usj-share data-file="" disabled>${icon("share")}Print or save</button>` : ""}</footer>`;
+  usjShow(dialog);
+  const page = dialog.querySelector(".usj-ov-page");
+  try {
+    const image = await vaultOpen(ticket.key, guest.token, "jpg");
+    page.innerHTML = `<img src="${image.url}" alt="${esc(ticket.title)}, ${esc(guest.holder)}">`;
+    page.removeAttribute("aria-busy");
+    const pdf = await vaultOpen(ticket.key, guest.token, "pdf");
+    const link = dialog.querySelector("[data-usj-pdf]");
+    Object.assign(link, { href: pdf.url, target: "_blank", rel: "noopener" });
+    link.removeAttribute("aria-disabled");
+    const share = dialog.querySelector("[data-usj-share]");
+    if (share) { share.dataset.file = `${guest.token}.pdf`; share.dataset.name = `${ticket.title} - ${usjFirst(guest.name)}.pdf`; share.disabled = false; }
+  } catch (error) {
+    page.innerHTML = `<p class="usj-ov-wait">Couldn't open this ticket here${navigator.onLine ? "" : " (offline, and it isn't saved on this phone yet)"}. The QR on the card still works.</p>`;
+  }
+}
+async function usjShare(button) {
+  const item = vaultBlobs.get(button.dataset.file);
+  if (!item) return;
+  const file = new File([item.blob], button.dataset.name || "ticket.pdf", { type: "application/pdf" });
+  if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
+}
+
+/* ---------- The day: a slim tab on the park stop of the itinerary ---------- */
+const usjTab = tickets => `<a class="usj-tab" href="#park" aria-label="Open the park tickets">${icon("qr")}<b>Park tickets</b><span>${tickets.length} passes each</span>${icon("next")}</a>`;
 
 // ---- desk.js
 // Tomo 友 ("friend, companion"), the trip assistant (B-06): ask questions about the trip. Answers come from Claude through the
@@ -5171,6 +5534,7 @@ function sunMarks(data, date) {
 
 
 
+
 // The day, in order: every activity finds its own place, local name, address and map from the words in the sheet.
 // So when Muse rewrites an activity, its place follows. Nothing here says when you go or where you sleep.
 // [words to look for, name, local name, address, picture in assets/place-*.webp]
@@ -5341,6 +5705,8 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
   const nearby = picksByStop(view, picks, rows);
   const next = today ? rows.findIndex(row => clock.test(row.time) && row.time >= view.time) : -1;
   const from = !ahead ? 0 : next < 0 ? rows.findLastIndex(row => row.kind === "ticket" || clock.test(row.time ?? "")) + 1 : next + 1;
+  // Park tickets ride on the first stop that's about the park (the gates, USJ, Nintendo World).
+  let park = parksOn(view.data, day.date);
   let lounge = rows.some(row => row.kind === "ticket" && row.ticket.kind === "plane") && loungeFor(view.data, day.date, rows.flatMap(row => row.kind === "ticket" ? flightNos(row.ticket.row) : []));
   const items = rows.slice(from).map((row, i) => {
     const at = i + from, old = today && (next < 0 || at < next) && clock.test(row.time ?? "");
@@ -5354,9 +5720,11 @@ function dayFlow(view, day, activities, ahead = false, picks = []) {
     if (row.airport) return airportPass(row, old);
     if (row.car) return rentalPass(row, old, row.go);
     const body = `<b>${esc(row.title)}</b>${localName(row.local, row.cn)}${row.detail ? `<span>${esc(row.detail)}</span>` : ""}`, open = tap(row);
+    const parkTab = park.length && /\b(USJ|Universal|Nintendo|gates?)\b/i.test(`${row.title} ${row.detail ?? ""} ${row.text ?? ""}`) ? usjTab(park) : "";
+    if (parkTab) park = [];
     const state = `${old ? " old" : ""}${at === next ? " next" : ""}`, node = name => name ? `<i class="pl-node">${icon(name)}</i>` : "<i></i>";
     const ride = row.by ? `<li class="pl-stop pl-move${state}"><time>${esc(row.time)}</time>${node(/\bbus\b/i.test(row.by.text) ? "bus" : "train")}<div><span>${row.by.length ? `<b>${esc(row.by.length)}</b> ` : ""}${esc(row.by.text)}</span></div></li>` : "";
-    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at))}</li>`;
+    return `${ride}<li class="pl-stop${old ? " old" : ""}${at === next && !ride ? " next" : ""}${clock.test(row.time) ? "" : " loose"}"><time>${ride ? "" : esc(row.time)}</time>${node(row.icon)}${open ? `<button type="button" ${open}>${body}</button>` : `<div>${body}</div>`}${arrow(row)}${exploreChips(nearby.get(at))}${parkTab}</li>`;
   });
   // Sunrise and sunset sit in the day at their time, so early starts and photo stops can be planned around them.
   // On the home page only the ones still to come show.
@@ -6299,6 +6667,7 @@ function taxCardFor(view, date, esc) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
@@ -7025,13 +7394,20 @@ function collectionTools(label, placeholder, choices = [], selection = "", conte
 const emptyCollection = text => `<p class="empty" data-collection-empty hidden>${text}</p>`;
 const clearDay = (route, date) => `<span>Showing ${niceDate(date)}</span>${link(route, "See all dates")}`;
 
+// The park tickets (USJ day and the Kansai pass) open their own page, from one slim card.
+function parkEntry(data, date = "") {
+  const tickets = parksOf(data), day = usjDay(data);
+  if (!tickets.length || (date && date !== day)) return "";
+  return `<a class="usj-entry" href="#park"><i class="usj-entry-g" aria-hidden="true">${icon("qr")}</i>
+    <span><b>Park tickets</b><small>${day ? `${esc(niceDate(day, { weekday: "short", day: "numeric", month: "short" }))} · ` : ""}${tickets.length} passes each · QR and original tickets</small></span>${icon("next")}</a>`;
+}
 function bookings(view) {
   const { data, contextDay, filters } = view;
   const kinds = [...new Set(data.bookings.map(row => row.type).filter(Boolean))];
   const records = contextDay ? dayBookings(data.bookings, contextDay) : data.bookings;
   const choices = [["", "All types"], ...kinds.map(kind => [kind, kind === "Stay" ? "Stays" : kind === "Flight" ? "Flights" : kind])];
   return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") +
-    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + section("Reservations",
+    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + parkEntry(data, contextDay?.date) + section("Reservations",
     collectionTools("Find a booking", "Flight number, city or hotel", choices, filters?.kind, contextDay ? clearDay("bookings", contextDay.date) : "", filters?.query) +
     records.map(row => {
       const options = { view, collection: true, extra: !contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : "" };
@@ -7526,7 +7902,7 @@ function more(view) {
   <section class="panel more-box" id="more-settings"></section>`;
 }
 
-const views = { more, desk: deskView, lounge: loungeView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
+const views = { more, desk: deskView, lounge: loungeView, park: usjView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
 
 // ---- notes.js
 // What's new: the release notes for the travellers, one card per version, each line tagged New, Improved or Fixed.
@@ -7821,6 +8197,7 @@ async function updatePhoneWeather(destinations) {
 
 
 
+
 const main = document.querySelector("#main");
 const sync = document.querySelector("#sync");
 const phaseSelect = document.querySelector("#phase");
@@ -7992,7 +8369,7 @@ let budgetEdit = "", budgetDraft, budgetError = "", budgetSaving = false;
 let walletScope = (() => { try { return localStorage.getItem("japanOsWalletScope") || "together"; } catch { return "together"; } })();
 let overviewDate, overviewTime, feedbackTimer, entryOpener;
 const filtersByRoute = { tasks: { kind: "open" } };
-const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"]];
+const routes = [...navigation.flatMap(([, entries]) => entries), ["more", "More", "menu"], ["lounge", "Lounge", "ticket"], ["park", "Park tickets", "ticket"]];
 
 function routeParts() {
   const [route, key, context] = location.hash.slice(1).split("/");
@@ -8568,6 +8945,8 @@ main.addEventListener("input", event => {
     destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" && currency === "JPY" ? 0 : 2) : "";
   }
 });
+// A ticket opened full screen can switch traveller; the park page follows when it closes.
+document.addEventListener("usj-who", () => { if (routeParts().route === "park") render(true); });
 main.addEventListener("change", event => {
   const input = event.target;
   if (input.name === "record-kind") {
@@ -8669,6 +9048,20 @@ main.addEventListener("click", event => {
   }
   if (button.dataset.trainPass && data) {
     presentTrain(data, button.dataset.trainPass, button.dataset.who);
+    return;
+  }
+  if (button.dataset.usjWho) {
+    setUsjWho(button.dataset.usjWho);
+    render(true);
+    main.querySelector(`[data-usj-who="${button.dataset.usjWho}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+  if (button.dataset.usjPresent && data) {
+    presentUsj(data, button.dataset.usjPresent);
+    return;
+  }
+  if (button.dataset.usjOriginal && data) {
+    openUsjOriginal(data, button.dataset.usjOriginal);
     return;
   }
   if (button.dataset.present && data) {

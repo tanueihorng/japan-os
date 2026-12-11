@@ -89,6 +89,8 @@ self.addEventListener("fetch", event => {
   url.hash = "";
   if (shell && request.mode === "navigate") url.search = "";
   const key = url.href;
+  // Locked ticket files (assets/vault): the app keeps them in its own cache, so they aren't stored twice.
+  if (shell && url.pathname.includes("/assets/vault/")) return;
   if (shell && url.pathname.includes("/assets/")) {
     event.respondWith(caches.open(ART_CACHE).then(cache => cache.match(key)).then(hit => hit || fromNetwork(request, key, ART_CACHE)));
     return;
