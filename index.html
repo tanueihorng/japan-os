@@ -2367,6 +2367,228 @@ html.is-presenting { background: #fbf8f2; }
 .usj-entry.is-sky { background: linear-gradient(120deg, #fff1e4 0%, #ffd9c4 55%, #f6d0e0 100%); }
 .pl-stop > .usj-tab.is-sky { background: linear-gradient(120deg, #fff1e4, #ffd9c4 60%, #f6d0e0); }
 
+/* Journal 旅日記 (v1.66.0) · journal.js. A paper travel diary in the app's own glass: serif titles, a red hanko seal,
+ * day numbers set like a printed diary, photos with a soft paper rim. Colours come from the palette (--accent, --c2, --c3),
+ * so every look in More → Colours carries over. Dark rules sit at the end. */
+
+.jn { --jn-card: var(--glass-d, var(--color-panel)); --jn-rim: var(--rim-a, rgb(255 255 255 / .7)); --jn-shadow: var(--shadow-d, 0 8px 24px -14px rgb(20 26 40 / .25));
+  --jn-seal: var(--c3, #b23a2a); --jn-paper: rgb(255 253 248 / .9); position: relative; padding-bottom: 96px; }
+
+/* Heading: big serif title, a red seal stamped at an angle */
+.jn-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 4px 14px; }
+.jn-eyebrow { margin: 0 0 4px; font-size: .78rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--jn-seal); }
+.jn-head h1 { margin: 0; font: 400 clamp(2.1rem, 9.4vw, 2.7rem)/1 var(--font-title); letter-spacing: -.02em; color: var(--color-ink); white-space: nowrap; }
+.jn-head h1 span { font-style: italic; }
+.jn-sub { margin: 4px 0 0; color: var(--color-muted); font-size: .92rem; }
+.jn-hanko { flex: none; display: grid; place-items: center; width: 54px; height: 54px; margin-right: 4px; border-radius: 12px; rotate: 7deg;
+  font: 600 .9rem/1.02 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; text-align: center; color: #fff8f2; letter-spacing: .06em;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in oklch, var(--jn-seal) 82%, #fff), var(--jn-seal));
+  box-shadow: inset 0 0 0 3px rgb(255 255 255 / .28), inset 0 0 0 5px color-mix(in oklch, var(--jn-seal) 80%, #000), 0 10px 22px -10px color-mix(in oklch, var(--jn-seal) 70%, transparent); }
+
+/* Three numbers in one strip */
+.jn-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 16px; padding: 14px 4px; border-radius: 22px; background: var(--jn-card); box-shadow: var(--jn-shadow), inset 0 1px 0 var(--jn-rim);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); }
+.jn-stats div { padding: 0 14px; } .jn-stats div + div { border-left: 1px solid var(--color-line); }
+.jn-stats dt { order: 2; font-size: .74rem; color: var(--color-muted); } .jn-stats div { display: flex; flex-direction: column; }
+.jn-stats dd { margin: 0; font: 400 2rem/1 var(--font-title); color: var(--color-ink); font-variant-numeric: lining-nums; }
+.jn-stats dd small { font-size: .9rem; color: var(--color-muted); margin-left: 1px; }
+
+/* Filter chips */
+.jn-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 6px; padding: 2px 2px 8px; scrollbar-width: none; }
+.jn-chips::-webkit-scrollbar { display: none; }
+.jn-chips button { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 15px; border: 1px solid var(--color-line); border-radius: 999px;
+  font: 500 .9rem var(--font-ui); color: var(--color-ink); background: var(--jn-card); box-shadow: inset 0 1px 0 var(--jn-rim); transition: background .2s, color .2s; }
+.jn-chips button small { font-size: .72rem; font-weight: 600; opacity: .6; font-variant-numeric: tabular-nums; }
+.jn-chips button[aria-pressed="true"] { color: var(--on-accent, #fff); background: var(--accent); border-color: transparent; box-shadow: 0 8px 18px -10px var(--accent); }
+.jn-chips button[aria-pressed="true"] small { opacity: .85; }
+
+/* Filters hide the other kinds; a day with nothing left hides too */
+.jn[data-show="mem"] [data-kind]:not([data-kind="mem"]), .jn[data-show="brief"] [data-kind]:not([data-kind="brief"]), .jn[data-show="alert"] [data-kind]:not([data-kind="alert"]) { display: none; }
+.jn[data-show="mem"] .jn-day:not(:has([data-kind="mem"])), .jn[data-show="brief"] .jn-day:not(:has([data-kind="brief"])), .jn[data-show="alert"] .jn-day:not(:has([data-kind="alert"])) { display: none; }
+.jn-none { display: none; margin: 28px 0; text-align: center; color: var(--color-muted); }
+.jn[data-show="mem"]:not(:has(.jn-day [data-kind="mem"])) .jn-none, .jn[data-show="brief"]:not(:has(.jn-day [data-kind="brief"])) .jn-none, .jn[data-show="alert"]:not(:has(.jn-day [data-kind="alert"])) .jn-none { display: block; }
+
+/* A day: big printed number, date and the day's name, place in kanji */
+.jn-day { margin-top: 22px; }
+.jn-dayhead { display: flex; align-items: center; gap: 12px; margin: 0 4px 10px; }
+.jn-dnum { display: grid; place-items: center; flex: none; width: 52px; height: 56px; border-radius: 16px; font: 400 1.75rem/1 var(--font-title); color: var(--jn-seal);
+  background: color-mix(in oklch, var(--jn-seal) 10%, var(--jn-paper)); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--jn-seal) 18%, transparent); }
+.jn-dnum small { font: 600 .58rem/1 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; margin-bottom: -6px; }
+.jn-dnum.is-pre { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 1.05rem; color: var(--color-muted); background: var(--jn-card); box-shadow: inset 0 0 0 1px var(--color-line); }
+.jn-dwhen { display: flex; flex-direction: column; min-width: 0; }
+.jn-dwhen b { font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+.jn-dwhen em { font-style: normal; font-size: .85rem; color: var(--color-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-dkanji { margin-left: auto; flex: none; font: 500 1.1rem/1 "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif; font-style: normal; letter-spacing: .12em; color: color-mix(in oklch, var(--color-ink) 55%, transparent); }
+
+/* A memory card. The day's first memory is the feature: photo on top, full width. */
+.jn-card { all: unset; box-sizing: border-box; display: flex; gap: 14px; width: 100%; margin-bottom: 12px; padding: 10px; border-radius: 24px; cursor: pointer;
+  background: var(--jn-card); box-shadow: var(--jn-shadow), inset 0 1px 0 var(--jn-rim); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+  transition: transform .18s var(--ease-out, ease); }
+.jn-card:active { transform: scale(.985); }
+.jn-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jn-ph { position: relative; flex: none; width: 108px; height: 108px; border-radius: 17px; overflow: hidden; background: color-mix(in oklch, var(--accent) 10%, var(--jn-paper)); }
+.jn-ph img, .jn-ph .jn-noimg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.jn-ph::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .06); pointer-events: none; }
+.jn-noimg { display: grid; place-items: center; color: color-mix(in oklch, var(--accent) 55%, transparent); }
+.jn-noimg svg { width: 28px; height: 28px; }
+.jn-count { position: absolute; right: 7px; bottom: 7px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font: 600 .72rem var(--font-ui); font-style: normal;
+  color: #fff; background: rgb(10 14 20 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.jn-count svg { width: 12px; height: 12px; }
+.jn-body { display: flex; flex-direction: column; min-width: 0; padding: 4px 4px 2px 0; }
+.jn-top { font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--jn-seal); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-title { margin: 3px 0 4px; font-size: 1.04rem; font-weight: 600; line-height: 1.25; color: var(--color-ink); }
+.jn-text { font-size: .88rem; line-height: 1.42; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.jn-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: auto; padding-top: 8px; font-size: .78rem; color: var(--color-muted); }
+.jn-av { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font: 700 .64rem/1 var(--font-ui); font-style: normal; color: #fff; background: linear-gradient(135deg, #3f7fd8, #2756a8); }
+.jn-av-1 { background: linear-gradient(135deg, #d0702c, #a4481a); }
+.jn-tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 500; color: var(--color-ink); background: var(--glass-2, rgb(0 0 0 / .05)); }
+.jn-state { font-weight: 600; color: var(--accent); }
+.jn-card.is-saving { opacity: .8; }
+.jn-card.is-feature { flex-direction: column; gap: 0; padding: 8px; }
+.jn-card.is-feature .jn-ph { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: 18px; }
+.jn-card.is-feature .jn-body { padding: 12px 8px 6px; }
+.jn-card.is-feature .jn-title { font: 400 1.6rem/1.1 var(--font-title); letter-spacing: -.01em; margin: 4px 0 6px; }
+.jn-card.is-feature .jn-text { -webkit-line-clamp: 3; font-size: .93rem; }
+
+/* Muse's briefs and alerts, as soft notes between memories */
+.jn-note { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; padding: 13px 15px; border-radius: 20px; text-decoration: none; color: var(--color-ink);
+  background: color-mix(in oklch, var(--c1, #4a7bd0) 11%, var(--jn-paper)); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c1, #4a7bd0) 14%, transparent); }
+.jn-note.is-alert { background: color-mix(in oklch, var(--c3, #c0452f) 11%, var(--jn-paper)); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--c3, #c0452f) 16%, transparent); }
+.jn-pill { flex: none; margin-top: 1px; padding: 3px 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .03em; color: var(--c1, #2f5fb0); background: rgb(255 255 255 / .8); }
+.jn-note.is-alert .jn-pill { color: var(--c3, #b23a2a); }
+.jn-note b { display: block; font-size: .92rem; font-weight: 600; line-height: 1.35; }
+.jn-note small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 3px; font-size: .8rem; line-height: 1.4; color: var(--color-muted); }
+
+/* Nothing yet: an ensō brush circle */
+.jn-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 34px 12px; text-align: center; color: var(--color-muted); }
+.jn-empty b { display: block; margin-bottom: 4px; font: 400 1.5rem/1.15 var(--font-title); color: var(--color-ink); }
+.jn-empty p { margin: 0; max-width: 30ch; line-height: 1.45; }
+.jn-enso { width: 96px; height: 96px; border-radius: 50%; border: 7px solid color-mix(in oklch, var(--color-ink) 72%, transparent); border-right-color: transparent; rotate: -30deg;
+  -webkit-mask: radial-gradient(circle at 90% 30%, transparent 8px, #000 14px); mask: radial-gradient(circle at 90% 30%, transparent 8px, #000 14px); opacity: .8; }
+
+/* New memory: a floating glass pill above the dock */
+.jn-fab { position: sticky; bottom: calc(100px + env(safe-area-inset-bottom)); z-index: 5; display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content; height: 52px; padding: 0 22px 0 18px;
+  margin: 26px 2px 0 auto; border: 0; border-radius: 999px; font: 600 1rem var(--font-ui); color: var(--on-accent, #fff); cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in oklch, var(--accent) 88%, #fff), var(--accent)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 14px 30px -12px var(--accent); }
+.jn-fab svg { width: 20px; height: 20px; }
+.jn-fab:active { transform: scale(.97); }
+@media (min-width: 781px) { .jn-fab { bottom: 24px; } }
+
+/* The day's Journal card on the itinerary */
+.jn-daycard .panel-head h2 span { margin-left: 4px; font: 500 .9em "Hiragino Mincho ProN", "Yu Mincho", serif; color: var(--c3, var(--color-red)); }
+.jn-tl { list-style: none; margin: 0; padding: 4px 16px 4px 38px; position: relative; }
+.jn-tl::before { content: ""; position: absolute; left: 21px; top: 12px; bottom: 12px; width: 2px; border-radius: 2px; background: var(--color-line); }
+.jn-tl li { position: relative; margin-bottom: 14px; }
+.jn-tl li::before { content: ""; position: absolute; left: -22px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--color-panel, #fff); box-shadow: 0 0 0 2.5px var(--c3, var(--color-red)); }
+.jn-tl button { all: unset; display: flex; flex-direction: column; gap: 3px; width: 100%; cursor: pointer; }
+.jn-tl button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.jn-when { font-size: .74rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-muted); }
+.jn-tl b { font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+.jn-tl .jn-text { -webkit-line-clamp: 3; }
+.jn-strip { display: flex; gap: 6px; margin-top: 6px; }
+.jn-strip img, .jn-strip i { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; background: var(--glass-2, rgb(0 0 0 / .05)); }
+.jn-strip i { display: grid; place-items: center; font: 600 .85rem var(--font-ui); font-style: normal; color: var(--accent); }
+.jn-add { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); margin: 4px 16px 16px; padding: 12px 14px; border-radius: 18px; cursor: pointer;
+  font-size: .95rem; color: var(--color-muted); border: 1.5px dashed color-mix(in oklch, var(--color-ink) 18%, transparent); }
+.jn-add i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--c3, var(--color-red)); background: color-mix(in oklch, var(--c3, #c0452f) 12%, transparent); }
+.jn-add svg { width: 18px; height: 18px; }
+.jn-add:focus-visible { outline: 2px solid var(--accent); }
+.jn-navcount { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--on-accent, #fff); background: var(--c3, var(--color-red)); }
+
+/* Reading a memory (in the place sheet) */
+.jn-read h2 { margin: 2px 0 10px; padding-right: 44px; font: 400 2rem/1.08 var(--font-title) !important; letter-spacing: -.01em; }
+.jn-read .jn-when { margin: 0 0 4px; color: var(--c3, var(--color-red)); }
+.jn-detail { margin: 0 0 16px; font-size: 1.02rem; line-height: 1.6; white-space: pre-line; color: var(--color-ink); }
+.jn-gallery { display: flex; gap: 10px; margin: 4px -20px 18px; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.jn-gallery::-webkit-scrollbar { display: none; }
+.jn-gallery img, .jn-gallery .jn-noimg { flex: none; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px; scroll-snap-align: center; background: var(--glass-2, rgb(0 0 0 / .05));
+  box-shadow: 0 14px 30px -18px rgb(0 0 0 / .45); }
+.jn-gallery.is-many img { width: 86%; }
+.jn-gallery.is-ref { flex-direction: column; gap: 6px; }
+.jn-gallery figcaption { font-size: .72rem; color: var(--color-muted); } .jn-gallery figcaption a { color: inherit; }
+.jn-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.jn-facts > span:not(.jn-tag) { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 8px; border-radius: 999px; font-size: .85rem; background: var(--glass-2, rgb(0 0 0 / .05)); }
+.jn-facts svg { width: 15px; height: 15px; color: var(--c3, var(--color-red)); }
+.jn-facts .jn-tag { padding: 6px 11px; font-size: .85rem; }
+.jn-actions { display: flex; gap: 10px; }
+.jn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 1; height: 48px; border: 0; border-radius: 16px; font: 600 .95rem var(--font-ui); cursor: pointer;
+  color: var(--on-accent, #fff); background: var(--accent); }
+.jn-btn.is-quiet { color: var(--color-ink); background: var(--glass-2, rgb(0 0 0 / .06)); }
+.jn-btn svg { width: 17px; height: 17px; }
+
+/* Writing a memory: its own bottom sheet */
+.jn-dialog { width: min(480px, 100%); max-width: none; max-height: min(94dvh, 900px); margin: auto; padding: 0; border: 0; border-radius: 34px; overflow: auto; overscroll-behavior: contain;
+  color: var(--color-ink); background: var(--pl-sheet, rgb(var(--paper, 246 243 237))); scrollbar-width: none; }
+.jn-dialog::-webkit-scrollbar { display: none; }
+.jn-dialog::backdrop { background: rgb(12 18 34 / .42); }
+.jn-dialog[open] { animation: jn-up .34s cubic-bezier(.2, .85, .25, 1); } @keyframes jn-up { from { transform: translateY(40%); opacity: 0; } }
+@media (max-width: 780px) { .jn-dialog { width: 100%; margin: auto 0 0; border-radius: 34px 34px 0 0; } }
+.jn-compose { padding: 10px 20px calc(26px + env(safe-area-inset-bottom)); }
+.jn-compose::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto 8px; border-radius: 3px; background: color-mix(in oklch, var(--color-ink) 18%, transparent); }
+.jn-chead { position: sticky; top: -10px; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: 0 -20px; padding: 8px 20px;
+  background: linear-gradient(var(--pl-sheet, rgb(var(--paper, 246 243 237))) 70%, transparent); }
+.jn-link { border: 0; background: none; padding: 8px 0; font: 500 1rem var(--font-ui); color: var(--color-muted); cursor: pointer; }
+.jn-save { min-height: 42px; padding: 0 20px; border: 0; border-radius: 999px; font: 600 .98rem var(--font-ui); color: var(--on-accent, #fff); background: var(--accent); cursor: pointer; box-shadow: 0 8px 18px -10px var(--accent); }
+.jn-compose h2 { margin: 4px 0 14px; font: 400 2.1rem/1 var(--font-title); letter-spacing: -.01em; }
+.jn-tray { display: flex; align-items: center; gap: 12px; margin: 0 -20px 16px; padding: 8px 20px 12px; overflow-x: auto; scrollbar-width: none; }
+.jn-shot { position: relative; flex: none; width: 128px; height: 140px; padding: 6px 6px 18px; border-radius: 10px; background: #fffdf8; rotate: var(--r, 0deg);
+  box-shadow: 0 10px 22px -12px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .04); }
+.jn-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; }
+.jn-shot button { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgb(20 24 30 / .78); cursor: pointer; }
+.jn-shot button svg { width: 14px; height: 14px; }
+.jn-addphoto { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 104px; height: 140px; border-radius: 18px; cursor: pointer;
+  font-size: .82rem; font-weight: 600; color: var(--accent); background: color-mix(in oklch, var(--accent) 9%, transparent); border: 1.5px dashed color-mix(in oklch, var(--accent) 40%, transparent); }
+.jn-addphoto svg { width: 26px; height: 26px; }
+.jn-addphoto input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.jn-field { display: block; margin-bottom: 12px; padding: 12px 16px; border-radius: 20px; background: var(--pl-card, var(--glass-3, #fff)); box-shadow: 0 1px 0 rgb(255 255 255 / .6) inset, 0 6px 18px -14px rgb(0 0 0 / .3); }
+.jn-field > span { display: block; font-size: .74rem; font-weight: 600; color: var(--color-muted); }
+.jn-field input, .jn-field textarea { width: 100%; margin-top: 2px; padding: 0; border: 0; outline: 0; resize: none; font: 400 1rem/1.5 var(--font-ui); color: var(--color-ink); background: transparent; }
+.jn-field.is-title input { font: 400 1.6rem/1.2 var(--font-title); }
+.jn-field:focus-within { box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 55%, transparent); }
+.jn-rows { border-radius: 20px; overflow: hidden; background: var(--pl-card, var(--glass-3, #fff)); box-shadow: 0 6px 18px -14px rgb(0 0 0 / .3); }
+.jn-row { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; font-size: .98rem; }
+.jn-row + .jn-row { border-top: 1px solid var(--color-line); }
+.jn-row > svg, .jn-tagicon { flex: none; width: 30px; height: 30px; padding: 6px; border-radius: 10px; color: var(--c3, var(--color-red)); background: color-mix(in oklch, var(--c3, #c0452f) 12%, transparent); box-sizing: border-box; }
+.jn-tagicon { display: grid; place-items: center; padding: 0; font: 700 1rem var(--font-ui); }
+.jn-row > span { flex: none; width: 46px; font-weight: 500; }
+.jn-row input[type="time"] { flex: none; width: auto; }
+.jn-row select { flex: 1; }
+.jn-row select, .jn-row input[type="time"] { min-width: 0; margin-left: auto; border: 0; background: transparent; text-align: right; text-align-last: right; font: 500 .95rem var(--font-ui); color: var(--color-muted); -webkit-appearance: none; appearance: none; }
+.jn-row.is-wrap { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+.jn-row.is-wrap > span { padding-top: 5px; }
+.jn-places, .jn-tagset { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.jn-places label, .jn-tagset label { position: relative; }
+.jn-places input[type="radio"], .jn-tagset input { position: absolute; opacity: 0; pointer-events: none; }
+.jn-places label:not(.jn-place-other) span, .jn-tagset label span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: .85rem; font-weight: 500; cursor: pointer;
+  background: var(--glass-2, rgb(0 0 0 / .05)); transition: background .15s, color .15s; }
+.jn-places input:checked + span, .jn-tagset input:checked + span { color: var(--on-accent, #fff); background: var(--accent); }
+.jn-places input:focus-visible + span, .jn-tagset input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.jn-place-other { display: inline-flex; align-items: center; gap: 6px; flex: 1 1 140px; min-height: 32px; padding: 0 12px; border: 1.5px dashed color-mix(in oklch, var(--color-ink) 18%, transparent); border-radius: 999px; }
+.jn-place-other span { font-size: .8rem; font-weight: 600; color: var(--color-muted); }
+.jn-place-other input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; font: 500 .85rem var(--font-ui); color: var(--color-ink); background: transparent; }
+.jn-place-other:focus-within { border-style: solid; border-color: var(--accent); }
+.jn-feedback { display: block; min-height: 1.2em; margin-top: 12px; font-size: .9rem; color: var(--c3, var(--color-red)); }
+
+@media (prefers-reduced-motion: reduce) { .jn-dialog[open] { animation: none; } .jn-card, .jn-fab { transition: none; } }
+
+/* Dark */
+[data-theme="dark"] .jn { --jn-card: var(--n-card); --jn-rim: rgb(255 255 255 / .06); --jn-paper: var(--n-card); --jn-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
+[data-theme="dark"] .jn-chips button { background: var(--n-up); }
+[data-theme="dark"] .jn-chips button[aria-pressed="true"], [data-theme="dark"] :is(.jn-fab, .jn-save, .jn-btn:not(.is-quiet)) { color: var(--on-accent); background: var(--n-fill); box-shadow: none; }
+[data-theme="dark"] .jn-dkanji { color: var(--color-muted); }
+[data-theme="dark"] .jn-dnum:not(.is-pre) { background: color-mix(in oklch, var(--jn-seal) 22%, var(--n-card)); color: color-mix(in oklch, var(--jn-seal) 55%, #fff); }
+[data-theme="dark"] .jn-pill { background: rgb(255 255 255 / .1); }
+[data-theme="dark"] :is(.jn-note.is-brief, .jn-note.is-alert) { background: var(--n-card); }
+[data-theme="dark"] .jn-note .jn-pill { color: #9cc3ff; } [data-theme="dark"] .jn-note.is-alert .jn-pill { color: #ff9f8a; }
+[data-theme="dark"] .jn-enso { border-color: rgb(255 255 255 / .7); border-right-color: transparent; }
+[data-theme="dark"] .jn-dialog { background: var(--n-page); }
+[data-theme="dark"] .jn-chead { background: linear-gradient(var(--n-page) 70%, transparent); }
+[data-theme="dark"] :is(.jn-field, .jn-rows) { background: var(--n-card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
+[data-theme="dark"] :is(.jn-places label:not(.jn-place-other) span, .jn-tagset label span, .jn-tag, .jn-facts > span, .jn-btn.is-quiet) { background: var(--n-up); }
+[data-theme="dark"] :is(.jn-places input:checked + span, .jn-tagset input:checked + span) { color: var(--on-accent); background: var(--n-fill); }
+[data-theme="dark"] .jn-shot { background: #e9e4d8; }
+[data-theme="dark"] .jn-tl li::before { background: var(--n-card); }
+
 /* shadcn-style layer (v1.15 preview). Loads last.
  * Badge: the pill in a widget's corner, shown in every style.
  * [data-widgets="b"]: shadcn stat cards — solid card, 1px border, 12px radius, no glass, monochrome charts.
@@ -2552,7 +2774,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.65.8"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.66.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.66.0", "date": "12 Dec", "items": [["new", "A Travel Journal, day by day. Each trip day has its own page with your memories, and Muse's morning briefs and alerts beside them. Show only what you want with All, Memories, Briefs or Alerts."], ["new", "Write a memory on your phone: title, what happened, the day, the time, the place and tags. Both phones see it, and you can edit it or remove it with Undo. Written with no signal, it is sent once you're back online."], ["new", "Every itinerary day has a Journal card with that day's memories and a button to add one."]]}, {"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -5614,6 +5836,463 @@ function stopPhoto(name) {
     onload="this.parentElement?.classList.add('photo-ready')" onerror="if(this.dataset.compact){const next=this.dataset.compact;delete this.dataset.compact;this.src=next}else{this.parentElement?.classList.add('photo-missing');this.remove()}"><figcaption><a href="${esc(source)}" target="_blank" rel="noopener noreferrer">${esc(credit)}</a>${licence ? ` · <a href="${esc(licence)}" target="_blank" rel="noopener noreferrer">Licence</a> · resized` : ""}</figcaption></figure>${note ? `<p class="pl-photo-note">${esc(note)}</p>` : ""}`;
 }
 
+// ---- journal.js
+// Journal 旅日記 (v1.66.0): the trip day by day. More → Journal lists every memory under its trip day, with Muse's
+// morning briefs and alerts beside them (chips: All · Memories · Briefs · Alerts). Each itinerary day has its own
+// Journal card. Memories are written on the phone in a bottom sheet and saved to the sheet's Journal tab
+// (Apps Script `saveMemory`), through a small outbox so a memory typed on the subway is sent when the signal is back.
+// Photos are made smaller on the phone and kept in private Google Drive files; they switch on with the
+// `journalPhotos` capability (see tools/apps-script/pending/JournalPhotos.js). Until a memory has its own photo,
+// its card shows a credited photo of the place or the city from the app's own list.
+// The bundle puts every module in one scope, so every name here starts with jn / journal.
+
+
+
+
+
+const JN_KINDS = [["all", "All"], ["mem", "Memories"], ["brief", "Briefs"], ["alert", "Alerts"]];
+const JN_TAGS = [["Food", "🍜"], ["Sights", "⛩️"], ["Views", "🌅"], ["Shopping", "🛍️"], ["Funny", "😂"], ["Onsen", "♨️"]];
+const JN_OUTBOX = "japanOsJournalOutbox", JN_DEMO = "japanOsJournalDemo";
+let jnFilter = "all";
+let jnHooks = null; // set by initJournal (app.js)
+let jnOutbox = [];
+let jnSending = false;
+const jnPhotoUrls = new Map(); // Drive id → object URL (this session)
+const jnCompose = { photos: [], uploading: false };
+
+/* ---------- reading ---------- */
+
+const jnKindOf = row => /^\[alert\]/i.test(row.title) ? "alert" : /^\[brief\]/i.test(row.title) ? "brief" : /^\[(info|change)\]/i.test(row.title) ? "brief" : "mem";
+const jnPlain = title => String(title ?? "").replace(/^\[[a-z]+\]\s*/i, "");
+function jnPhotosOf(row) {
+  const value = row?.photos;
+  if (Array.isArray(value)) return value.filter(Boolean).map(String);
+  try { const list = typeof value === "string" && value ? JSON.parse(value) : []; return Array.isArray(list) ? list.map(String) : []; } catch { return []; }
+}
+const jnPhotoPart = (photo, size) => { const [full, thumb] = String(photo).split("|"); return size === "thumb" ? thumb || full : full; };
+
+/** Every memory to show: the sheet's rows (and this phone's demo rows), with this phone's unsent changes on top. */
+function jnMemories(view) {
+  const base = [...(view.data.journal ?? []), ...(view.demo ? view.journal ?? [] : [])].map(row => ({ ...row }));
+  for (const item of jnOutbox) {
+    const at = base.findIndex(row => row.id === item.id);
+    const next = item.mode === "remove" ? { status: "Removed" } : item.mode === "restore" ? { status: "" } : item.fields;
+    const saving = !item.sentAt && !item.local;
+    if (at >= 0) base[at] = { ...base[at], ...next, saving, failed: item.failed };
+    else if (item.mode === "add") base.push({ id: item.id, ...item.fields, saving, failed: item.failed });
+  }
+  return base.filter(row => row.status !== "Removed" && row.title)
+    .map(row => ({ ...row, time: /^\d{2}:\d{2}$/.test(String(row.time ?? "")) ? row.time : "", kind: jnKindOf(row) }));
+}
+/** Muse's [Brief] and [Alert] rows from Trip Intelligence, up to today while the trip is on. */
+function jnNotes(view) {
+  const live = !view.demo && view.phase !== "post";
+  return (view.data.advisories ?? []).filter(row => /^\[(brief|alert)\]/i.test(row.title ?? "") && (!live || String(row.date) <= view.date))
+    .map(row => ({ ...row, kind: jnKindOf(row), note: true }));
+}
+const jnDayIndex = (data, date) => data.days.findIndex(day => day.date === date);
+const jnTwo = n => String(n).padStart(2, "0");
+const jnName = (view, by) => String(view.data.trip.travellers.find(t => t.id === by)?.name ?? "").split(/\s+/)[0];
+const jnSort = (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.time ?? "").localeCompare(String(a.time ?? ""));
+
+/* ---------- pictures ---------- */
+
+const jnCommons = (path, width) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${width}px-${path.split("/").pop()}`;
+function jnStopKey(place) {
+  const name = String(place ?? "").toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+  if (!name) return "";
+  const keys = Object.keys(STOP_PHOTOS), flat = key => key.toLowerCase().replace(/[^a-z0-9 ]/g, "");
+  return keys.find(key => flat(key) === name) || keys.find(key => name.includes(flat(key)) || flat(key).includes(name)) || "";
+}
+/** The picture for a memory: its own first photo, else the place's photo, else one of the city's. */
+function jnCover(view, row, big = false) {
+  const own = jnPhotosOf(row)[0];
+  if (own) return { own: jnPhotoPart(own, big ? "full" : "thumb") };
+  // The place's own photo; else one of the day's stops (the same day always picks the same one per memory).
+  const day = view.data.days.find(item => item.date === row.date);
+  const seed = [...String(row.id)].reduce((n, c) => n + c.charCodeAt(0), 0);
+  const stops = [...new Set((Array.isArray(day?.stops) ? day.stops : []).map(stop => jnStopKey(stop?.name)).filter(Boolean))];
+  const key = jnStopKey(row.place) || stops[seed % (stops.length || 1)];
+  if (key) { const [src, small, source, credit] = STOP_PHOTOS[key]; return { src: big ? src : small || src, source, credit }; }
+  const city = placeOn(view.data.trip.destinations, row.date);
+  const list = city && CITY_PHOTOS[city.id];
+  if (!list) return null;
+  const [path, what, who, licence] = list[seed % list.length];
+  return { src: jnCommons(path, big ? 960 : 500), source: `https://commons.wikimedia.org/wiki/File:${path.split("/").pop()}`, credit: `${what} · ${who} · ${licence}` };
+}
+const jnImg = (cover, cls = "") => !cover ? `<span class="jn-noimg ${cls}" aria-hidden="true">${icon("book")}</span>`
+  : cover.own ? `<img class="${cls}" data-jn-photo="${esc(cover.own)}" alt="" decoding="async">`
+  : `<img class="${cls}" src="${esc(cover.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'jn-noimg'}))">`;
+
+/* ---------- views ---------- */
+
+const jnWritable = view => Boolean(view.demo || view.capabilities?.journal);
+const jnPhotosOn = view => Boolean(!view.demo && view.capabilities?.journalPhotos);
+
+function jnCard(view, row, feature) {
+  const photos = jnPhotosOf(row).length, who = jnName(view, row.by);
+  const tags = String(row.tags ?? "").split(",").map(t => t.trim()).filter(Boolean);
+  const top = [row.time, row.place].filter(Boolean).join(" · ");
+  return `<button type="button" class="jn-card${feature ? " is-feature" : ""}${row.saving ? " is-saving" : ""}" data-kind="mem" data-jn-open="${esc(row.id)}" data-item="${esc(row.id)}">
+    <span class="jn-ph">${jnImg(jnCover(view, row, feature))}${photos > 1 ? `<i class="jn-count">${icon("camera")}${photos}</i>` : ""}</span>
+    <span class="jn-body">${top ? `<span class="jn-top">${esc(top)}</span>` : ""}<b class="jn-title">${esc(row.title)}</b>
+      ${row.detail ? `<span class="jn-text">${esc(row.detail)}</span>` : ""}
+      <span class="jn-foot">${who ? `<i class="jn-av jn-av-${row.by === "friend" ? 1 : 0}" aria-hidden="true">${esc(who[0])}</i><span>${esc(who)}</span>` : ""}
+      ${tags.slice(0, 2).map(t => `<span class="jn-tag">${esc(JN_TAGS.find(([n]) => n === t)?.[1] ?? "")} ${esc(t)}</span>`).join("")}
+      ${row.saving ? `<span class="jn-state">${row.failed ? "Waiting for signal" : "Saving…"}</span>` : ""}</span></span></button>`;
+}
+function jnNote(row) {
+  return `<a class="jn-note is-${row.kind}" data-kind="${row.kind}" href="#intel/${esc(row.id)}"><span class="jn-pill">${row.kind === "alert" ? "Alert" : "Brief"}</span>
+    <span><b>${esc(jnPlain(row.title))}</b>${row.detail ? `<small>${esc(String(row.detail).split("\n")[0])}</small>` : ""}</span></a>`;
+}
+
+function journalView(view) {
+  const { data } = view;
+  const memories = jnMemories(view).filter(row => row.kind === "mem"), notes = [...jnMemories(view).filter(row => row.kind !== "mem"), ...jnNotes(view)];
+  const all = [...memories, ...notes].sort(jnSort);
+  const counts = { all: all.length, mem: memories.length, brief: notes.filter(r => r.kind === "brief").length, alert: notes.filter(r => r.kind === "alert").length };
+  const photos = memories.reduce((n, row) => n + jnPhotosOf(row).length, 0);
+  const days = new Set(memories.map(row => row.date).filter(date => jnDayIndex(data, date) >= 0));
+  const groups = [];
+  for (const row of all) {
+    const last = groups.at(-1);
+    if (last && last.date === row.date) last.rows.push(row); else groups.push({ date: String(row.date), rows: [row] });
+  }
+  const writable = jnWritable(view);
+  const body = groups.map(({ date, rows }) => {
+    const i = jnDayIndex(data, date), day = data.days[i];
+    const head = i >= 0
+      ? `<span class="jn-dnum"><small>Day</small>${jnTwo(i + 1)}</span><span class="jn-dwhen"><b>${esc(niceDate(date, { weekday: "short", day: "numeric", month: "short" }))}</b><em>${esc(day.title)}</em></span>${day.jp ? `<i class="jn-dkanji" lang="ja">${esc(day.jp)}</i>` : ""}`
+      : `<span class="jn-dnum is-pre"><small>${date < data.trip.start ? "Before" : "After"}</small>${date < data.trip.start ? "旅前" : "旅後"}</span><span class="jn-dwhen"><b>${esc(niceDate(date, { weekday: "short", day: "numeric", month: "short" }))}</b><em>${date < data.trip.start ? "Before the trip" : "After the trip"}</em></span>`;
+    let first = true;
+    return `<section class="jn-day" data-date="${esc(date)}"><header class="jn-dayhead">${head}</header>
+      ${rows.map(row => { if (row.kind !== "mem") return jnNote(row); const html = jnCard(view, row, first); first = false; return html; }).join("")}</section>`;
+  }).join("");
+  const start = niceDate(data.trip.start, { day: "numeric", month: "short" });
+  const emptyText = view.phase === "pre" ? `The first page opens on ${esc(start)}.` : "Nothing written yet.";
+  return `<section class="jn" data-show="${jnFilter}">
+    <header class="jn-head"><div><p class="jn-eyebrow">旅日記 · Day by day</p><h1>Travel <span>Journal</span></h1>
+      <p class="jn-sub">${esc(data.trip.travellers.map(t => String(t.name).split(/\s+/)[0]).join(" & "))}</p></div>
+      <span class="jn-hanko" aria-hidden="true" lang="ja">旅<br>日記</span></header>
+    <dl class="jn-stats"><div><dt>Days written</dt><dd>${days.size}<small>/${data.days.length}</small></dd></div><div><dt>Memories</dt><dd>${memories.length}</dd></div><div><dt>Photos</dt><dd>${photos}</dd></div></dl>
+    <div class="jn-chips" role="group" aria-label="Show">${JN_KINDS.map(([id, name]) => `<button type="button" data-jn-filter="${id}" aria-pressed="${jnFilter === id}">${name}${counts[id] ? `<small>${counts[id]}</small>` : ""}</button>`).join("")}</div>
+    ${body || `<div class="jn-empty"><span class="jn-enso" aria-hidden="true"></span><p><b>${emptyText}</b>${writable ? "Tap New memory to write the first one: what you saw, ate, laughed about." : "Memories that Muse saves appear here, day by day."}</p></div>`}
+    <p class="jn-none" data-jn-none>Nothing of this kind yet.</p>
+    ${writable ? `<button type="button" class="jn-fab" data-jn-new>${icon("compose")}<span>New memory</span></button>` : ""}
+  </section>`;
+}
+
+/** The day's Journal card on the itinerary (only when there is something in it, or the day has come). */
+function journalDayCard(view, day) {
+  const rows = jnMemories(view).filter(row => row.date === day.date && row.kind === "mem").sort((a, b) => String(a.time ?? "99").localeCompare(String(b.time ?? "99")));
+  const writable = jnWritable(view), come = view.demo || (view.phase === "live" && day.date <= view.date) || view.phase === "post";
+  if (!rows.length && !(writable && come)) return "";
+  const i = jnDayIndex(view.data, day.date);
+  return `<section class="panel jn-daycard" id="day-journal" tabindex="-1"><header class="panel-head"><h2>Journal <span lang="ja">日記</span></h2>${rows.length ? `<a class="text-button" href="#journal">All days</a>` : ""}</header>
+    ${rows.length ? `<ol class="jn-tl">${rows.map(row => {
+      const photos = jnPhotosOf(row), who = jnName(view, row.by);
+      return `<li><button type="button" data-jn-open="${esc(row.id)}"><span class="jn-when">${esc([row.time, row.place, who].filter(Boolean).join(" · "))}</span>
+        <b>${esc(row.title)}</b>${row.detail ? `<span class="jn-text">${esc(row.detail)}</span>` : ""}
+        ${photos.length ? `<span class="jn-strip">${photos.slice(0, 3).map(p => `<img data-jn-photo="${esc(jnPhotoPart(p, "thumb"))}" alt="">`).join("")}${photos.length > 3 ? `<i>+${photos.length - 3}</i>` : ""}</span>` : ""}</button></li>`;
+    }).join("")}</ol>` : ""}
+    ${writable && come ? `<button type="button" class="jn-add" data-jn-new="${esc(day.date)}"><i aria-hidden="true">${icon("plus")}</i><span>Add a memory to Day ${jnTwo(i + 1)}</span></button>` : ""}</section>`;
+}
+const journalDayCount = (view, day) => jnMemories(view).filter(row => row.date === day.date && row.kind === "mem").length;
+
+/** A memory, read in the bottom sheet. */
+function memorySheet(id, view) {
+  const row = jnMemories(view).find(item => item.id === id);
+  if (!row) return "";
+  const { data } = view, i = jnDayIndex(data, row.date), photos = jnPhotosOf(row), who = jnName(view, row.by);
+  const tags = String(row.tags ?? "").split(",").map(t => t.trim()).filter(Boolean);
+  const cover = photos.length ? null : jnCover(view, row, true);
+  const gallery = photos.length
+    ? `<div class="jn-gallery${photos.length > 1 ? " is-many" : ""}">${photos.map(p => `<img data-jn-photo="${esc(jnPhotoPart(p, "full"))}" alt="">`).join("")}</div>`
+    : cover ? `<figure class="jn-gallery is-ref">${jnImg(cover)}${cover.credit ? `<figcaption><a href="${esc(cover.source)}" target="_blank" rel="noopener noreferrer">${esc(cover.credit)}</a></figcaption>` : ""}</figure>` : "";
+  const when = [i >= 0 ? `Day ${jnTwo(i + 1)}` : "", niceDate(row.date, { weekday: "short", day: "numeric", month: "short" }), row.time].filter(Boolean).join(" · ");
+  return `<article class="jn-read">${gallery}
+    <p class="jn-when">${esc(when)}</p><h2>${esc(row.title)}</h2>
+    ${row.detail ? `<p class="jn-detail">${esc(row.detail)}</p>` : ""}
+    <div class="jn-facts">${row.place ? `<span>${icon("pin")}${esc(row.place)}</span>` : ""}${who ? `<span><i class="jn-av jn-av-${row.by === "friend" ? 1 : 0}" aria-hidden="true">${esc(who[0])}</i>${esc(who)}</span>` : ""}
+      ${tags.map(t => `<span class="jn-tag">${esc(JN_TAGS.find(([n]) => n === t)?.[1] ?? "")} ${esc(t)}</span>`).join("")}</div>
+    ${jnWritable(view) && row.kind === "mem" && !row.saving ? `<div class="jn-actions"><button type="button" class="jn-btn" data-jn-edit="${esc(row.id)}">${icon("pencil")}Edit</button><button type="button" class="jn-btn is-quiet" data-jn-remove="${esc(row.id)}">${icon("trash")}Remove</button></div>` : ""}
+  </article>`;
+}
+
+/* ---------- writing ---------- */
+
+function jnDateChoices(view, current) {
+  const { data } = view, livePhase = !view.demo && view.phase !== "post";
+  const list = data.days.filter(day => !livePhase || day.date <= view.date).map((day, i) => [day.date, `Day ${jnTwo(jnDayIndex(data, day.date) + 1)} · ${niceDate(day.date, { weekday: "short", day: "numeric", month: "short" })}`]);
+  if (!list.some(([date]) => date === view.date)) list.push([view.date, `Today · ${niceDate(view.date, { weekday: "short", day: "numeric", month: "short" })}`]);
+  if (current && !list.some(([date]) => date === current)) list.push([current, niceDate(current, { weekday: "short", day: "numeric", month: "short" })]);
+  return list.sort(([a], [b]) => b.localeCompare(a)).map(([date, label]) => `<option value="${esc(date)}"${date === current ? " selected" : ""}>${esc(label)}</option>`).join("");
+}
+function jnPlacesFor(view, date) {
+  const day = view.data.days.find(item => item.date === date);
+  const names = (Array.isArray(day?.stops) ? day.stops : []).map(stop => stop?.name).filter(Boolean);
+  return [...new Set(names)].slice(0, 8);
+}
+const jnNowTime = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+
+function composeSheet(view, { row = null, date = "" } = {}) {
+  const day = row?.date || date || (view.data.days.some(d => d.date === view.date) ? view.date : view.date);
+  const places = jnPlacesFor(view, day), tags = String(row?.tags ?? "").split(",").map(t => t.trim()).filter(Boolean);
+  const time = row ? row.time ?? "" : day === view.date && view.phase === "live" ? jnNowTime() : "";
+  const photos = jnPhotosOn(view);
+  return `<form class="jn-compose" novalidate>
+    <header class="jn-chead"><button type="button" class="jn-link" data-jn-cancel>Cancel</button><button class="jn-save">${row ? "Save" : "Save memory"}</button></header>
+    <h2>${row ? "Edit memory" : "New memory"}</h2>
+    ${photos && !row ? `<div class="jn-tray" data-jn-tray><label class="jn-addphoto">${icon("camera")}<span>Photos</span><input type="file" accept="image/*" multiple data-jn-files></label></div>` : ""}
+    <label class="jn-field is-title"><span>Title</span><input name="title" required maxlength="100" autocomplete="off" enterkeyhint="next" value="${esc(row?.title ?? "")}"></label>
+    <label class="jn-field"><span>What happened</span><textarea name="detail" rows="4" maxlength="2000">${esc(row?.detail ?? "")}</textarea></label>
+    <div class="jn-rows">
+      <label class="jn-row">${icon("calendar")}<span>Day</span><select name="date" data-jn-date>${jnDateChoices(view, day)}</select></label>
+      <label class="jn-row">${icon("clock")}<span>Time</span><input type="time" name="time" value="${esc(time)}"></label>
+      <div class="jn-row is-wrap">${icon("pin")}<span>Place</span><div class="jn-places" data-jn-places>${jnPlaceChips(places, row?.place ?? "")}</div></div>
+      <div class="jn-row is-wrap"><b class="jn-tagicon" aria-hidden="true">#</b><span>Tags</span><div class="jn-tagset">${JN_TAGS.map(([name, emoji]) =>
+        `<label><input type="checkbox" name="tags" value="${name}"${tags.includes(name) ? " checked" : ""}><span>${emoji} ${name}</span></label>`).join("")}</div></div>
+    </div>
+    <output class="jn-feedback" role="status"></output>
+  </form>`;
+}
+function jnPlaceChips(places, current) {
+  const known = places.includes(current);
+  return places.map(name => `<label><input type="radio" name="placePick" value="${esc(name)}"${name === current ? " checked" : ""}><span>${esc(name)}</span></label>`).join("") +
+    `<label class="jn-place-other"><span>Other</span><input name="placeOther" maxlength="80" autocomplete="off" enterkeyhint="done" value="${known ? "" : esc(current)}"></label>`;
+}
+
+/* ---------- outbox ---------- */
+
+// In demo mode the same list holds this phone's own changes (item.local) and is never sent.
+function jnKeep() { try { localStorage.setItem(jnHooks?.demo ? JN_DEMO : JN_OUTBOX, JSON.stringify(jnOutbox)); } catch {} }
+function jnQueue(item) {
+  jnOutbox = jnOutbox.filter(old => !(old.id === item.id && old.mode === "add" && item.mode === "add"));
+  jnOutbox.push({ ...item, queuedAt: Date.now(), local: Boolean(jnHooks?.demo) });
+  jnKeep();
+  void jnSend();
+}
+async function jnSend() {
+  const hooks = jnHooks;
+  if (!hooks || hooks.demo || jnSending || !navigator.onLine || !jnOutbox.some(row => !row.sentAt && !row.dead && !row.local)) return;
+  jnSending = true;
+  let sent = 0, problem = "";
+  try {
+    for (let item; (item = jnOutbox.find(row => !row.sentAt && !row.dead && !row.local));) {
+      let result;
+      try { result = await hooks.appPost("saveMemory", { id: item.id, mode: item.mode, ...(item.fields ?? {}), previous: item.previous }); }
+      catch { item.failed = true; break; }
+      if (result?.ok) { item.sentAt = Date.now(); item.failed = false; sent++; }
+      else if (result?.error === "busy" || result?.error === "upstream") { item.failed = true; break; }
+      else { item.dead = true; problem = result?.error === "memory_conflict" ? "That memory changed on the other phone. Showing the latest." : "Couldn't save that memory. Open it and try again."; }
+      jnKeep();
+    }
+  } finally { jnSending = false; jnKeep(); }
+  jnOutbox = jnOutbox.filter(item => !item.dead);
+  jnKeep();
+  hooks.render(true);
+  if (problem) hooks.announce(problem);
+  if (sent) void hooks.refresh(true);
+}
+/** After a refresh: sent changes the feed now shows leave the outbox. */
+function journalSettle(data) {
+  const before = jnOutbox.length;
+  jnOutbox = jnOutbox.filter(item => {
+    if (!item.sentAt) return true;
+    const row = (data?.journal ?? []).find(r => r.id === item.id);
+    if (item.local) return true;
+    const done = item.mode === "remove" ? row?.status === "Removed" : item.mode === "restore" ? row && row.status !== "Removed" : row && row.title === item.fields?.title;
+    return !done && Date.now() - item.sentAt < 180_000;
+  });
+  if (jnOutbox.length !== before) jnKeep();
+  void jnSend(); // anything still waiting (typed offline, or before the app was closed)
+}
+
+/* ---------- photos ---------- */
+
+async function jnShrink(file, edge, quality) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  return new Promise((done, fail) => canvas.toBlob(blob => blob ? done(blob) : fail(new Error("shrink")), "image/jpeg", quality));
+}
+const jnBase64 = blob => new Promise((done, fail) => { const reader = new FileReader(); reader.onload = () => done(String(reader.result).split(",")[1]); reader.onerror = fail; reader.readAsDataURL(blob); });
+async function jnCachePut(id, blob) {
+  jnPhotoUrls.set(id, URL.createObjectURL(blob));
+  try { await (await caches.open("jn-photos")).put(`/jn-photo/${id}`, new Response(blob, { headers: { "Content-Type": blob.type } })); } catch {}
+}
+async function jnLoadPhoto(id) {
+  if (jnPhotoUrls.has(id)) return jnPhotoUrls.get(id);
+  try {
+    const hit = await (await caches.open("jn-photos")).match(`/jn-photo/${id}`);
+    if (hit) { const url = URL.createObjectURL(await hit.blob()); jnPhotoUrls.set(id, url); return url; }
+  } catch {}
+  const answer = await jnHooks?.photo?.(id);
+  if (!answer?.data) return "";
+  const bytes = Uint8Array.from(atob(answer.data), c => c.charCodeAt(0));
+  const blob = new Blob([bytes], { type: answer.type || "image/jpeg" });
+  await jnCachePut(id, blob);
+  return jnPhotoUrls.get(id);
+}
+const jnLoading = new Set();
+function jnHydrate(root = document) {
+  root.querySelectorAll("img[data-jn-photo]:not([src])").forEach(img => {
+    const id = img.dataset.jnPhoto, known = jnPhotoUrls.get(id);
+    if (known) { img.src = known; return; }
+    if (jnLoading.has(img)) return;
+    jnLoading.add(img);
+    jnLoadPhoto(id).then(url => { if (url) img.src = url; else img.classList.add("is-missing"); }, () => img.classList.add("is-missing")).finally(() => jnLoading.delete(img));
+  });
+}
+
+/* ---------- wiring ---------- */
+
+/** app.js passes what the Journal needs: posting, redrawing, announcing, the view, the snapshot's capabilities and the dialogs. */
+function initJournal(hooks) {
+  jnHooks = hooks;
+  try { const saved = JSON.parse(localStorage.getItem(hooks.demo ? JN_DEMO : JN_OUTBOX) || "[]"); jnOutbox = !Array.isArray(saved) ? [] : saved.filter(item => !item.sentAt); } catch { jnOutbox = []; }
+  const sheet = hooks.sheet, body = sheet.querySelector("div"), compose = hooks.compose;
+  let frame = 0;
+  new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; jnHydrate(); }); }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("online", () => void jnSend());
+
+  const openCompose = options => {
+    const view = hooks.view();
+    jnCompose.photos.forEach(p => URL.revokeObjectURL(p.preview));
+    jnCompose.photos = []; jnCompose.editing = options.row ?? null;
+    compose.innerHTML = composeSheet(view, options);
+    if (sheet.open) sheet.close();
+    compose.showModal();
+    if (!options.row) compose.querySelector("input[name=title]")?.focus();
+  };
+
+  document.addEventListener("click", event => {
+    const filter = event.target.closest("[data-jn-filter]");
+    if (filter) {
+      jnFilter = filter.dataset.jnFilter;
+      const box = filter.closest(".jn");
+      box.dataset.show = jnFilter;
+      box.querySelectorAll("[data-jn-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === filter)));
+      return;
+    }
+    const opener = event.target.closest("[data-jn-open]");
+    if (opener) {
+      const html = memorySheet(opener.dataset.jnOpen, hooks.view());
+      if (!html) return;
+      body.innerHTML = html;
+      if (!sheet.open) sheet.showModal();
+      requestAnimationFrame(() => { sheet.scrollTop = 0; });
+      return;
+    }
+    const add = event.target.closest("[data-jn-new]");
+    if (add) { openCompose({ date: add.dataset.jnNew || "" }); return; }
+    const edit = event.target.closest("[data-jn-edit]");
+    if (edit) { const row = jnMemories(hooks.view()).find(r => r.id === edit.dataset.jnEdit); if (row) openCompose({ row }); return; }
+    const remove = event.target.closest("[data-jn-remove]");
+    if (remove) {
+      const id = remove.dataset.jnRemove;
+      sheet.close();
+      jnChange(id, "remove");
+      hooks.undo("Memory removed.", () => jnChange(id, "restore"));
+    }
+  });
+
+  compose.addEventListener("click", event => {
+    if (event.target.closest("[data-jn-cancel]") || event.target === compose) { if (!jnCompose.uploading) compose.close(); return; }
+    const drop = event.target.closest("[data-jn-drop]");
+    if (drop) {
+      const at = Number(drop.dataset.jnDrop), [gone] = jnCompose.photos.splice(at, 1);
+      if (gone) URL.revokeObjectURL(gone.preview);
+      jnTray(compose);
+    }
+  });
+  compose.addEventListener("cancel", event => { if (jnCompose.uploading) event.preventDefault(); });
+  compose.addEventListener("change", async event => {
+    if (event.target.matches("[data-jn-date]")) {
+      const box = compose.querySelector("[data-jn-places]"), current = compose.querySelector("input[name=placePick]:checked")?.value || compose.querySelector("input[name=placeOther]")?.value || "";
+      box.innerHTML = jnPlaceChips(jnPlacesFor(hooks.view(), event.target.value), current);
+    }
+    if (event.target.matches("input[name=placePick]")) { const other = compose.querySelector("input[name=placeOther]"); if (other) other.value = ""; }
+    if (event.target.matches("[data-jn-files]")) {
+      const files = [...event.target.files].slice(0, 8 - jnCompose.photos.length);
+      event.target.value = "";
+      for (const file of files) {
+        try {
+          const [full, thumb] = [await jnShrink(file, 1600, .82), await jnShrink(file, 480, .72)];
+          jnCompose.photos.push({ full, thumb, preview: URL.createObjectURL(thumb) });
+          jnTray(compose);
+        } catch { compose.querySelector(".jn-feedback").textContent = "That photo couldn't be read. Try another."; }
+      }
+    }
+  });
+  compose.addEventListener("input", event => {
+    if (event.target.matches("input[name=placeOther]") && event.target.value) compose.querySelectorAll("input[name=placePick]").forEach(r => { r.checked = false; });
+  });
+  compose.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (jnCompose.uploading) return;
+    const form = event.target, feedback = form.querySelector(".jn-feedback"), view = hooks.view();
+    const values = new FormData(form);
+    const fields = {
+      title: String(values.get("title") ?? "").trim(), detail: String(values.get("detail") ?? "").trim(),
+      date: String(values.get("date") ?? ""), time: String(values.get("time") ?? ""),
+      place: String(values.get("placePick") || values.get("placeOther") || "").trim(), tags: values.getAll("tags").join(", "),
+    };
+    if (!fields.title) { feedback.textContent = "Give it a title."; form.querySelector("input[name=title]").focus(); return; }
+    if ([fields.title, fields.detail, fields.place].some(text => /^[=+@'-]/.test(text))) { feedback.textContent = "Start with a letter or number."; return; }
+    const row = jnCompose.editing;
+    if (row) {
+      fields.by = row.by ?? ""; fields.photos = jnPhotosOf(row);
+      jnChange(row.id, "edit", fields, { title: row.title ?? "", detail: row.detail ?? "" });
+      compose.close(); hooks.announce("Memory saved.");
+      return;
+    }
+    fields.by = myTraveller() || ""; fields.photos = [];
+    const id = `jrn-${crypto.randomUUID()}`;
+    if (jnCompose.photos.length) {
+      jnCompose.uploading = true;
+      const save = form.querySelector(".jn-save");
+      try {
+        for (const [n, photo] of jnCompose.photos.entries()) {
+          save.textContent = `Uploading ${n + 1} of ${jnCompose.photos.length}…`;
+          photo.requestId ??= crypto.randomUUID();
+          const result = await hooks.appPost("memoryPhoto", { requestId: photo.requestId, full: { type: "image/jpeg", data: await jnBase64(photo.full) }, thumb: { type: "image/jpeg", data: await jnBase64(photo.thumb) } });
+          if (!result?.photo) throw new Error(result?.error || "upload");
+          const [fullId, thumbId] = result.photo.split("|");
+          await jnCachePut(fullId, photo.full); await jnCachePut(thumbId, photo.thumb);
+          photo.id = result.photo;
+          fields.photos.push(result.photo);
+        }
+      } catch {
+        jnCompose.uploading = false; save.textContent = "Try again";
+        feedback.textContent = "The photos didn't upload. Check the signal and tap Try again; your words are kept.";
+        return;
+      }
+      jnCompose.uploading = false;
+    }
+    jnQueue({ id, mode: "add", fields });
+    compose.close();
+    hooks.render(true);
+    hooks.announce(navigator.onLine || view.demo ? "Memory saved." : "Saved on this phone. It goes to the Journal when there's signal.");
+  });
+  compose.addEventListener("close", () => { jnCompose.photos.forEach(p => URL.revokeObjectURL(p.preview)); jnCompose.photos = []; compose.replaceChildren(); });
+
+  function jnChange(id, mode, fields, previous) {
+    jnQueue({ id, mode, fields, previous });
+    hooks.render(true);
+  }
+}
+function jnTray(compose) {
+  const tray = compose.querySelector("[data-jn-tray]");
+  if (!tray) return;
+  tray.querySelectorAll(".jn-shot").forEach(el => el.remove());
+  tray.insertAdjacentHTML("afterbegin", jnCompose.photos.map((p, i) => `<span class="jn-shot" style="--r:${[-3, 4, -2, 3][i % 4]}deg"><img src="${p.preview}" alt=""><button type="button" data-jn-drop="${i}" aria-label="Remove photo">${icon("close")}</button></span>`).join(""));
+  tray.querySelector(".jn-addphoto").hidden = jnCompose.photos.length >= 8;
+}
+
 // ---- sun.js
 // Sunrise, sunset and twilight, worked out on the phone (no network). NOAA's sunSolar position formulas (Meeus,
 // "Astronomical Algorithms"), refined by iteration at each event; good to about a minute for the trip's cities.
@@ -7004,6 +7683,7 @@ function taxCardFor(view, date, esc) {
 
 
 
+
 const navigation = [
   ["Journey", [["overview", "Overview", "home"], ["desk", "Tomo", "ask"], ["itinerary", "Itinerary", "calendar"],
     ["transport", "Transport", "train"], ["bookings", "Bookings", "ticket"]]],
@@ -7664,6 +8344,7 @@ function itinerary(view) {
   const decision = data.decisions.find(row => row.date === day.date && alternatives.some(plan => plan.decisionId === row.id));
   const contingencyDetails = contingencyPanel(view, day, active);
   const picks = dayPicks(view, day, activities);
+  const journalCount = journalDayCount(view, day);
   const alternativesTitle = decision ? esc(decision.title) : "Backup plans";
   const alternativesPanel = alternatives.length ? `<div id="day-alternatives" tabindex="-1">${section(alternativesTitle,
     `${decision?.detail ? `<div class="journey-body"><p class="tip">${esc(decision.detail)}</p></div>` : ""}
@@ -7696,6 +8377,7 @@ function itinerary(view) {
       ${metroButton(metroCity, day.date)}
       ${destination ? navButton(recordRoute("weather", destination.id) + "/" + day.date, "Weather", "sun") : ""}
       ${picks.length ? `<button type="button" class="button nav-button" data-jump="day-explore">${icon("compass")}Explore</button>` : ""}
+      ${journalCount ? `<button type="button" class="button nav-button" data-jump="day-journal">${icon("book")}Journal<span class="jn-navcount">${journalCount}</span></button>` : ""}
       ${alternatives.length ? `<button type="button" class="button nav-button" data-jump="day-alternatives">${decision ? "Compare options" : "Backup plans"}</button>` : ""}
     </div>
     ${fujiCard(view, day.date)}${museNotes(view, day.date)}
@@ -7704,7 +8386,7 @@ function itinerary(view) {
       ${section(pair ? `Plan ${planLetter(active) ?? "A"} timeline` : active?.decisionId && !active.dayDetails ? esc(active.title) : "Day timeline", `<div class="journey-body">${dayFlow(view, day, activities, false, picks) || empty("No activities scheduled.")}
         ${active && !pair ? `<details><summary>${active.dayDetails ? esc(originalDay.title) : "Original itinerary"}</summary>${timeline(originalDay.activities)}</details>` : ""}
         ${day.notes ? `<p class="tip">${esc(day.notes)}</p>` : ""}</div>`)}
-      ${taxCardFor(view, day.date, esc)}${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
+      ${journalDayCard(view, day)}${taxCardFor(view, day.date, esc)}${exploreCard(view, day, picks)}${decision ? "" : alternativesPanel}${contingencyDetails}
     </div><div class="grid-side">
       ${section("Day notes", `<dl class="facts"><dt>Stay</dt><dd>${esc(day.stay) || "—"}</dd><dt>Getting around</dt><dd>${metroCity && day.move ? `<button type="button" class="mm-move" data-metro="${metroCity}" data-metro-day="${day.date}" aria-label="${esc(day.move)}, open the metro map">${esc(day.move)}${icon("map")}</button>` : esc(day.move) || "—"}</dd>
       <dt>Food ideas</dt><dd>${esc(day.food) || "—"}</dd></dl>`, external(active?.url, pair ? "Timetable" : "Visitor guide"))}
@@ -8126,14 +8808,6 @@ function tasks(view) {
     ${emptyCollection("No tasks match this view.")}`);
 }
 
-function journal(view) {
-  const entries = [...view.data.journal, ...(view.demo ? view.journal : [])].sort((a, b) => b.date.localeCompare(a.date));
-  return heading("Journal", view.demo ? "Travel memories · Demo entries stay on this device" : "Travel memories") + section("Memories", entries.length ?
-    collectionTools("Find a memory", "Title or keyword", [], "", "", view.filters?.query) + entries.map(row =>
-    record(row, external(row.url, "Open memory"), niceDate(row.date), "")).join("") +
-    emptyCollection("No memories match your search.") : empty("Your trip memories will appear here."),
-    view.demo ? composeButton("journal", "Add") : "");
-}
 
 function resources({ data }) {
   return heading("Resources", "Travel apps and shared documents") + section("Links", data.resources.length ?
@@ -8164,13 +8838,6 @@ function entryForm(view, type, expense) {
   const feedback = '<output class="form-feedback" role="status"></output>';
   const actions = label => `<div class="form-actions"><button type="button" class="text-button" data-close-entry>Cancel</button>
     <button class="button">${label}</button></div>`;
-  if (type === "journal") {
-    return `<form id="journal-form" class="form-grid">
-      <label class="field wide">Title<input name="title" required maxlength="100"></label>
-      <label class="field">Date<input name="date" type="date" value="${view.day.date}" required></label>
-      <label class="field wide">Memory<textarea name="detail" rows="4" maxlength="600" required></textarea></label>
-      ${feedback}${actions("Save memory")}</form>`;
-  }
   if (type === "void-expense") {
     return `<form id="expense-form" class="form-grid"><p class="wide">Remove <strong>${esc(expense.merchant)}</strong>
       (${money(expense.amount, expense.currency)}) from the shared wallet?</p>${feedback}${actions("Remove expense")}</form>`;
@@ -8247,7 +8914,7 @@ function more(view) {
   <section class="panel more-box" id="more-settings"></section>`;
 }
 
-const views = { more, desk: deskView, lounge: loungeView, park: usjView, sky: skyView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal, resources };
+const views = { more, desk: deskView, lounge: loungeView, park: usjView, sky: skyView, overview, itinerary, wallet, weather, transport, bookings, explore, photos: photosView, intel, tasks, journal: journalView, resources };
 
 // ---- notes.js
 // What's new: the release notes for the travellers, one card per version, each line tagged New, Improved or Fixed.
@@ -8521,6 +9188,7 @@ async function updatePhoneWeather(destinations) {
 }
 
 // ---- app.js
+
 
 
 
@@ -8937,7 +9605,7 @@ function viewState() {
   const currentPlace = placeOn(data.trip.destinations, date);
   return {
     route: routes.some(([key]) => route === key) ? route : "overview",
-    date, phase, time, me: myTraveller(), taskEnabled: Boolean(appCapabilities.tasks), expenseEnabled: Boolean(appCapabilities.expense), // open before the trip too, to try it out
+    date, phase, time, me: myTraveller(), taskEnabled: Boolean(appCapabilities.tasks), expenseEnabled: Boolean(appCapabilities.expense), capabilities: appCapabilities, // open before the trip too, to try it out
     preview: preview !== "auto", day, finance, demo, here,
     // Rejected plans stay in the sheet as history but never show in the app.
     data: { ...data, tasks: withTaskEdits(data.tasks), finance: financeInput, journal: soFar(data.journal), contingencies: data.contingencies.filter(plan => plan.status !== "Rejected") },
@@ -9207,6 +9875,7 @@ async function refresh(force) {
     const waiting = outbox.length;
     pruneOutbox(startedAt);
     if (outbox.length !== waiting) shouldRender = true;
+    journalSettle(next);
     loadedAt = Date.now();
     error = false;
     lockedOut = false;
@@ -9653,6 +10322,17 @@ document.addEventListener("click", event => {
   else if (button?.dataset.copy) navigator.clipboard?.writeText(button.dataset.copy).then(() => { button.querySelector("svg").outerHTML = icon("check"); }, () => {});
 });
 placeSheet.addEventListener("close", () => { sheetBody.replaceChildren(); showOnly("all"); });
+// Journal (journal.js): memories open in the same sheet; writing one has its own sheet, so the minute refresh can't close it.
+initJournal({
+  demo, appPost, view: () => viewState(), render, announce, undo: undoNotice, refresh,
+  sheet: placeSheet, compose: document.querySelector("#journal-compose"),
+  photo: async id => {
+    const url = deskEndpoint(), key = localStorage.getItem("japanOsKey") || "";
+    if (!url || !key) return null;
+    const response = await fetch(`${url}?format=json&photo=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(25_000) });
+    return response.ok ? response.json() : null;
+  },
+});
 // Metro maps open full screen (metro.js), with the trip days as planned (Plan A/B and previews applied).
 const metroSheet = document.querySelector("#metro-sheet");
 document.addEventListener("click", event => {
@@ -9886,18 +10566,6 @@ entryDialog.addEventListener("submit", async event => {
     if (!row) { taskChange(`task-${crypto.randomUUID()}`, "add", { title, detail }); announce("Task added."); }
     else if (title !== (row.title || "") || detail !== (row.detail || "")) { taskChange(row.id, "edit", { title, detail }); announce("Task saved."); }
     return;
-  }
-  if (demo && form.id === "journal-form") {
-    if (!values.title.trim() || !values.detail.trim()) {
-      form.querySelector("output").textContent = "Enter a title and a memory.";
-      return;
-    }
-    const row = { id: crypto.randomUUID(), date: values.date, title: values.title.trim(), detail: values.detail.trim() };
-    localData.journal.push(row);
-    save();
-    entryDialog.close();
-    render(true);
-    announce("Memory saved.", "#" + recordRoute("journal", row.id));
   }
   if (form.id === "expense-form") {
     const feedback = form.querySelector(".form-feedback");
@@ -10297,6 +10965,7 @@ warmUpArt();
   <dialog id="notes-sheet" aria-label="What's new"><header><h2>What's new <span lang="ja">新着</span></h2><button type="button" class="pl-close" aria-label="Close"></button></header><div tabindex="-1" autofocus></div></dialog>
   <dialog id="metro-sheet" aria-label="Metro map"></dialog>
   <dialog id="place-sheet" aria-label="Details"><button type="button" class="pl-close" aria-label="Close"></button><div tabindex="-1" autofocus></div></dialog>
+  <dialog id="journal-compose" class="jn-dialog" aria-label="Memory"></dialog>
   <dialog id="quick-entry" aria-labelledby="entry-title">
     <header class="search-head"><h2 id="entry-title"></h2><button id="entry-close" class="icon-button" aria-label="Close form"></button></header>
     <p class="entry-note">Saved to this device in demo mode.</p>
