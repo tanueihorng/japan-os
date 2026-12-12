@@ -900,11 +900,33 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 
 /* Tomo · trip assistant (B-06). The page itself is the chat; the question box floats above the bottom bar. */
 .desk { max-width: 720px; margin: 0 auto; } .desk :is(h2, p, ul) { margin: 0; } .desk button { font: inherit; color: inherit; cursor: pointer; }
-.desk-start { padding-top: 4px; text-align: center; } .desk-start > .tomo { width: 148px; margin: 0 auto; display: block; animation: tomo-up .6s cubic-bezier(.2, 1.3, .4, 1); }
-.desk-start h2 { margin-top: 12px; font: 500 1.7rem/1.2 var(--font-ui); letter-spacing: -.03em; } .desk-start > p { margin-top: 4px; color: var(--color-muted); }
-.desk-asks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
-.desk-asks button { display: grid; gap: 8px; align-content: end; min-height: 152px; padding: 14px; overflow: hidden; border: 0; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); text-align: left; font-weight: 500; line-height: 1.3; } .desk-asks button:active { transform: scale(.97); }
-.desk-asks i { height: clamp(84px, 13dvh, 128px); margin-inline: -14px; background: var(--art) / contain no-repeat; } .desk-asks span { min-height: 2.6em; display: grid; align-content: start; }
+.desk .desk-bar.is-start { background:none; box-shadow:none; padding:0; justify-content:space-between; margin-bottom:12px; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.desk-bar.is-start > b { display:none; }
+.desk-bar.is-start button, .desk-asks button, .desk .desk-resume { border:0; background:var(--pl-card); border-radius:25px; box-shadow:inset 0 1px 1px #fff4,var(--shadow-d); }
+.desk-bar.is-start button { min-height:44px; color:var(--accent); font-weight:650; }
+.desk .desk-bar.is-start button:disabled { opacity:.65; }
+.desk-scene { isolation:isolate; position:relative; overflow:hidden; padding:22px 18px 48px; min-height:clamp(178px,49vw,204px); color:#202544; background:linear-gradient(160deg,#c1e3ff,#fff1de 70%); --orb:#ffad82; box-shadow:inset 0 1px 2px #fff8,var(--shadow-d); border-radius:27px; }
+[data-theme=dark] .desk-scene { color:white; --orb:#fff5c8; background:linear-gradient(155deg,#292c5a,#5d5296 65%,#fb9a8c); }
+.desk-scene b { position:relative; z-index:1; display:block; max-width:72%; font-size:.8rem; letter-spacing:.07em; text-transform:uppercase; overflow-wrap:anywhere; }
+.desk-scene h2 { position:relative; z-index:1; max-width:57%; font:750 clamp(1.4rem,7vw,2rem)/1.06 var(--font-ui); letter-spacing:-.05em; margin-top:14px; overflow-wrap:anywhere; }
+.desk-land,.desk-lake { position:absolute; bottom:-1px; left:0; width:100%; pointer-events:none; }
+.desk-scene .tomo { position:absolute; bottom:6%; right:1%; width:45%; max-width:202px; }
+.desk-section { display:flex; align-items:center; justify-content:space-between; margin:9px 3px 4px; gap:6px; }
+.desk-section h2 { font:700 clamp(1.02rem,4.8vw,1.3rem)/1.18 var(--font-ui); letter-spacing:-.035em; }
+.desk-section button { flex:none; display:flex; align-items:center; color:var(--accent); background:none; border:0; padding:0; min-height:44px; font-size:.92rem; font-weight:640; }
+.desk-section button[aria-expanded=true] svg { transform:rotate(180deg); }
+.desk-start .desk-chips { justify-content:start; margin:0 0 14px; }
+.desk-asks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.desk-asks button { position:relative; min-height:125px; display:flex; align-items:start; padding:14px 14px 68px; text-align:left; overflow:hidden; font-weight:680; font-size:1.04rem; letter-spacing:-.02em; line-height:1.16; overflow-wrap:anywhere; }
+.desk-asks button:active,.desk-resume:active { transform:scale(.97); }
+.desk-asks img { position:absolute; bottom:1px; right:0; width:min(64%,106px); height:70px; object-fit:contain; }
+.desk-asks svg,.desk-resume svg:first-child { color:var(--accent); background:var(--accent-soft); padding:6px; width:32px; height:32px; border-radius:50%; }
+.desk-asks svg { position:absolute; left:13px; bottom:12px; }
+.desk .desk-resume { width:100%; display:flex; align-items:center; gap:12px; padding:14px 16px; text-align:left; }
+.desk-resume span { flex:1; min-width:0; }
+.desk-resume b,.desk-resume small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.desk-resume small { color:var(--color-muted); margin-top:3px; }
+@media(min-width:540px) { .desk-land,.desk-lake { height:100%; width:auto; left:auto; right:0; } .desk-lake {height:30.4%;} }
 
 #desk-thread { display: grid; gap: 18px; } .desk-me { justify-self: end; max-width: 84%; padding: 12px 16px; border-radius: 22px 22px 6px; color: #fff; background: var(--pl-main); line-height: 1.4; overflow-wrap: anywhere; scroll-margin-top: calc(env(safe-area-inset-top) + 76px); }
 .desk-tomo > .tomo { display: block; width: 50px; margin: 0 0 -2px 18px; } .desk-answer { padding: 16px 18px; border-radius: 24px; background: var(--pl-card); box-shadow: var(--shadow-d); font-size: 1.03rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -994,6 +1016,10 @@ h1, h2, .board-stat > strong, .metric strong { font-feature-settings: "lnum"; }
 .desk-edit-card.is-saved { --saved: #2f7d52; background: color-mix(in srgb, var(--saved) 9%, var(--pl-card)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--saved) 40%, transparent); } .desk-edit-card.is-saved .desk-edit-head b { color: var(--saved); }
 [data-theme="dark"] .desk-edit-card.is-saved { --saved: #86d9a8; }
 .desk-edit-acts .desk-edit-see { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); color: var(--color-ink); font: 600 .95rem var(--font-ui); text-decoration: none; } .desk-edit-see svg { width: 17px; }
+@media(max-width:380px) {
+  body:has(.desk) .glance-count { display:none; }
+  .desk #desk-input { padding-inline:4px; font-size:1rem; }
+}
 
 /* Dashboard (v1.11) · greeting, up-next, action capsules, Trip Updates carousel, widgets with small charts.
  * These are fallbacks: palettes.js sets the real colours (More → Colours), an accent and four hues
@@ -1671,6 +1697,12 @@ main:has(> .dash-print) > .hx-cap { padding-bottom: 18px; }
 .tk-staff { display: grid; gap: 4px; padding-bottom: 16px; border-bottom: 1px solid var(--tk-quiet); font-size: 1.25rem; line-height: 1.5; font-weight: 500; } .tk-staff small { color: var(--tk-soft); } .tk-staff span span { display: inline-block; margin-right: .35em; }
 .tk-links { display: flex; flex-wrap: wrap; gap: 0 20px; } .tk-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--tk-link); font-size: .95rem; font-weight: 500; } .tk-links svg { width: 17px; height: 17px; }
 
+/* Airline identifiers are primary airport details, not agency confirmation numbers. */
+.tk-flight-docs { display: grid; gap: 7px; margin-top: 18px; }
+.tk-flight-docs .tk-code { min-width: 0; margin: 0; padding-block: 9px; }
+.tk-flight-docs .tk-code b { font-size: 1.05rem; font-weight: 650; letter-spacing: .035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tk-flight-docs .tk-code:first-child b { font-size: 1.3rem; }
+
 /* The day in order, what's next, and the sheet with a place's address and map (places.js). Uses the app's palette and the tickets' thin numerals. */
 :root { --pl-sheet: #f4f6fa; --pl-card: #fff; --pl-main: #10182b; --pl-on: #fff; }
 .pl-art { display: block; background: var(--art) center / contain no-repeat; pointer-events: none; }
@@ -1851,7 +1883,7 @@ main:has(> .dash-print) > .hx-cap { padding-bottom: 18px; }
 /* Wallet: what's left, who paid, and where it went. Two people get two colours; amounts are always one blue. */
 :root { --wa-a: #257de0; --wa-b: #f2a600; }
 .wa, .wa > div { display: grid; gap: 14px; align-content: start; min-width: 0; } @media (min-width: 781px) { .wa { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-@media (max-width: 780px) { .wa > div { display: contents; } .wa-start { order: -1; } .wa-budget { order: -2; } .wa:has(.wa-ledger) #wallet-fx { order: 1; } .wa-ledger { order: 2; } }
+@media (max-width: 780px) { .wa > div { display: contents; } .wa-budget { order: -2; } }
 .wa :is(h2, h3, p, dl, dd, ul) { margin: 0; padding: 0; } .wa i { font-style: normal; } .wa button { font: inherit; color: inherit; cursor: pointer; }
 .wa-card { padding: 18px; border-radius: 26px; background: var(--pl-card); box-shadow: var(--shadow-d); scroll-margin-top: 84px; } .wa-card:focus { outline: 0; } .wa-card h2 { font: 500 1.08rem/1.3 var(--font-ui); }
 .wa .wa-add { flex: none; display: flex; align-items: center; gap: 7px; min-height: 50px; padding: 0 20px 0 15px; border: 0; border-radius: 25px; background: var(--pl-main); color: var(--pl-on); font-size: 1.05rem; } .wa-add svg { width: 21px; height: 21px; }
@@ -1874,8 +1906,6 @@ main:has(> .dash-print) > .hx-cap { padding-bottom: 18px; }
 .wa-kinds button { display: grid; grid-template-columns: 40px 1fr auto; gap: 5px 12px; align-items: end; width: 100%; padding: 9px 6px; margin: 0 -6px; width: calc(100% + 12px); border: 0; border-radius: 16px; background: none; text-align: left; } .wa-kinds .gi, .wa-ledger .gi { --b: var(--accent) !important; }
 .wa-kinds .gi { grid-row: span 2; align-self: center; } .wa-kinds b { font-weight: 500; } .wa-kinds button > i { grid-column: 2 / 4; height: 10px; } .wa-kinds i i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--wa-a); } .wa-kinds [aria-pressed="true"] { background: var(--accent-soft); }
 
-.wa-fx { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; margin-top: 12px; } .wa-fx > i { padding-bottom: 12px; color: var(--color-muted); font-size: 1.3rem; } .wa-fx label { display: grid; gap: 6px; min-width: 0; font-size: .86rem; color: var(--color-muted); white-space: nowrap; }
-.wa-fx input { width: 100%; min-height: 54px; padding: 0 14px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--color-ink); font: 500 1.4rem/1 var(--font-ui); letter-spacing: -.02em; appearance: textfield; } .wa-fx input::-webkit-inner-spin-button { display: none; }
 .wa .wa-rate { margin-top: 10px; font-size: .86rem; color: var(--color-muted); }
 
 .wa-head { display: flex; justify-content: space-between; align-items: center; } .wa-search { display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 12px; padding: 0 14px; border-radius: 22px; color: var(--color-muted); background: color-mix(in srgb, var(--color-ink) 6%, transparent); } .wa-search svg { width: 18px; } .wa-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--color-ink); font: 400 1rem/1 var(--font-ui); } .wa-search:focus-within { box-shadow: 0 0 0 2px var(--accent); }
@@ -2539,6 +2569,47 @@ div.pl-pass { cursor: default; } .pl-cover { position: absolute; inset: 0; z-ind
 .fi-reset { display:block; border:none; padding:13px 18px; background:var(--pl-card); border-radius:24px; }
 @media(max-width:365px){ .fi-pages a {font-size:.82rem;} .fi-pages {padding-inline:7px;} .fi-strip a { flex-basis:46%; } }
 
+/* Wallet — retain the original budget tabs and circular add control. */
+.wa-pond { position:absolute; pointer-events:none; width:29%; height:90px; right:2%; top:52px; }
+.wa-big strong { overflow-wrap:anywhere; }
+.wa-budget:has(.wa-wide) .wa-pond { display:none; }
+.wa-big { position:relative; }
+.wa-budget:has(.wa-bform) .wa-pond { visibility:hidden; }
+.wa-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.14fr); gap:10px; }
+.wa-tools .wa-card { min-width:0; padding:10px 14px 14px; text-align:left; }
+.wa .wa-settle { border:0; display:flex; align-items:stretch; flex-direction:column; }
+.wa-small-head { display:flex; justify-content:space-between; align-items:center; min-height:42px; gap:3px; font-weight:700; }
+.wa-small-head svg { width:18px; color:var(--accent); }
+.wa-small-head button { padding:0; width:44px; height:44px; margin:-1px -10px; border:0; background:none; display:grid; place-items:center; }
+.wa-settle strong,#fx-form label { display:flex; align-items:baseline; gap:2px; font:720 clamp(1.22rem,5.8vw,1.64rem)/1.3 var(--font-ui); letter-spacing:-.045em; overflow-wrap:anywhere; }
+.wa-settle span+strong { margin-bottom:6px; }
+.wa-settle strong+span { font-size:.92rem; font-weight:620; }
+.wa-settle small,.wa-tools .wa-rate,#fx-status { color:var(--color-muted); font-size:.78rem; line-height:1.3; margin-top:6px; }
+.wa-paid { margin-top:42px; }
+.wa-paid .wa-head { display:flex; margin:14px 0; }
+#fx-form label { white-space:nowrap; }
+#fx-form input { flex:1; min-height:31px; width:0; min-width:0; border:none; border-bottom:1px dashed var(--accent); padding:0; background:none; border-radius:0; color:inherit; font:inherit; letter-spacing:inherit; }
+#fx-form label+label { color:var(--accent); font-size:1.08rem; margin-top:4px; }
+#fx-form label+label input { border-color:transparent; }
+#fx-form input:focus { outline:none; border-color:var(--accent); border-bottom-style:solid; }
+.wa-chart { padding:8px 16px 12px; }
+.wa .wa-head h2 { font-weight:700; }
+.wa .wa-head .text-button { display:flex; align-items:center; color:var(--accent); font-size:.9rem; font-weight:650; min-height:44px; gap:2px; }
+.wa .wa-head button[hidden] { display:none; }
+.wa-chart .wa-days { --plot:66px; padding-top:6px; overflow-x:auto; grid-template-columns:repeat(var(--n),minmax(max(42px,14.28%),1fr)); scrollbar-width:none; }
+.wa-chart .wa-days button>i { width:78%; max-width:48px; border-radius:6px; background:var(--accent); opacity:.44; }
+.wa-chart .wa-days button:is([aria-current],[aria-pressed=true])>i { opacity:1; }
+.wa-chart .wa-days button>span { font-size:.82rem; }
+.wa-chart .wa-days button>small { font-size:.72rem; }
+.wa-chart [aria-expanded=true] svg { transform:rotate(180deg); }
+#wa-breakdown { margin-top:14px; }
+.wa .wa-ledger { padding:9px 16px 12px; }
+.wa-ledger:not(.wa-recent) .wa-date,.wa-recent .wa-search,.wa-recent h3 { display:none; }
+.wa-ledger li b { font-weight:670; }
+.wa-ledger li[hidden] { display:none; }
+@media(max-width:780px) { .wa-tools { order:-1 } .wa { gap:12px; } }
+@media(max-width:370px) { .wa-tools { gap:6px; } .wa-tools .wa-card { padding-inline:10px; } .wa-small-head { font-size:.91rem; } .wa-pond {width:25%;right:1%} body:has(.wa) .glance-count {display:none} }
+
 /* Flights as journeys, the lounge pass and traveller mode (passes.js). */
 /* Journeys */
 .jy-panel .jy-list { display: grid; gap: 12px; padding: 10px; }
@@ -2864,6 +2935,8 @@ html.is-presenting:has(.lxp.is-bus[open]) { background: #f2f4f7; }
 .pl-qrt.is-bus { color: #173a26; background: linear-gradient(#e4f5ea, #d3eedd); box-shadow: inset 0 0 0 1px #b9dfc7; }
 .pl-qrt.is-bus svg { color: #23874a; } .pl-qrt.is-bus span { color: #2b7047; }
 @media (prefers-color-scheme: dark) { .lxp.is-bus { color-scheme: light; } }
+
+.jy .jy-docs-button { margin-top: 4px; min-height: 34px; }
 
 /* Journal 旅日記 (v1.66.0) · journal.js. A paper travel diary in the app's own glass: serif titles, a red hanko seal,
  * day numbers set like a printed diary, photos with a soft paper rim. Colours come from the palette (--accent, --c2, --c3),
@@ -3272,7 +3345,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "1.73.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-fujikyu.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane-sky.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.73.0", "date": "12 Dec", "items": [["new", "Browse tickets, hotels, sights and checklist items from Search, or swipe through illustrated trip days."], ["improved", "Search puts name matches first. Find your hotel by any night of the stay."], ["improved", "Open Metro from More. Tonight shows your hotel for the local date, and Stays lists every hotel when there’s no booking tonight."]]}, {"version": "1.72.0", "date": "12 Dec", "items": [["new", "Open your first flight and stay from the top of More. On the trip, shortcuts follow your next ticket and current hotel when available. Emergency opens the phone numbers before you call."], ["improved", "More fits all nine pages into a smaller grid and shows counts for unfinished tasks and unread Muse updates."], ["improved", "Display & data previews your colours and font, shows which switches are on and tells you when your trip data was last fetched."]]}, {"version": "1.71.5", "date": "12 Dec", "items": [["improved", "Postcard brings your flight, packing progress, bookings and Muse brief together with new illustrations and more room for longer headlines."], ["improved", "On travel days, the current stop and the next one are easier to tell apart."]]}, {"version": "1.71.4", "date": "12 Dec", "items": [["improved", "A new miniature jet flies toward your destination on the first flight card, with a lighter shadow so the airport code stays clear."]]}, {"version": "1.71.3", "date": "12 Dec", "items": [["improved", "Your first flight on Postcard now shows the aircraft, flight duration and terminals, with larger departure and arrival times."], ["improved", "Bookings and Muse brief use bolder, easier-to-read type with more space for longer headlines."]]}, {"version": "1.71.2", "date": "12 Dec", "items": [["improved", "Swipe through two new Hakone views on Postcard, from Mount Fuji over Lake Ashi to the lakeside torii. Both photos work offline once downloaded."]]}, {"version": "1.71.1", "date": "12 Dec", "items": [["improved", "Photo credits sit directly on the picture. Tap a credit to see the original."], ["fixed", "Home follows the trip dates on every phone. Postcard shows departure details before the trip, the next stop during travel and a summary afterward. Previews reset when you reopen the app or the day changes."]]}, {"version": "1.71.0", "date": "12 Dec", "items": [["improved", "Postcard opens with winter artwork. Swipe through trip photos, check your first flight and tick off tasks, or see your next stop and directions on travel days."], ["new", "Add an expense beside the dock on Postcard. Search is beside the weather, with Bookings and Muse side by side below your plan."], ["fixed", "Widgets keeps the date at the top and puts the city name back on the illustration."]]}, {"version": "1.70.1", "date": "12 Dec", "items": [["fixed", "The Weather tile on the Widgets home showed a big sun even when rain was forecast. Its picture now follows the forecast: sun, sun and cloud, cloud, rain, snow or fog."]]}, {"version": "1.70.0", "date": "12 Dec", "items": [["new", "The Widgets home is redesigned. The day and place sit on the city print, one card shows where you are now and where you go next with the car, bus, train or plane that takes you there, four tiles show the weather, tonight's hotel, spending and Muse's latest, and Later today lists the rest of the day. Before the trip it shows your first flight, checklist and budget."], ["new", "More → Display & data → Preview as: see the app as before the trip or on a trip day, to try screens out. It changes only your phone; choose Real date to go back."]]}, {"version": "1.69.0", "date": "12 Dec", "items": [["new", "In the Widgets home, a winter print of the place you're in now sits behind the top of the screen and fades into the page: Fuji and the pagoda at Kawaguchiko, Tokyo Tower before the trip, Super Nintendo World on the USJ day, and 18 more."], ["improved", "The Weather widget is now clear sky blue and the money widget soft green, so you can find them at a glance, in light and dark."]]}, {"version": "1.68.1", "date": "12 Dec", "items": [["fixed", "The Bus ticket tab on 28 Dec is now soft green, without the stray blue lines, so it stands out from the page."], ["improved", "If you miss the 12:10 bus, the ticket now shows a cheaper train route from Gotemba as well as the taxi."]]}, {"version": "1.68.0", "date": "12 Dec", "items": [["new", "The 28 Dec bus to Gotemba is booked: tap Bus ticket on the day to show the driver your QR, laid out like the bus company's own ticket, with seats, car and reservation number."], ["new", "The bus ticket shows the luggage rules and what to do if you miss the 12:10, and the bus card has its own white-and-green coach."], ["improved", "28 Dec now has the checked connection from Gotemba to the ryokan: 13:50 bus to Sengoku, then 14:31 to Kami-Tonosawa, arriving 14:53."]]}, {"version": "1.67.0", "date": "12 Dec", "items": [["fixed", "The 6 Jan Kobe map now runs on to Maiko Park and back to the hotel, and missing stops show on the Nara, Osaka and Kamakura maps."], ["improved", "Clearer step names: getting to a place now reads differently from visiting it, Shinjuku is marked optional, the USJ night show not confirmed, and the Shanghai airport pickup shows 23 Dec."], ["new", "Photo cards for Maiko Park, the Umeda Sky Building and Shitennoji, plus better photos of Tō-ji, the Namba Yasaka lion head, Miyashita Park and the bamboo grove."]]}, {"version": "1.66.5", "date": "12 Dec", "items": [["improved", "Screens, sheets and days open faster, especially the first time."]]}, {"version": "1.66.4", "date": "12 Dec", "items": [["new", "Slide the date strip to move between itinerary days: it glides, snaps each day to the middle, and the plan follows. Tap a day or swipe the plan sideways to change day too."]]}, {"version": "1.66.3", "date": "12 Dec", "items": [["improved", "Groundwork for sliding between itinerary days (not switched on yet)."]]}, {"version": "1.66.2", "date": "12 Dec", "items": [["fixed", "In dark mode, light blue buttons (Maps, Visit Japan Web, search filters, the selected date) now have dark text you can read."], ["fixed", "The selected traveller on the Shibuya Sky page and the \"Places\" buttons on the park tickets are easier to read."], ["improved", "Small links like \"All days\" and \"Full day plan\" are easier to tap, and the Photo spots city row no longer slides sideways."]]}, {"version": "1.66.1", "date": "12 Dec", "items": [["improved", "The hotel shuttle cards now show a white airport minivan, so they no longer look like the rental car."], ["fixed", "In dark mode, Tomo's send and stop buttons are easy to see again."]]}, {"version": "1.66.0", "date": "12 Dec", "items": [["new", "A Travel Journal, day by day. Each trip day has its own page with your memories, and Muse's morning briefs and alerts beside them. Show only what you want with All, Memories, Briefs or Alerts."], ["new", "Write a memory on your phone: title, what happened, the day, the time, the place and tags. Both phones see it, and you can edit it or remove it with Undo. Written with no signal, it is sent once you're back online."], ["new", "Every itinerary day has a Journal card with that day's memories and a button to add one."]]}, {"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "1.74.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-fujikyu.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane-sky.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "1.74.0", "date": "12 Dec", "items": [["improved", "Tomo greets you with an illustrated scene and suggests questions about the places on your day plan."], ["new", "Resume your last conversation from a new chat. Open All prompts for quick answers on your phone."], ["improved", "Switch between Shared and Mine in Wallet. See who owes whom and tap Settle up for the split."], ["improved", "Type yen or yuan to see Singapore dollars straight away. Refresh the rate without losing your amount."]]}, {"version": "1.73.1", "date": "12 Dec", "items": [["improved", "Find the airline reference and each passenger’s e-ticket on your flight card."]]}, {"version": "1.73.0", "date": "12 Dec", "items": [["new", "Browse tickets, hotels, sights and checklist items from Search, or swipe through illustrated trip days."], ["improved", "Search puts name matches first. Find your hotel by any night of the stay."], ["improved", "Open Metro from More. Tonight shows your hotel for the local date, and Stays lists every hotel when there’s no booking tonight."]]}, {"version": "1.72.0", "date": "12 Dec", "items": [["new", "Open your first flight and stay from the top of More. On the trip, shortcuts follow your next ticket and current hotel when available. Emergency opens the phone numbers before you call."], ["improved", "More fits all nine pages into a smaller grid and shows counts for unfinished tasks and unread Muse updates."], ["improved", "Display & data previews your colours and font, shows which switches are on and tells you when your trip data was last fetched."]]}, {"version": "1.71.5", "date": "12 Dec", "items": [["improved", "Postcard brings your flight, packing progress, bookings and Muse brief together with new illustrations and more room for longer headlines."], ["improved", "On travel days, the current stop and the next one are easier to tell apart."]]}, {"version": "1.71.4", "date": "12 Dec", "items": [["improved", "A new miniature jet flies toward your destination on the first flight card, with a lighter shadow so the airport code stays clear."]]}, {"version": "1.71.3", "date": "12 Dec", "items": [["improved", "Your first flight on Postcard now shows the aircraft, flight duration and terminals, with larger departure and arrival times."], ["improved", "Bookings and Muse brief use bolder, easier-to-read type with more space for longer headlines."]]}, {"version": "1.71.2", "date": "12 Dec", "items": [["improved", "Swipe through two new Hakone views on Postcard, from Mount Fuji over Lake Ashi to the lakeside torii. Both photos work offline once downloaded."]]}, {"version": "1.71.1", "date": "12 Dec", "items": [["improved", "Photo credits sit directly on the picture. Tap a credit to see the original."], ["fixed", "Home follows the trip dates on every phone. Postcard shows departure details before the trip, the next stop during travel and a summary afterward. Previews reset when you reopen the app or the day changes."]]}, {"version": "1.71.0", "date": "12 Dec", "items": [["improved", "Postcard opens with winter artwork. Swipe through trip photos, check your first flight and tick off tasks, or see your next stop and directions on travel days."], ["new", "Add an expense beside the dock on Postcard. Search is beside the weather, with Bookings and Muse side by side below your plan."], ["fixed", "Widgets keeps the date at the top and puts the city name back on the illustration."]]}, {"version": "1.70.1", "date": "12 Dec", "items": [["fixed", "The Weather tile on the Widgets home showed a big sun even when rain was forecast. Its picture now follows the forecast: sun, sun and cloud, cloud, rain, snow or fog."]]}, {"version": "1.70.0", "date": "12 Dec", "items": [["new", "The Widgets home is redesigned. The day and place sit on the city print, one card shows where you are now and where you go next with the car, bus, train or plane that takes you there, four tiles show the weather, tonight's hotel, spending and Muse's latest, and Later today lists the rest of the day. Before the trip it shows your first flight, checklist and budget."], ["new", "More → Display & data → Preview as: see the app as before the trip or on a trip day, to try screens out. It changes only your phone; choose Real date to go back."]]}, {"version": "1.69.0", "date": "12 Dec", "items": [["new", "In the Widgets home, a winter print of the place you're in now sits behind the top of the screen and fades into the page: Fuji and the pagoda at Kawaguchiko, Tokyo Tower before the trip, Super Nintendo World on the USJ day, and 18 more."], ["improved", "The Weather widget is now clear sky blue and the money widget soft green, so you can find them at a glance, in light and dark."]]}, {"version": "1.68.1", "date": "12 Dec", "items": [["fixed", "The Bus ticket tab on 28 Dec is now soft green, without the stray blue lines, so it stands out from the page."], ["improved", "If you miss the 12:10 bus, the ticket now shows a cheaper train route from Gotemba as well as the taxi."]]}, {"version": "1.68.0", "date": "12 Dec", "items": [["new", "The 28 Dec bus to Gotemba is booked: tap Bus ticket on the day to show the driver your QR, laid out like the bus company's own ticket, with seats, car and reservation number."], ["new", "The bus ticket shows the luggage rules and what to do if you miss the 12:10, and the bus card has its own white-and-green coach."], ["improved", "28 Dec now has the checked connection from Gotemba to the ryokan: 13:50 bus to Sengoku, then 14:31 to Kami-Tonosawa, arriving 14:53."]]}, {"version": "1.67.0", "date": "12 Dec", "items": [["fixed", "The 6 Jan Kobe map now runs on to Maiko Park and back to the hotel, and missing stops show on the Nara, Osaka and Kamakura maps."], ["improved", "Clearer step names: getting to a place now reads differently from visiting it, Shinjuku is marked optional, the USJ night show not confirmed, and the Shanghai airport pickup shows 23 Dec."], ["new", "Photo cards for Maiko Park, the Umeda Sky Building and Shitennoji, plus better photos of Tō-ji, the Namba Yasaka lion head, Miyashita Park and the bamboo grove."]]}, {"version": "1.66.5", "date": "12 Dec", "items": [["improved", "Screens, sheets and days open faster, especially the first time."]]}, {"version": "1.66.4", "date": "12 Dec", "items": [["new", "Slide the date strip to move between itinerary days: it glides, snaps each day to the middle, and the plan follows. Tap a day or swipe the plan sideways to change day too."]]}, {"version": "1.66.3", "date": "12 Dec", "items": [["improved", "Groundwork for sliding between itinerary days (not switched on yet)."]]}, {"version": "1.66.2", "date": "12 Dec", "items": [["fixed", "In dark mode, light blue buttons (Maps, Visit Japan Web, search filters, the selected date) now have dark text you can read."], ["fixed", "The selected traveller on the Shibuya Sky page and the \"Places\" buttons on the park tickets are easier to read."], ["improved", "Small links like \"All days\" and \"Full day plan\" are easier to tap, and the Photo spots city row no longer slides sideways."]]}, {"version": "1.66.1", "date": "12 Dec", "items": [["improved", "The hotel shuttle cards now show a white airport minivan, so they no longer look like the rental car."], ["fixed", "In dark mode, Tomo's send and stop buttons are easy to see again."]]}, {"version": "1.66.0", "date": "12 Dec", "items": [["new", "A Travel Journal, day by day. Each trip day has its own page with your memories, and Muse's morning briefs and alerts beside them. Show only what you want with All, Memories, Briefs or Alerts."], ["new", "Write a memory on your phone: title, what happened, the day, the time, the place and tags. Both phones see it, and you can edit it or remove it with Undo. Written with no signal, it is sent once you're back online."], ["new", "Every itinerary day has a Journal card with that day's memories and a button to add one."]]}, {"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -4236,12 +4309,12 @@ function transferBox(prev, next) {
 
 function refBox(ref) {
   const grouped = ref.reference.replace(/(\d{4})(?=\d)/g, "$1 ");
-  return `<div class="jy-ref"><button type="button" class="jy-refnum" data-copy="${esc(ref.reference)}" aria-label="Copy booking number">
-      <span>${esc(ref.title || "Booking")} · <span lang="zh-CN">预订号</span> Booking no.</span><b>${esc(grouped)}</b>${icon("copy")}</button></div>`;
+  return `<div class="jy-ref"><button type="button" class="jy-refnum" data-copy="${esc(ref.reference)}" aria-label="Copy Trip.com order number">
+      <span>${esc(ref.title || "Booking")} · Trip.com order number</span><b>${esc(grouped)}</b>${icon("copy")}</button></div>`;
 }
 
 const legLine = (leg, prev) => `<div class="jy-leg"><div class="jy-t">${prev && leg.date !== prev.arriveDate ? `<small>${esc(niceDate(leg.date))}</small>` : ""}${esc(leg.dep)}</div><i class="jy-dot"></i><div><b>${esc(leg.from)}</b> <span>${esc(FLIGHT_PORTS[leg.from][1])} ${esc(leg.fromT)}</span>
-    <p>${icon("plane")}<b>${esc(leg.flight)}</b>${leg.plane ? ` · ${esc(leg.plane)}` : ""} · ${flightSpan(leg.arrives - leg.departs)}</p></div></div>
+    <p>${icon("plane")}<b>${esc(leg.flight)}</b>${leg.plane ? ` · ${esc(leg.plane)}` : ""} · ${flightSpan(leg.arrives - leg.departs)}</p><button type="button" class="text-link jy-docs-button" data-sheet-ticket="${esc(leg.id)}" aria-label="Flight ticket details for ${esc(leg.flight)}">${icon("ticket")}Ticket details</button></div></div>
   <div class="jy-leg is-end"><div class="jy-t">${leg.arriveDate !== leg.date ? `<small>${esc(niceDate(leg.arriveDate))}</small>` : ""}${esc(leg.arr)}</div><i class="jy-dot"></i><div><b>${esc(leg.to)}</b> <span>${esc(FLIGHT_PORTS[leg.to][1])} ${esc(leg.toT)}</span></div></div>`;
 
 // The lounge pass for a flight: same day, or the flight named on the pass.
@@ -4250,14 +4323,18 @@ const loungeFor = (data, date, flights = []) => passesOf(data).lounges.find(row 
 function journeyCard(journey, data, open = true) {
   const { legs, first, end, label } = journey;
   const lounge = loungeFor(data, first.date, legs.map(leg => leg.flight.toUpperCase()));
+  const refs = [...new Set(legs.map(leg => leg.row.flightTicket?.pnr).filter(Boolean))];
+  const airlineRef = refs.length === 1 ? `<div class="jy-ref"><button type="button" class="jy-refnum" data-copy="${esc(refs[0])}" aria-label="Copy airline booking reference (PNR)">
+    <span>Airline booking reference (PNR)</span><b>${esc(refs[0])}</b>${icon("copy")}</button></div>` : "";
   const steps = legs.map((leg, i) => (i ? transferBox(legs[i - 1], leg) : "") + legLine(leg, legs[i - 1])).join("");
   return `<details class="jy" data-item="${esc(journey.key)}" tabindex="-1"${open ? " open" : ""}>
     <summary><div><span class="jy-k"><span lang="zh-CN">${label[0]}</span> ${label[1]} · ${esc(niceDate(first.date, { weekday: "short", day: "numeric", month: "short" }))}</span>
       <span class="jy-route">${esc(first.from)}<i aria-hidden="true">→</i>${esc(end.to)}</span>
       ${legs.length > 1 ? `<span class="jy-via">via ${legs.slice(1).map(leg => esc(FLIGHT_PORTS[leg.from][0])).join(", ")} · ${legs.length} flights</span>` : ""}</div>
       <span class="jy-dur">${icon("clock")}${esc(journey.total)}</span></summary>
-    ${journey.ref ? refBox(journey.ref) : ""}
+    ${airlineRef}
     <div class="jy-line">${steps}</div>
+    ${journey.ref ? refBox(journey.ref) : ""}
     ${lounge ? `<a class="jy-lounge" href="#lounge/${encodeURIComponent(lounge.id)}"><i class="jy-lq" aria-hidden="true">${icon("sparkle")}</i>
       <span><b>Lounge before you fly</b><small>${esc(lounge.title)}${lounge.near ? ` · near gate ${esc(lounge.near)}` : ""}</small></span>${icon("next")}</a>` : ""}
   </details>`;
@@ -4779,21 +4856,33 @@ const skyTab = tickets => `<a class="usj-tab is-sky" href="#sky" aria-label="Ope
 const assistant = { name: "Tomo", jp: "友" };
 const deskStoreKey = "japanOsChats", deskOldKey = "japanOsDesk";
 const deskMaxChats = 60, deskMaxMessages = 80, deskTimeoutMs = 120_000;
-// What people ask first, before the trip and during it: [picture, label, question].
-const deskAsks = view => {
-  const cn = view.here?.country === "CN", art = name => `url(./assets/${name}.webp) ${name === "ticket-train" ? "right" : "center"}`;
-  return view.phase === "live" ? [
-    [art(cn ? "ticket-beijing" : "place-takoyaki"), "Dinner near our hotel", "Cheap, good dinner near tonight's hotel"],
-    [art(cn ? "ticket-plane" : "ticket-train"), "Getting to our next stop", "How do we get to our next stop, and when should we leave?"],
-    [art(cn ? "ticket-tower" : "place-matcha"), "If it rains tomorrow", "Rainy-day backup for tomorrow"],
-    [art(cn ? "place-palace" : "place-torii"), "What’s good around here", "What's worth seeing within a short walk of where we are now?"],
-  ] : [
-    [art("ticket-plane"), "Airport to our first hotel", "How do we get from Narita to our hotel in Tokyo on the first day?"],
-    [art("ticket-train"), "What’s left to book", "What do we still need to book, and by when?"],
-    [art("place-takoyaki"), "What to eat first", "What food should we not miss on this trip, and where?"],
-    [art("place-chureito"), "What to pack", "What should we pack for the weather on this trip?"],
+// Prompts use the same active itinerary as the day view.
+function deskAsks(view, day) {
+  if (view.phase === "post") return [
+    ["reference-more-journal", "Tell our trip story", "Summarise our trip using the journal and itinerary. Distinguish plans from recorded memories."],
+    ["reference-more-camera", "Where did we go?", "Which photo spots were on our itinerary, by date?"],
+    ["reference-more-folder", "What did we spend?", "/spend"],
+    ["place-matcha", "What should we revisit?", "Which places from our trip might be worth revisiting, based on our journal?"],
   ];
-};
+  if (view.phase !== "live") return [
+    ["ticket-plane-sky", "How do we get to our hotel?", "How do we get from the airport to our first hotel?"],
+    ["reference-more-folder", "What’s left to book?", "What do we still need to book, and by when?"],
+    ["place-takoyaki", "What should we try first?", "What food should we not miss on this trip, and where?"],
+    ["reference-packing", "What should we pack?", "What should we pack for the weather on this trip?"],
+  ];
+  const stops = day?.stops?.map(stop => stop.name).filter(name => name && name.length <= 20) ?? [];
+  const next = day?.activities?.[chooseNextActivity(day.activities, view.time)];
+  const stop = stops.find(name => next?.title?.toLowerCase().includes(name.toLowerCase()));
+  const area = stops[1] || stops[0] || view.here?.place?.name;
+  const meal = stops[2] || area;
+  const sight = view.here?.country === "CN" ? "place-palace" : /Asakusa/i.test(area) ? "place-kaminarimon" : "reference-more-compass";
+  return [
+    ["ticket-train", stop ? `How do we get to ${stop}?` : "How do we get to our next stop?", "How do we get to our next stop on the current plan, and when should we leave?"],
+    ["place-takoyaki", meal ? `Where can we eat in ${meal}?` : "Where can we eat?", `Suggest good affordable food near ${meal || "our next stop"} on today's route.`],
+    [sight, area ? `What’s near ${area}?` : "What’s nearby?", `What's worth seeing within a short walk of ${area || "our next stop"} today?`],
+    ["reference-more-weather", "What if it rains?", "Check today's weather and suggest a rainy-day backup for the remaining stops."],
+  ];
+}
 const deskHost = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "source"; } };
 // Tomo is the little Mount Fuji from the app icon.
 const tomoFace = `<svg class="tomo" viewBox="3 18 58 38" aria-hidden="true"><path d="M4 56 25 23Q32 18 39 23L60 56Z" fill="#5c7bca"/><path d="M25 23Q32 18 39 23L44.6 31.8Q41.5 34.6 38.6 31.6 35.4 35.4 32 31.8 28.6 35.4 25.4 31.6 22.5 34.6 19.4 31.8Z" fill="#fff"/>
@@ -5237,10 +5326,30 @@ function deskWhen(at) {
 }
 
 function deskStart(view) {
-  return `<div class="desk-start">${tomoFace}<h2>What do you need?</h2><p>I know your plan and can check the web.</p>
-    <div class="desk-asks">${deskAsks(view).map(([art, label, question]) => `<button type="button" data-desk-prompt="${deskEsc(question)}"><i style="--art:${art}"></i><span>${label}</span></button>`).join("")}</div>
-    <p class="desk-hint">Quick answers from your plan</p>
-    <div class="desk-chips">${deskCommands.filter(([, , run]) => typeof run === "function" && run.length).map(([name]) => `<button type="button" data-desk-prompt="/${name}">/${name}</button>`).join("")}</div></div>`;
+  const { data, phase } = view;
+  const index = data.days.findIndex(item => item.date === view.date);
+  const day = index < 0 ? null : activeActivities(data.days[index], data.contingencies, view.demoPlan, view.plan).scheduledDay;
+  const place = view.preview ? placeOn(data.trip.destinations, view.date) : view.here?.place;
+  const person = data.trip.travellers.find(row => row.id === view.me)?.name?.split(" ")[0];
+  const latest = deskStore.chats.find(chat => chat.messages.length);
+  const tag = phase === "pre" ? "旅支度　Before the trip" : phase === "post" ? "思い出　Trip memories" :
+    [day && `Day ${index + 1}`, place?.jp, place?.name].filter(Boolean).join("　");
+  const title = phase === "live" ? "Ask about today" : phase === "post" ? "Look back" : "Before you go";
+  const greeting = phase === "live" ? "where to next?" : phase === "post" ? "remember Japan?" : "ready to go?";
+  return `<div class="desk-start">
+    <div class="desk-scene">
+      <svg class="desk-land" viewBox="0 0 410 204" aria-hidden="true"><circle fill="var(--orb)" cx="333" cy="54" r="31"/>
+        <path d="M230 44h44m-23 -6h39m66 23h37m-51 6h43" stroke="#ffffffa0" stroke-width="4" stroke-linecap="round"/>
+        <path d="M0 147Q40 135 102 160T198 151T300 152T410 133V204H0" fill="#8d9bd5"/></svg>
+      <b>${deskEsc(tag)}</b><h2>Hi${person ? " " + deskEsc(person) : ""},<br>${greeting}</h2>${tomoFace}
+      <svg class="desk-lake" viewBox="0 0 410 62" aria-hidden="true"><path fill="#475296" d="M0 11Q35 2 72 18T167 21Q194 6 241 26T369 20L410 8V62H0"/><path fill="#757bca" d="M0 32H410V62H0"/><path stroke="#b0baff" d="M211 39h115m-87 6h42m-64 5h34m-165-8h88m-112 6h58m210-6h56"/></svg>
+    </div>
+    <div class="desk-section"><h2>${title}</h2><button type="button" data-desk-all aria-controls="desk-quick" aria-expanded="false">All prompts ${icon("chevron")}</button></div>
+    <div id="desk-quick" hidden><div class="desk-chips">${deskCommands.filter(([, , run]) => typeof run === "function" && run.length).map(([name]) => `<button type="button" data-desk-prompt="/${name}">/${name}</button>`).join("")}</div></div>
+    <div class="desk-asks">${deskAsks(view, day).map(([art, label, question]) => `<button type="button" data-desk-prompt="${deskEsc(question)}"><span>${deskEsc(label)}</span><img src="./assets/${art}.webp" alt="">${icon("go")}</button>`).join("")}</div>
+    ${latest ? `<div class="desk-section"><h2>Pick up where you left off</h2><button type="button" data-desk-panel>Chats ${icon("next")}</button></div>
+      <button type="button" class="desk-resume" data-desk-open="${deskEsc(latest.id)}">${icon("ask")}<span><b>${deskEsc(latest.title)}</b><small>${deskEsc(deskWhen(latest.updated))} · ${latest.messages.length} ${latest.messages.length === 1 ? "message" : "messages"}</small></span>${icon("next")}</button>` : ""}
+    </div>`;
 }
 
 function deskThread(view) {
@@ -5279,9 +5388,9 @@ const deskList = () => `<div class="desk-list"><label class="desk-search">${icon
 
 function deskBar() {
   const chat = deskChat(), count = deskStore.chats.filter(c => c.messages.length).length;
-  return `<div class="desk-bar"><button type="button" data-desk-panel aria-pressed="${deskState.panel}">${icon(deskState.panel ? "back" : "history")}<span>${deskState.panel ? "Back" : "Chats"}</span>${!deskState.panel && count ? `<em>${count}</em>` : ""}</button>
+  return `<div class="desk-bar${!chat && !deskState.panel ? " is-start" : ""}"><button type="button" data-desk-panel aria-pressed="${deskState.panel}">${icon(deskState.panel ? "back" : "history")}<span>${deskState.panel ? "Back" : "Chats"}</span>${!deskState.panel && count ? `<em>${count}</em>` : ""}</button>
     <b>${deskState.panel ? "Your chats" : deskEsc(chat?.title ?? "New chat")}</b>
-    <button type="button" data-desk-new aria-label="New chat"${!chat && !deskState.panel ? " disabled" : ""}>${icon("compose")}<span>New</span></button></div>`;
+    <button type="button" data-desk-new aria-label="New chat"${!chat && !deskState.panel ? " disabled" : ""}>${icon("compose")}<span>${chat || deskState.panel ? "New" : "New chat"}</span></button></div>`;
 }
 
 function deskMenu() {
@@ -5306,7 +5415,7 @@ const deskSendButton = () => deskState.busy ? `<button type="button" class="desk
 function deskView(view) {
   return `<div class="page-heading route-heading"><div><h1>${assistant.name}</h1><p></p></div></div>
     <section class="desk">${deskBar()}<div id="desk-thread" aria-live="polite">${deskState.panel ? deskList() : deskThread(view)}</div>
-      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}${deskPhotoStrip()}</div><button type="button" class="desk-photo" data-desk-photo aria-label="Add a photo or screenshot">${icon("camera")}</button><button type="button" class="desk-photo" data-desk-command="edit" aria-label="Change the plan or an expense (/edit)">${icon("pencil")}</button><input type="file" id="desk-file" accept="image/*" multiple hidden><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}, or type /" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
+      <form id="desk-form"${deskState.panel ? " hidden" : ""}><div id="desk-menu-slot">${deskMenu()}${deskPhotoStrip()}</div><button type="button" class="desk-photo" data-desk-photo aria-label="Add a photo or screenshot">${icon("camera")}</button><button type="button" class="desk-photo" data-desk-command="edit" aria-label="Change the plan or an expense (/edit)">${icon("pencil")}</button><input type="file" id="desk-file" accept="image/*" multiple hidden><textarea id="desk-input" name="question" rows="1" maxlength="2000" aria-label="Question" placeholder="Ask ${assistant.name}…" enterkeyhint="send">${deskEsc(deskState.draft)}</textarea>
         ${deskSendButton()}</form></section>`;
 }
 
@@ -5536,6 +5645,13 @@ function mountDesk(root, view, opened) {
       deskPaint(!deskState.panel); if (deskState.panel) scrollTo(0, 0); return;
     }
     if (target.closest("[data-desk-new]")) return deskNew();
+    const all = target.closest("[data-desk-all]");
+    if (all) {
+      const quick = root.querySelector("#desk-quick");
+      quick.hidden = !quick.hidden;
+      all.setAttribute("aria-expanded", String(!quick.hidden));
+      return;
+    }
     const chip = target.closest("[data-desk-prompt]");
     if (chip) return deskAsk(chip.dataset.deskPrompt);
     const copy = target.closest("[data-desk-copy]");
@@ -5644,11 +5760,20 @@ function ticketOf(row) {
   if (kind === "plane") cells.push(["出発", "From", times[2] ?? ""], ["到着", "To", times[4] ?? ""]);
   // The Fujikyu coach (28 Dec) has its own render, after the real white-and-green "Resort Express".
   const art = kind === "plane" && !/A350/.test(notes) ? "art-plane330" : kind === "bus" && /Fujikyu/i.test(row.detail) ? "art-fujikyu" : `art-${kind}`;   // the A350 has its black cockpit mask
-  return { row, kind, art, dep: times[1], arr: times[3], from: stop(ends[0], times[2]), to: stop(ends[1], times[4]), links, cells, price,
+  const issued = kind === "plane" ? row.flightTicket : null;
+  return { row, kind, art, issued, dep: times[1], arr: times[3], from: stop(ends[0], times[2]), to: stop(ends[1], times[4]), links, cells, price,
     code: notes.match(/Reservation (\d{3,})/)?.[1] ?? "", notes: notes.replace(/Reservation \d{3,}\.?\s*/, "").trim() };
 }
 
 const copyBox = (ja, label, value) => value ? `<button type="button" class="tk-code" data-copy="${esc(value)}" aria-label="Copy ${label.toLowerCase()} ${esc(value)}"><span><span lang="ja">${ja}</span> ${label}</span><b>${esc(value)}</b>${icon("copy")}</button>` : "";
+const flightDocuments = issued => {
+  if (!issued?.pnr || !Array.isArray(issued.passengers)) return "";
+  const button = (label, value, accessible = label) => `<button type="button" class="tk-code" data-copy="${esc(value)}" aria-label="Copy ${esc(accessible)}"><span>${esc(label)}</span><b>${esc(value)}</b>${icon("copy")}</button>`;
+  return `<section class="tk-flight-docs" aria-label="Airline ticket details">
+    ${button("Airline booking reference (PNR)", issued.pnr)}
+    ${issued.passengers.map(({ name, number }) => button(`${name} · E-ticket number`, number, `e-ticket number for ${name}`)).join("")}
+  </section>`;
+};
 // A Stay's notes can name the stations or stops nearest the hotel, nearest first, in one sentence:
 // "Nearest: 大門 Daimon · Exit A6 · 4 min; JR 浜松町 Hamamatsuchō · 8 min." It lives in the sheet, never in the app code.
 const NEAREST = /^Nearest(?: stations?| stops?)?:\s*/i;
@@ -5715,9 +5840,9 @@ function ticketCard(ticket, { view, collection = false, extra = "" } = {}) {
   const card = frame(row, { kind: ticket.art === "art-plane330" ? "plane tk-330" : ticket.art === "art-fujikyu" ? "bus tk-fujikyu" : kind, collection, used, stamp: "使用済", extra, head: [ja, en, niceDate(row.date, { weekday: "short", day: "numeric", month: "short" }), jaDate],
     top: `<h3 class="tk-route" style="--n:${long}" aria-label="${esc(row.title)}, ${esc(dep)} to ${esc(arr)}">${end(from)}${end(to)}</h3>`,
     pass: `<p class="tk-times">${time(dep, "発")}<em>${kind !== "plane" && ride > 0 ? `${Math.floor(ride / 60)}h ${String(ride % 60).padStart(2, "0")}m` : "local times"}</em>${time(arr, "着")}</p>
-      <dl class="tk-cells">${ticket.cells.filter(cell => cell[2]).map(([jp, label, value]) => `<div><dt><span lang="ja">${jp}</span> ${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>${copyBox("予約番号", "Reservation", ticket.code)}`,
+      <dl class="tk-cells">${ticket.cells.filter(cell => cell[2]).map(([jp, label, value]) => `<div><dt><span lang="ja">${jp}</span> ${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>${flightDocuments(ticket.issued)}${kind === "plane" ? "" : copyBox("予約番号", "Reservation", ticket.code)}`,
     action: external(row.url, "Open ticket", "ticket"),
-    info: `${show.length ? `<p class="tk-staff"><small><span lang="ja">${staff}</span> Show to staff</small><span lang="ja">${show.map(part => `<span>${esc(part)}</span>`).join(" ")}</span></p>` : ""}${noteList(ticket.notes)}${ticket.price ? `<p>Paid ${esc(ticket.price)}</p>` : ""}`,
+    info: `${show.length ? `<p class="tk-staff"><small><span lang="ja">${staff}</span> Show to staff</small><span lang="ja">${show.map(part => `<span>${esc(part)}</span>`).join(" ")}</span></p>` : ""}${noteList(ticket.notes)}${ticket.price ? `<p>Paid ${esc(ticket.price)}</p>` : ""}${kind === "plane" ? copyBox("", ticket.issued?.agencyOrder ? "Trip.com order number" : "Agency reservation", ticket.issued?.agencyOrder || ticket.code) : ""}`,
     links: (row.address ? external(mapUrl(row.address), "Where to board", "pin") : "") + ticket.links.map(([name, url]) => external(url, name, "link")).join("") });
   return japan ? card : inChinese(card);
 }
@@ -9154,21 +9279,39 @@ function budgetPace(view, finance, budget) {
   return { forecast, tone, short: `On pace for ${whole(forecast)}`, text: `At this pace you'll finish around ${whole(forecast)}, ${label(gap)} budget` };
 }
 
+const walletPond = `<svg class="wa-pond" viewBox="0 0 142 118" aria-hidden="true">
+<defs>
+<linearGradient id="wa-fin" x2="1" y2="1"><stop stop-color="#f4905e"/><stop offset="1" stop-color="#e85032"/></linearGradient>
+<g id="wa-koi">
+<path fill="url(#wa-fin)" d="M26 55Q-1 66 2 91Q7 81 17 79Q19 94 12 104Q38 87 26 55M32 18Q7 12 6 33L27 28M50 24Q63 41 47 48L41 32"/>
+<path fill="#fffaf0" d="M21 64C22 47 48 52 28 26C17 5 43 -6 50 15C59 39 29 49 21 64"/>
+<path fill="url(#wa-fin)" d="M27 22Q23 5 37 4Q49 4 51 18Q45 15 43 23L34 19ZM33 29Q38 24 43 31L50 28Q48 37 39 45L33 42Q36 35 33 29M31 46L37 46L22 62Q24 53 31 46"/>
+<path d="M29 16Q34 9 42 10" fill="none" stroke="white" opacity=".7" stroke-width="2"/>
+<circle cx="28" cy="14" r="1.6" fill="#352626"/><circle cx="47" cy="10" r="1.6" fill="#352626"/>
+</g></defs>
+<g fill="none" stroke="#fff" stroke-width="1.6" opacity=".88"><ellipse cx="75" cy="54" rx="64" ry="42"/><ellipse cx="75" cy="54" rx="54" ry="35"/><ellipse cx="75" cy="54" rx="41" ry="27"/></g>
+<g transform="translate(36 5) rotate(24 29 51)"><use href="#wa-koi"/></g>
+<g transform="translate(131 94) rotate(158) scale(.52)"><use href="#wa-koi"/></g>
+<g fill="#649e8a"><path d="M32 24A14 11 0 1 1 29 16L18 22Z"/><path d="M47 14A9 7 0 1 1 44 10L40 14Z"/></g></svg>`;
+
 function wallet(view) {
   const travellers = view.data.trip.travellers, meName = travellers.find(person => person.id === view.me)?.name;
   const scope = view.walletScope === "me" && meName ? "me" : "together";
+  const sharedFinance = view.data.finance;
   const scoped = scope === "me" ? meFinance(view) : null;
   if (scoped) view = { ...view, finance: scoped.finance, data: { ...view.data, finance: { ...view.data.finance, expenses: scoped.expenses, budgetSgd: personalBudget(view.data.finance, view.me) } } };
-  const toggle = meName ? `<div class="wa-tabs" role="group" aria-label="Whose spending">${[["together", "Shared"], ["me", esc(String(meName).split(/\s+/)[0])]].map(([key, label]) =>
+  const toggle = meName ? `<div class="wa-tabs" role="group" aria-label="Whose spending">${[["together", "Shared"], ["me", "Mine"]].map(([key, label]) =>
     `<button type="button" data-wallet-scope="${key}" aria-pressed="${scope === key}">${label}</button>`).join("")}</div>` : "";
-  return walletBody(view, scope, toggle);
+  return walletBody(view, scope, toggle, sharedFinance);
 }
 
-function walletBody(view, scope, toggle) {
+function walletBody(view, scope, toggle, sharedFinance) {
   const { data, finance, demo, date, phase, ledgerDate, ledgerCategory } = view;
   const { expenses, budgetSgd } = data.finance;
   const local = COUNTRIES[view.here?.country] ?? COUNTRIES.JP;
-  const rate = currentRate(data.finance, local.currency);
+  // The travel calculator prefers a live quote. Recorded expense rates are never rewritten.
+  const quote = Number(local.currency === "JPY" ? data.finance.liveRate : data.finance.liveRateCny);
+  const rate = Number.isFinite(quote) && quote > 0 ? { rate: quote, source: "live" } : currentRate(sharedFinance, local.currency);
   const personName = id => data.trip.travellers.find(person => person.id === id)?.name ?? id;
   const left = budgetSgd - finance.totalSgd, over = budgetSgd > 0 && left < 0, me = scope === "me";
   const canEdit = demo || view.expenseEnabled, editing = view.budgetEdit === scope && canEdit;
@@ -9190,8 +9333,8 @@ function walletBody(view, scope, toggle) {
   const editLabel = budgetSgd ? `${me ? "Your" : "Trip"} budget ${money(budgetSgd)}. Change it` : `Set ${me ? "your" : "a trip"} budget`;
 
   const budget = `<section class="wa-budget${over ? " is-over" : ""}" aria-label="${me ? "Your budget" : "Trip budget"}">
-    <div class="wa-top">${toggle || `<span>${me ? "You" : "Shared"}</span>`}${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}</button>` : ""}</div>
-    <${canEdit ? `button type="button"${tapEdit} aria-label="${word === "spent" ? "Spent" : word === "over" ? "Over budget by" : me ? "Left for you" : "Left to spend"} ${money(budgetSgd ? Math.abs(left) : finance.totalSgd)}. ${editLabel}"` : "div"} class="wa-big"><strong>${whole(budgetSgd ? Math.abs(left) : finance.totalSgd)}</strong><span>${word}</span></${canEdit ? "button" : "div"}>
+    ${walletPond}<div class="wa-top">${toggle || `<span>${me ? "You" : "Shared"}</span>`}${demo || view.expenseEnabled ? `<button type="button" class="wa-add" data-compose="expense" aria-label="Add expense">${icon("plus")}</button>` : ""}</div>
+    <${canEdit ? `button type="button"${tapEdit} aria-label="${word === "spent" ? "Spent" : word === "over" ? "Over budget by" : me ? "Left for you" : "Left to spend"} ${money(budgetSgd ? Math.abs(left) : finance.totalSgd)}. ${editLabel}"` : "div"} class="wa-big${Math.round(Math.abs(budgetSgd ? left : finance.totalSgd)) >= 10000 ? " wa-wide" : ""}"><strong>${whole(budgetSgd ? Math.abs(left) : finance.totalSgd)}</strong><span>${word}</span></${canEdit ? "button" : "div"}>
     ${budgetSgd ? `<i class="wa-meter${pace.forecast ? " has-fc" : ""}" role="img" aria-label="${Math.round(finance.totalSgd / budgetSgd * 100)}% of the budget used${pace.forecast ? `, about ${Math.round(pace.forecast / budgetSgd * 100)}% by the end at this pace` : ""}">${pace.forecast ? `<i class="fc" style="width:${Math.min(100, pace.forecast / budgetSgd * 100)}%"></i>` : ""}<i style="width:${Math.min(100, Math.max(0, finance.totalSgd / budgetSgd * 100))}%"></i></i>` : ""}
     ${caption ? `<${canEdit ? `button type="button"${tapEdit} aria-label="${editLabel}"` : "p"} class="wa-cap">${caption}</${canEdit ? "button" : "p"}>` : ""}
     ${form}</section>`;
@@ -9199,41 +9342,63 @@ function walletBody(view, scope, toggle) {
   const payers = finance.travellers, paid = payers.reduce((sum, row) => sum + row.paidSgd, 0);
   const [first, second] = payers, gap = first && second ? first.paidSgd - second.paidSgd : 0;
   const owed = /^(.+ owes .+) (\S+)$/.exec(settlementText(view));
-  const between = `<section class="wa-card" id="wallet-settlement" tabindex="-1"><h2>Who paid</h2>
-    <div class="wa-people">${payers.map(row => `<div><span><i></i>${esc(personName(row.id))}</span><strong>${whole(row.paidSgd)}</strong></div>`).join("")}</div>
+  // The signed balance includes prior repayments. Mine changes the budget, never the debt.
+  const balance = finance.balanceA;
+  const [a, b] = data.trip.travellers;
+  const label = person => person.id === view.me ? "you" : person.name;
+  const [from, to] = balance > 0 ? [b, a] : [a, b];
+  const direction = !Number.isFinite(balance) || !from || !to ? "Unavailable" : balance === 0 ? "All settled" :
+    from.id === view.me ? `You owe ${to.name}` : `${from.name} owes ${label(to)}`;
+  const between = `<button type="button" class="wa-card wa-settle" id="wallet-settlement" data-wallet-split aria-haspopup="dialog">
+    <span class="wa-small-head">Settle up${icon("next")}</span>
+    <strong>${Number.isFinite(balance) ? money(Math.abs(balance)) : "—"}</strong><span>${esc(direction)}</span><small>View split</small></button>
+    <template id="wa-paid"><section class="wa-card wa-paid"><h2>Who paid</h2>
+    <div class="wa-people">${payers.map(row => `<div><span><i></i>${esc(personName(row.id))}</span><strong>${money(row.paidSgd)}</strong></div>`).join("")}</div>
     <div class="wa-split" role="img" aria-label="${payers.map(row => `${esc(personName(row.id))} paid ${money(row.paidSgd)}`).join(", ")}">${payers.filter(row => row.paidSgd > 0).map(row =>
       `<i class="${row === first ? "" : "b"}" style="flex:${row.paidSgd / paid}"></i>`).join("")}</div>
-    <p class="wa-more">${Math.abs(gap) < .5 ? "You've paid the same" : `${esc(personName((gap > 0 ? first : second).id))} paid ${whole(Math.abs(gap))} more`}</p>
-    <p class="wa-owe">${owed ? `<span>${esc(owed[1])}</span><strong>${esc(owed[2])}</strong>` : `<span>${finance.balanceA === 0 ? "Nobody owes anything" : esc(settlementText(view))}</span>`}</p></section>`;
+    <p class="wa-more">${Math.abs(gap) < .005 ? "You've paid the same" : `${esc(personName((gap > 0 ? first : second).id))} paid ${money(Math.abs(gap))} more`}</p>
+    ${payers.map(row => Number.isFinite(row.shareSgd) ? `<p class="wa-head"><span>${esc(personName(row.id))}’s share</span><b>${money(row.shareSgd)}</b></p>` : "").join("")}
+    <p class="wa-owe">${owed ? `<span>${esc(owed[1])}</span><strong>${esc(owed[2])}</strong>` : `<span>${finance.balanceA === 0 ? "Nobody owes anything" : esc(settlementText(view))}</span>`}</p></section></template>`;
 
   const onDay = expenses.filter(row => !ledgerDate || onLedgerDay(row, ledgerDate, data.trip.start));
   const amountOf = row => !ledgerDate ? row.amountSgd : onDay.filter(item => item.category === row.category).reduce((sum, item) => sum + spentSgd(item), 0);
   const kinds = finance.categories.filter(row => row.amountSgd > 0).sort((a, b) => b.amountSgd - a.amountSgd).map(row => [row.category, amountOf(row)]);
   const total = ledgerDate ? onDay.reduce((sum, row) => sum + spentSgd(row), 0) : finance.totalSgd, most = Math.max(1, ...kinds.map(([, amount]) => amount));
-  const spending = `<section class="wa-card"><h2>${ledgerDate ? `${scope === "me" ? "You spent" : "Spent"} ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : scope === "me" ? "Where your money went" : "Where the money went"}</h2>
+  const todaySpend = finance.daily.find(item => item.date === date)?.amountSgd ?? 0;
+  const spending = `<section class="wa-card wa-chart">
+    <div class="wa-head"><h2>${ledgerDate ? ledgerLabel(ledgerDate) + " · " + money(total) : phase === "live" ? "Today · " + money(todaySpend) : "Day by day"}</h2>
+      <button type="button" class="text-button" data-breakdown aria-expanded="${!!(ledgerCategory || ledgerDate)}" aria-controls="wa-breakdown">Breakdown ${icon("chevron")}</button></div>
+    ${spendingDays(view, 0)}
+    ${ledgerDate ? '<button type="button" class="text-button" data-spending-day="">All days</button>' : ""}
+    <div id="wa-breakdown" ${ledgerCategory || ledgerDate ? "" : "hidden"}><h2>${ledgerDate ? `${scope === "me" ? "You spent" : "Spent"} ${ledgerDate === LEDGER_BEFORE ? "before the trip" : `on ${niceDate(ledgerDate)}`}` : scope === "me" ? "Where your money went" : "Where the money went"}</h2>
     <p class="wa-total"><strong>${whole(total)}</strong>${scope === "me" && !ledgerDate ? `<span>${whole(finance.sharedSgd)} shared · ${whole(finance.personalSgd)} just yours</span>` : ""}</p>
     <div class="wa-kinds" role="group" aria-label="Spending by category">${kinds.map(([name, amount]) => `<button type="button" data-spending-category="${esc(name)}" aria-pressed="${ledgerCategory === name}"
       aria-label="${esc(name)}, ${money(amount)}. Show transactions">${gi(spendIcon(name))}<span>${esc(name)}</span><b>${whole(amount)}</b>
       <i><i style="width:${Math.max(0, amount) / most * 100}%"></i></i></button>`).join("")}</div>
-    <div class="wa-day"><h3>${ledgerDate ? `${ledgerLabel(ledgerDate, { weekday: "short", day: "numeric", month: "short" })} · ${whole(total)}` : "Day by day"}</h3>
-      ${ledgerDate ? '<button type="button" data-spending-day="">All days</button>' : ""}</div>
-    ${spendingDays(view, 0)}</section>`;
+    </div></section>`;
 
   const start = local.currency === "JPY" ? 1000 : 100;
-  const convert = `<section class="wa-card" id="wallet-fx" tabindex="-1"><h2>${local.currency === "JPY" ? "Yen" : "Yuan"} to dollars</h2>
-    ${rate ? `<form id="fx-form" class="wa-fx"><label><span>${local.currency === "JPY" ? "Yen" : "Yuan"}</span><input name="local" type="number" inputmode="decimal" min="0" step="any" value="${start}"></label><i aria-hidden="true">=</i>
-      <label><span>Singapore dollars</span><input name="sgd" type="number" inputmode="decimal" min="0" step="any" value="${(start / rate.rate).toFixed(2)}"></label></form>
-    <p class="wa-rate">S$1 = ${local.symbol}${rate.rate.toFixed(2)} · ${[rate.source === "live" ? "live rate" : rate.source === "expense" ? "from your latest expense" : "", rate.date ? niceDate(rate.date) : "", demo ? "sample" : ""].filter(Boolean).join(" · ")}</p>` : `<p class="wa-rate">No exchange rate right now.</p>`}</section>`;
+  const source = demo ? "Sample" : rate?.source === "live" ? "Live" : rate?.source === "expense" ? "Expense" : "Saved";
+  const convert = `<section class="wa-card" id="wallet-fx" tabindex="-1">
+    <div class="wa-small-head">Convert<button type="button" data-fx-refresh aria-label="Refresh exchange rate">${icon("refresh")}</button></div>
+    ${rate ? `<form id="fx-form" data-currency="${local.currency}" data-rate="${rate.rate}">
+      <label>${local.symbol}<input aria-label="${local.currency === "JPY" ? "Japanese yen" : "Chinese yuan"}" name="local" inputmode="decimal" autocomplete="off" value="${start.toLocaleString("en-SG")}"></label>
+      <label>S$<input aria-label="Singapore dollars" name="sgd" inputmode="decimal" autocomplete="off" value="${(start / rate.rate).toFixed(2)}"></label></form>
+    <p class="wa-rate">S$1 = ${local.symbol}${rate.rate.toFixed(2)} · ${source}${rate.date ? " " + esc(niceDate(rate.date)) : ""}</p>` : '<p class="wa-rate">No exchange rate available.</p>'}
+    <small role="status" id="fx-status"></small></section>`;
+  const tools = `<div class="wa-tools">${between}${convert}</div>`;
 
+  // The sheet appends expenses. A receipt entered today can have an earlier trip date.
+  const recentIds = new Set(expenses.slice(-3).map(row => row.id));
   const rows = onDay.filter(row => !ledgerCategory || row.category === ledgerCategory).sort((a, b) => b.date.localeCompare(a.date));
-  const ledger = `<section class="wa-card wa-ledger" id="wallet-ledger" tabindex="-1"><div class="wa-head"><h2>Transactions</h2>
+  const ledger = `<section class="wa-card wa-ledger" id="wallet-ledger" tabindex="-1"><div class="wa-head"><h2>Recent expenses</h2><button type="button" class="text-button" data-ledger-all>See all ${icon("next")}</button></div><div>
       ${demo && view.localExpenseCount ? '<button type="button" class="text-button" data-reset-wallet>Reset demo additions</button>' : ""}</div>
     <label class="wa-search">${icon("search")}<input type="search" id="ledger-search" placeholder="Search" aria-label="Search transactions"></label>
     <div class="wa-chips">${ledgerDate ? `<button type="button" data-spending-day="" aria-label="Show all days">${ledgerLabel(ledgerDate)}${icon("close")}</button>` : ""}
       ${ledgerCategory ? `<button type="button" data-spending-category="" aria-label="Show all categories">${esc(ledgerCategory)}${icon("close")}</button>` : ""}</div>
     <span id="ledger-count" class="sr-only" role="status"></span>
     ${[...new Set(rows.map(row => row.date))].map(day => `<div data-ledger-day><h3>${niceDate(day)}</h3><ul>${rows.filter(row => row.date === day).map(row =>
-      `<li data-item="${esc(row.id)}" tabindex="-1">${gi(spendIcon(row.category))}<div><b>${esc(row.merchant)}${taxTick(row.taxFree) ? '<em class="tx-tag" lang="ja" title="Tax-free">免税</em>' : ""}</b><span>${esc(personName(row.payer))} paid<span class="sr-only"> ${esc(row.category)}</span></span>
+      `<li data-item="${esc(row.id)}" ${recentIds.has(row.id) ? "data-recent" : ""} tabindex="-1">${gi(spendIcon(row.category))}<div><b>${esc(row.merchant)}${taxTick(row.taxFree) ? '<em class="tx-tag" lang="ja" title="Tax-free">免税</em>' : ""}</b><span>${esc(personName(row.payer))} paid<span class="wa-date"> · ${niceDate(row.date)}</span><span class="sr-only"> ${esc(row.category)}</span></span>
         ${extraItems(row) ? `<span>${esc(row.items)}</span>` : ""}${external(row.receiptUrl, "Receipt")}
         ${!demo && view.expenseEnabled && row.revision ? `<button type="button" class="text-button" data-expense-edit="${esc(row.id)}" aria-label="Edit expense at ${esc(row.merchant)}">Edit</button>` : ""}</div>
         <div><b>${money(spentSgd(row))}</b>${row.mineOf ? `<span>your part of ${row.currency === "SGD" ? money(row.mineOf) : money(row.amount, row.currency)}</span>` : row.currency === "SGD" ? "" : `<span>${money(row.amount, row.currency)}</span>`}</div></li>`).join("")}</ul></div>`).join("")}
@@ -9251,7 +9416,7 @@ function walletBody(view, scope, toggle) {
       <div><b>${money(item.payload.amount, item.payload.currency)}</b></div></li>`).join("")}</ul></section>` : "";
   const nothing = `<section class="wa-card wa-start"><i class="muse-face" aria-hidden="true"></i><div><h2>Nothing spent yet</h2><p>Tell Muse what you paid, like “dinner 100 ueihorng pay”, or send a photo of the receipt. Charts of your spending appear here.</p></div></section>`;
   return heading("Wallet", "") +
-    `<div class="wa">${expenses.length ? `<div>${budget}${between}${convert}</div><div>${waiting}${taxClaims(expenses).length ? taxCard({ data, esc, kind: "wallet", me: view.me, complete: view.complete }) : ""}${spending}${ledger}</div>` : `<div>${budget}${convert}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
+    `<div class="wa">${expenses.length ? `<div>${budget}${tools}</div><div>${waiting}${spending}${ledger}${taxClaims(expenses).length ? taxCard({ data, esc, kind: "wallet", me: view.me, complete: view.complete }) : ""}</div>` : `<div>${budget}${tools}</div><div>${waiting}${waiting ? "" : nothing}</div>`}</div>`;
 }
 
 // Weather: the cities in trip order, today's city first chosen. One sky card, the next hours, the week.
@@ -10049,6 +10214,7 @@ let data, loadedAt, cachedPreview, error, lockedOut = false, loading, previousRo
 // The pass pages (park tickets, lounge) go back to the page they were opened from: the day plan, Bookings or the flight.
 let passBack = "";
 let weatherPlace, region = "all", placeKind = "Eat";
+let fxDraft, ledgerExpanded = false;
 let ledgerQuery = "", ledgerDate = "", ledgerCategory = "", atlasId;
 // Wallet budget editor: which budget is open ("together" or "me"), the typed text, and the save state.
 let budgetEdit = "", budgetDraft, budgetError = "", budgetSaving = false;
@@ -10457,7 +10623,18 @@ function render(keepFocus = false) {
   }
   if (daySlide && view.route === "itinerary") { setupDaySlider(); if (!changed && !keepFocus && oldDay !== previousDay) main.querySelector(".date-tab[aria-current]")?.focus({ preventScroll: true }); }
   if (view.route === "desk") mountDesk(main, view, changed);
-  if (view.route === "wallet") filterLedger();
+  if (view.route === "wallet") {
+    const fx = main.querySelector("#fx-form");
+    if (fx && fxDraft?.currency === fx.dataset.currency) {
+      const field = fx.elements.namedItem(fxDraft.name);
+      field.value = fxDraft.value;
+      convertWallet(field);
+    }
+    const days = main.querySelector(".wa-days");
+    const selected = days?.querySelector('[aria-pressed="true"]') || days?.querySelector("[aria-current]");
+    if (selected) days.scrollLeft = selected.offsetLeft - (days.clientWidth - selected.offsetWidth) / 2;
+    filterLedger();
+  }
   filterCollection();
   const cities = view.route === "weather" ? main.querySelector(".wx-cities") : null;
   const city = cities?.querySelector("[aria-current]");
@@ -10589,12 +10766,34 @@ async function showPhoneWeather() {
   if (!document.activeElement?.matches?.(".desk :is(input, textarea)")) render(true);
 }
 
+function convertWallet(input) {
+  const { currency, rate } = input.form.dataset;
+  const reverse = input.name === "sgd";
+  const destination = input.form.elements.namedItem(reverse ? "local" : "sgd");
+  const raw = input.value.normalize("NFKC").trim();
+  const valid = !raw || /^(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d*)?$/.test(raw) && /\d/.test(raw);
+  const value = Number(raw.replaceAll(",", ""));
+  const amount = reverse ? value * Number(rate) : value / Number(rate);
+  const ok = valid && Number.isFinite(amount);
+  input.setAttribute("aria-invalid", String(!ok));
+  destination.removeAttribute("aria-invalid");
+  destination.value = raw && ok ? amount.toFixed(reverse && currency === "JPY" ? 0 : 2) : "";
+  main.querySelector("#fx-status").textContent = ok ? "" : "Check amount";
+}
+
 function filterLedger() {
   const field = main.querySelector("#ledger-search");
   if (!field) return;
+  const expanded = Boolean(ledgerExpanded || ledgerDate || ledgerCategory || ledgerQuery || routeTarget());
+  const ledger = main.querySelector("#wallet-ledger");
+  ledger.classList.toggle("wa-recent", !expanded);
+  ledger.querySelector("h2").textContent = expanded ? "Transactions" : "Recent expenses";
+  const toggle = ledger.querySelector("[data-ledger-all]");
+  toggle.hidden = Boolean(ledgerDate || ledgerCategory || routeTarget());
+  toggle.textContent = expanded ? "Show less" : "See all";
   field.value = ledgerQuery;
   const rows = [...main.querySelectorAll(".wa-ledger li")], query = ledgerQuery.trim().toLowerCase();
-  for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+  for (const row of rows) row.hidden = (!expanded && !row.hasAttribute("data-recent")) || !row.textContent.toLowerCase().includes(query);
   for (const day of main.querySelectorAll("[data-ledger-day]")) day.hidden = !day.querySelector("li:not([hidden])");
   const visible = rows.filter(row => !row.hidden).length;
   main.querySelector("#ledger-empty").hidden = visible > 0;
@@ -10623,6 +10822,9 @@ function toggleRecord(array, id) {
   return array.includes(id) ? array.filter(value => value !== id) : [...array, id];
 }
 
+main.addEventListener("focusin", event => {
+  if (event.target.form?.id === "fx-form") event.target.select();
+});
 main.addEventListener("input", event => {
   if (event.target.closest?.("[data-budget-form]")) { budgetDraft = event.target.value; return; }
   const input = event.target;
@@ -10632,12 +10834,8 @@ main.addEventListener("input", event => {
     filterLedger();
   }
   if (input.form?.id === "fx-form") {
-    const { currency } = whereNow(data.trip, plannedDays(data));
-    const rate = currentRate(data.finance, currency)?.rate;
-    if (!rate) return;
-    const destination = input.form.elements.namedItem(input.name === "sgd" ? "local" : "sgd");
-    const amount = input.name === "sgd" ? input.valueAsNumber * rate : input.valueAsNumber / rate;
-    destination.value = input.value && amount >= 0 && Number.isFinite(amount) ? amount.toFixed(input.name === "sgd" && currency === "JPY" ? 0 : 2) : "";
+    fxDraft = { currency: input.form.dataset.currency, name: input.name, value: input.value };
+    convertWallet(input);
   }
 });
 // A ticket opened full screen can switch traveller; the park page follows when it closes.
@@ -10956,6 +11154,31 @@ main.addEventListener("click", event => {
     render(true);
     main.querySelectorAll("[data-atlas]")[controlIndex]?.focus({ preventScroll: true });
   }
+  if (button.hasAttribute("data-fx-refresh")) {
+    if (loading) return;
+    button.disabled = true;
+    main.querySelector("#fx-status").textContent = "Checking…";
+    void refresh(true).then(() => {
+      const status = main.querySelector("#fx-status");
+      if (!status) return;
+      main.querySelector("[data-fx-refresh]").disabled = false;
+      status.textContent = error || !navigator.onLine ? "Offline · saved rate" : loading ? "Updating…" : "Checked";
+      setTimeout(() => { if (!main.querySelector('#fx-form [aria-invalid="true"]')) status.textContent = ""; }, 2600);
+    });
+    return;
+  }
+  if (button.hasAttribute("data-ledger-all")) {
+    ledgerExpanded = !ledgerExpanded;
+    ledgerQuery = "";
+    filterLedger();
+    return;
+  }
+  if (button.hasAttribute("data-breakdown")) {
+    const detail = main.querySelector("#wa-breakdown");
+    detail.hidden = !detail.hidden;
+    button.setAttribute("aria-expanded", String(!detail.hidden));
+    return;
+  }
   if (button.dataset.budgetEdit) {
     budgetEdit = button.dataset.budgetEdit;
     budgetDraft = undefined;
@@ -11120,6 +11343,12 @@ async function saveBudget(form) {
 const placeSheet = document.querySelector("#place-sheet"), sheetBody = placeSheet.querySelector("div");
 placeSheet.querySelector("button").innerHTML = icon("close");
 document.addEventListener("click", event => {
+  if (event.target.closest("[data-wallet-split]")) {
+    sheetBody.replaceChildren(main.querySelector("#wa-paid").content.cloneNode(true));
+    placeSheet.showModal();
+    placeSheet.scrollTop = 0;
+    return;
+  }
   if (event.target.closest("[data-more-help]")) {
     sheetBody.replaceChildren(main.querySelector("#more-help-content").content.cloneNode(true));
     placeSheet.showModal();
