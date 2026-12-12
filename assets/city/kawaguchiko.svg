@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 260" width="440" height="260" role="img" aria-label="Kawaguchiko · Fuji and Chureito Pagoda"><style>@media(prefers-reduced-motion:no-preference){.wind{animation:drift 24s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(23px)}}}</style>
+<defs>
+<linearGradient id="air" x2="0" y2="1"><stop stop-color="#59bffa"/><stop offset=".42" stop-color="#beeaff"/><stop offset=".75" stop-color="#ffe4be"/></linearGradient>
+<linearGradient id="slope" x2=".2" y2="1"><stop stop-color="#7799cc"/><stop offset="1" stop-color="#4e82bc"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#8cdef1"/><stop offset="1" stop-color="#388cc2"/></linearGradient>
+<g id="clouds" fill="#fff9e9"><path d="M0 0h123q15 1 12-4t-18-4H95q3-6-11-6H64q-7-9-21-3H28q-10 0-12 7H1q-14 0-14 5T0 0"/><rect x="87" y="4" width="68" height="3" rx="2"/><rect x="35" y="7" width="37" height="2" rx="2"/></g>
+<g id="pine"><path fill="#125b68" d="M0 0l-6 17 3-2-7 16 4-1-8 16 11-2v7h5v-7l11 2-7-16 5 2-8-18 3 3z"/></g>
+<g id="roof"><path fill="#ff5a32" d="M-28 -4h56v22h-56z"/><path stroke="#a02e27" stroke-width="3" d="M-26 2v15M-17 2v15M-8 2v15M0 2v15M8 2v15M17 2v15M26 2v15"/><path stroke="#ffe2b2" stroke-width="4" d="M-28 6h56"/><path stroke="#9b3329" stroke-width="3" d="M-33 2h66M-32 11h64"/><path d="M-42 -4Q-20 -3 0-22Q20-3 42-4L32 2H-32Z" fill="#154355"/><path d="M-42-4Q0 1 42-4" stroke="#ffbf71" stroke-width="1.6" fill="none"/></g>
+</defs>
+<path fill="url(#air)" d="M0 0h440v260H0z"/>
+<circle cx="345" cy="119" r="49" fill="#ffedc7" opacity=".36"/><circle cx="345" cy="119" r="39" fill="#ff7654"/>
+<g class="wind"><use href="#clouds" x="-28" y="88"/><use href="#clouds" transform="translate(319 101) scale(.75)"/><use href="#clouds" transform="translate(100 126) scale(.62)"/></g>
+<path fill="url(#slope)" d="M95 190Q177 170 252 87l11 1 6-2 15 2Q337 151 434 183Z"/>
+<path fill="#a4c2e8" d="M95 190Q177 170 252 87l11 1-68 79 56-48-37 53 54-60-23 61Z"/>
+<path fill="#3f6eb0" d="M271 97l32 77-8-40 21 37-11-34 42 33-27-30 50 33-58-53Z"/>
+<path fill="#fffef4" d="M207 132q24-20 45-45l11 1 6-2 15 2q22 26 44 43l-23-12 11 18-23-24 6 20-15-19-2 5-9-14-6 31-3-13-7 15 4-32-24 36 8-23-16 12 12-18Z"/>
+<path fill="#d4e8f8" d="M270 88l14 0q22 26 44 43l-23-12 11 18-23-24 6 20-15-19-2 5-9-14Z"/>
+<path fill="#568fb2" d="M0 127l66 2 60 25 52-12 53 14 87-12 54 6 68-32v68H0Z"/>
+<path fill="#267e90" d="M0 132l39-10 65 20 44 22 52-6 50 12 54-9 21 2 74-19 41-2v43H0Z"/>
+<path fill="url(#water)" d="M0 176h440v84H0z"/>
+<g stroke="#e3fafb" stroke-width="1.5" stroke-linecap="round"><path d="M60 179h280m-210 3h82m25 4h59m-9 4h31m-202 0h37m13 4h112m-13 5h45m-102-9h28m96-10h59"/></g>
+<path fill="#106171" d="M440 134l-29 7-20 22-52 19-41 9 142 12Z"/>
+<g transform="translate(376 137) scale(.77)"><path stroke="#393738" stroke-width="3" d="M0-78V60"/><path stroke="#76432d" stroke-width="8" stroke-dasharray="2 2" d="M0-64v26"/><circle cy="-68" r="3" fill="#ffdb8d"/><use href="#roof" transform="translate(0 38) scale(1.4)"/><use href="#roof" transform="translate(0 19) scale(1.28)"/><use href="#roof" transform="translate(0 1) scale(1.18)"/><use href="#roof" transform="translate(0 -15) scale(1.08)"/><use href="#roof" y="-30"/></g>
+<use href="#pine" x="416" y="128"/><use href="#pine" x="431" y="112"/><use href="#pine" x="438" y="136"/><use href="#pine" x="328" y="157"/>
+<path fill="#0b505c" d="M440 157q-48 6-76 25l-77 23 153 16z"/>
+<g stroke="#265c72" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M173 93q6 0 8 4 2-5 8-6M192 86q4 0 6 3 1-3 6-4M162 103q4 0 5 3 1-3 5-4"/></g>
+</svg>
