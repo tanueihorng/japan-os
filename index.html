@@ -722,7 +722,7 @@ td small { display: block; color: var(--color-muted); }
 .browse-find input { flex:1; background:none; font:400 1rem var(--font-body); color:var(--color-ink); min-width:0; width:100%; border:0; padding:0; outline:none; }
 .browse-region { display:flex; position:relative; align-items:center; max-width:48%; padding:0; overflow:hidden; }
 .browse-region svg { position:absolute; right:12px; width:16px; transform:rotate(90deg); pointer-events:none; }
-.browse .browse-region select { appearance:none; -webkit-appearance:none; margin:0; padding:0 34px 0 16px; min-width:0; width:auto; height:46px; border-radius:inherit; border:0; background:transparent; color:inherit; box-shadow:none; font:inherit; cursor:pointer; }
+:is(.browse,.tv) .browse-region select { appearance:none; -webkit-appearance:none; margin:0; padding:0 34px 0 16px; min-width:0; width:auto; height:46px; border-radius:inherit; border:0; background:transparent; color:inherit; box-shadow:none; font:inherit; cursor:pointer; }
 .browse-region:focus-within { outline:2px solid var(--accent); }
 .browse-find button { background:var(--accent); color:var(--on-accent); cursor:pointer; padding-inline:20px; }
 .browse-tabs { border-radius:24px; background:color-mix(in srgb,var(--color-ink) 7%,transparent); padding:3px; gap:0; }
@@ -3137,6 +3137,130 @@ html.is-presenting:has(.lxp.is-bus[open]) { background: #f2f4f7; }
 [data-theme="dark"] .jy-xfer { border-color: #5c4529; background: #2c241a; } [data-theme="dark"] .jy-xfer h4 { color: #f4b77f; }
 [data-theme="dark"] .jy-xfer li { color: #ecdcc8; } [data-theme="dark"] .jy-xfer li svg { color: #f0a560; } [data-theme="dark"] .jy-xfer li.is-ok svg { color: #63d49e; }
 
+/* More • travel cards and destination folders */
+.tv {max-width:720px;margin:auto;--tv-edge:color-mix(in srgb,var(--color-ink) 10%,transparent)}
+.tv [hidden], .tv:not(.is-filtered) .tv-featured,.tv.is-filtered :is(.tv-hero,.tv-docs),.tv-folders:not(:has(details:not([hidden]))),.tv-tiles:not(:has(a:not([hidden]))) {display:none}
+.tv :is(button,summary){cursor:pointer}
+.tv .browse-find input::placeholder{color:var(--color-muted);opacity:1}
+.tv :is(a,button,summary):active{opacity:.78}
+.tv summary{list-style:none}
+.tv summary::-webkit-details-marker{display:none}
+.tv .browse-find{width:100%;margin-bottom:15px}
+.tv .browse-region svg{transform:none}
+.tv .browse-region select{padding-right:34px}
+.tv .tv-head{display:block}
+.tv .browse-find .tv-map{background:var(--pl-card);color:var(--accent);padding:0 14px}
+.tv > .text-link{margin:0 8px 12px}
+.tv-hero,.tv-item,.tv-folders details,.tv-tiles a {background:var(--pl-card);box-shadow:var(--shadow-d);border-radius:24px;overflow:hidden}
+.tv-hero{clear:both;--tone:#2154af;margin-top:8px}
+.tv-bus{--tone:#036653}
+.tv-stay{--tone:#88441a}
+.tv-sky,.tv-park{--tone:#663a9b}
+.tv-scene{height:clamp(165px,47vw,254px);isolation:isolate;position:relative;overflow:hidden;background:#c8eafa}
+.tv-bg,.tv-model{position:absolute;width:100%;height:100%;object-fit:cover}
+.tv-bg{object-position:center 60%;z-index:-2}
+.tv-scene:after{position:absolute;content:"";inset:0;z-index:-1;background:linear-gradient(transparent 62%,var(--pl-card))}
+.tv-scene>b,.tv-scene>span,.tv-actions,.tv-actions span,.tv-main,.tv-pass,.tv-times,.tv-times>span,.tv-tear,.tv summary,.tv-row,.tv h2{display:flex;align-items:center}
+.tv-scene>b,.tv-scene>span{position:absolute;top:14px;border-radius:22px;font:700 .82rem/1.25 var(--font-body);gap:6px;background:#fffffff5;padding:8px 12px;color:var(--tone);z-index:2}
+.tv-scene>b{left:14px;max-width:calc(100% - 128px);overflow-wrap:anywhere}
+.tv-scene>b svg{width:17px;height:17px;flex:none}
+.tv-scene>span{right:14px;letter-spacing:.08em}
+.tv-model{z-index:1;object-fit:contain;height:72%;width:80%;bottom:-2%;right:0;filter:drop-shadow(0 9px 6px #29436c29)}
+:is(.tv-bus,.tv-car) .tv-scene:before{content:"";position:absolute;bottom:0;left:0;width:100%;height:24%;background:linear-gradient(#718295 0 4px,#e3eaf4 4px 7px,#758799 7px);transform:skewY(-2deg);transform-origin:right bottom}
+.tv-car .tv-model{right:6%}
+.tv-stay .tv-model,.tv-other .tv-model{height:90%;width:100%}
+.tv-stay .tv-bg,.tv-other .tv-bg,.tv-plane .tv-bg{opacity:.24}
+.tv-plane .tv-model{width:53%;right:23.5%;bottom:3%;height:66%}
+.tv-plane .tv-scene div{position:absolute;left:4%;right:4%;top:43%;display:flex;justify-content:space-between;font:800 clamp(30px,10vw,50px)/1 var(--font-body);letter-spacing:-.04em;color:#14283d}
+.tv-train .tv-model{width:89%;height:86%;right:-4%;bottom:-9%}
+.tv-train .tv-scene{border-bottom:6px double #1f67c4}
+.tv-train .tv-bg{object-position:50% 0}
+.tv-train .tv-scene:after{background:linear-gradient(transparent 39%,#ffead9 61%,var(--pl-card))}
+.tv-sky .tv-scene:after,.tv-park .tv-scene:after{display:none}
+.tv-times,.tv-venue{padding:12px 19px;font:750 2rem/1.18 var(--font-body);letter-spacing:-.04em;overflow-wrap:anywhere}
+.tv-times{align-items:flex-start;justify-content:space-between}
+.tv-times>div{max-width:43%}
+.tv-times small,.tv-venue small,.tv-row small,.tv h2 small,.tv-res small{display:block;font:500 .88rem/1.35 var(--font-body);margin-top:4px;letter-spacing:0;color:var(--color-muted)}
+.tv-times>span{justify-content:center;margin:8px 8px 0;flex:1;color:var(--accent);gap:6px}
+.tv-times>span:before,.tv-times>span:after{content:"";flex:1;border-top:2px dotted var(--tv-edge)}
+.tv-times>div:last-child{text-align:right}
+.tv-venue{font-size:1.35rem;letter-spacing:-.025em}
+.tv-tear{gap:5px;margin:0 16px;height:16px;background:repeating-linear-gradient(to right,var(--tv-edge) 0 7px,transparent 7px 13px) center/100% 2px no-repeat}
+.tv-actions{padding:6px 16px 15px;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tv-actions span,.tv-main,.tv-pass{gap:6px;font:700 .88rem/1.2 var(--font-body);color:var(--tone)}
+.tv .tv-main,.tv .tv-pass{background:var(--tone);color:white;padding:0 16px;min-height:45px;border:0;border-radius:24px;text-decoration:none;justify-content:center}
+.tv .tv-pass{background:var(--tv-edge);color:var(--color-ink);padding:0 10px}
+.tv-hero summary{padding:12px 18px;border-top:1px solid var(--tv-edge);justify-content:space-between;color:var(--accent);font-size:.94rem;font-weight:600}
+.tv-group{clear:both}
+.tv h2{justify-content:space-between;font:700 1.16rem/1.35 var(--font-body);letter-spacing:-.02em;margin:19px 4px 10px}
+.tv h2 small{margin:0}
+.tv-item{margin-bottom:7px;border-radius:20px}
+.tv .tv-row,.tv-folders summary,.tv-folders a{width:100%;border:0;background:none;padding:10px 13px 10px 10px;gap:13px;text-align:left;font:inherit;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.tv-row>span:nth-child(2){min-width:0;flex:1;display:grid;gap:3px}
+.tv-row small{margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tv-art{width:72px;height:62px;flex:none;border-radius:15px;display:grid;place-items:center;background:#e0edff;overflow:hidden}
+.tv-item:nth-child(even) .tv-art{background:#e1f6ed}
+.tv-item:nth-child(3n) .tv-art{background:#ffead6}
+.tv-art img{width:100%;height:62px;object-fit:contain}
+.tv-row>svg,.tv-folders svg{width:17px;flex:none;color:var(--color-muted);margin-left:auto}
+.tv details[open]>summary>svg{transform:rotate(90deg)}
+.tv-info{padding:14px 18px;line-height:1.45;overflow-wrap:anywhere}
+.tv-info p{margin:7px 0}
+.tv-docs{margin-top:20px}
+.tv-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tv-tiles a{position:relative;padding:12px 15px 16px;color:#172740;text-decoration:none;background:#d6f5e6;overflow-wrap:anywhere}
+.tv-tiles a:nth-child(2){background:#ddebff}
+.tv-tiles a:nth-child(3){background:#ffe9d1}
+.tv-tiles a:nth-child(4){background:#d4f1ff}
+.tv-tiles img{display:block;width:100%;height:clamp(82px,25vw,115px);object-fit:contain;margin:0 auto 6px}
+.tv-tiles svg{flex:none;width:17px;height:17px;transform:rotate(-45deg)}
+.tv-tiles b{display:flex;align-items:center;gap:4px;justify-content:space-between;font-size:clamp(.92rem,3.8vw,1.05rem)}
+.tv-tiles small{color:#314458}
+.tv-folders details{margin-bottom:10px}
+.tv-folders summary{padding:0 14px 0 0;min-height:79px;gap:10px}
+.tv-folders img{width:28%;height:80px;object-fit:cover}
+.tv-folders small{display:inline}
+.tv-folders summary span{margin-left:auto;color:var(--color-muted);font-size:.82rem;white-space:nowrap}
+.tv-folders svg{margin-left:0}
+.tv-folders a{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--tv-edge);padding:15px}
+.tv-folders a svg{transform:rotate(-45deg)}
+.tv-folders a small{display:block}
+@media(max-width:380px){
+.tv .browse-find .tv-map{font-size:.85rem;padding:0 10px}
+.tv .tv-main,.tv .tv-pass{padding:0 10px}
+.tv-times,.tv-actions{padding-inline:13px}
+.tv-times{font-size:1.7rem}
+.tv-row small,.tv-actions span,.tv .tv-main,.tv .tv-pass{font-size:.81rem}
+.tv-art{width:56px}
+.tv-folders summary{gap:7px}
+}
+.tv-hero{position:relative}
+.tv-head h1{margin:0 0 12px}
+.tv-credit{position:absolute;z-index:3;top:calc(clamp(165px,47vw,254px) - 32px);right:10px;border-radius:10px;padding:4px 9px;color:white;background:#111c;font-size:.72rem}
+.tv-head .browse-region{flex:none;width:46px;color:var(--accent)}
+.tv .tv-head .browse-region select{position:absolute;inset:0;opacity:0;width:100%;padding:0}
+.tv.has-backup .tv-head .browse-region{background:var(--accent);color:var(--on-accent)}
+.tv-head .browse-region:before{content:"";position:absolute;inset:14px 13px;background:linear-gradient(currentColor,currentColor) center top 2px/100% 2px,linear-gradient(currentColor,currentColor) center/70% 2px,linear-gradient(currentColor,currentColor) center bottom 2px/35% 2px;background-repeat:no-repeat;pointer-events:none}
+.tv-head .browse-region svg{display:none}
+.tv :is(button,summary,a,select):focus-visible{outline-offset:-3px}
+/* Extend the primary action over the illustration, keeping voucher, credits and route controls independent. */
+.tv-hero .tv-actions .tv-main:after{content:"";position:absolute;inset:0 0 auto;height:clamp(165px,47vw,254px);z-index:2}
+.tv-hero details{position:relative;z-index:3}
+.tv-hero .tv-actions:has(.tv-pass){display:grid;grid-template-columns:1fr auto auto}
+.tv-hero .tv-actions:has(.tv-pass) :is(button,a){padding-inline:11px}
+.tv-item:has(.tv-qr){display:flex;align-items:center;gap:2px;padding-right:9px}
+.tv-item:has(.tv-qr) .tv-row,.tv-item:has(.tv-qr) details{min-width:0;flex:1}
+.tv .tv-qr{display:flex;align-items:center;justify-content:center;gap:4px;flex:none;background:var(--tv-edge);color:var(--color-ink);font:650 .78rem var(--font-body);border:none;padding:0 9px;border-radius:18px;height:44px}
+.tv .tv-row b,.tv-res b{font-weight:650}
+.tv .tv-hero .tv-venue small{line-height:1.5}
+.tv-hero.tv-route .tv-actions{display:none}
+.tv-head .browse-region:has(:focus-visible){outline:2px solid var(--accent)}
+@media(max-width:405px){
+.tv-hero .tv-actions:has(.tv-pass){grid-template-columns:1fr 1fr;gap:10px}
+.tv-hero .tv-actions:has(.tv-pass)>span{grid-column:1/-1;justify-content:center}
+.tv-hero .tv-actions:has(.tv-pass) :is(button,a){padding-inline:6px}
+}
+
 /* Journal 旅日記 (v1.66.0) · journal.js. A paper travel diary in the app's own glass: serif titles, a red hanko seal,
  * day numbers set like a printed diary, photos with a soft paper rim. Colours come from the palette (--accent, --c2, --c3),
  * so every look in More → Colours carries over. Dark rules sit at the end. */
@@ -3491,6 +3615,13 @@ html[data-theme="dark"] { background: var(--n-page); }
 /* A whisper of colour across every other card */
 [data-theme="dark"] :is(.panel, .wa-card, .up, .more-grid a, .metrics, .widget, .more-box) { background-image: linear-gradient(155deg, color-mix(in srgb, var(--c1) 9%, transparent), transparent 46%, color-mix(in srgb, var(--c3) 5%, transparent)); }
 
+/* Travel passes keep the colour of the artwork and use a lighter label on charcoal. */
+[data-theme="dark"] .tv-actions span{color:var(--color-ink)}
+[data-theme="dark"] .tv-tiles a{background:color-mix(in srgb,var(--pl-card) 88%,#7fc8ff);color:var(--color-ink)}
+[data-theme="dark"] .tv-tiles a:nth-child(odd){background:color-mix(in srgb,var(--pl-card) 88%,#7fffc5)}
+[data-theme="dark"] .tv-tiles small{color:var(--color-ink)}
+[data-theme="dark"] .tv-art{background:#ffffff1a}
+
 /* Bold, in five places only. Everything else is 400 or 500, so what's bold stands out.
  * Apple's typography guide: no thin weights, and decorative fonts only at large sizes. */
 :root {
@@ -3544,7 +3675,7 @@ body { font-weight: var(--w-text); }
 </style>
   <script>(() => { const m = location.hash.match(/^#k=([A-Za-z0-9_-]{16,})$/); if (m) try { localStorage.setItem('japanOsKey', m[1]); } catch (e) {} })();
 window.__SNAPSHOT_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec?format=json"; window.__DESK_URL__ = "https://script.google.com/macros/s/AKfycbxlD8lyAPy_9iExRDfRcqks3CbXehOCRRHSyDJ8cE9BZ2JL_ih5L5JAnTJZwyeW51RrQQ/exec"; window.__OFFLINE_SW__ = './sw.js';</script>
-  <script>window.__APP_VERSION__ = "2.0.1"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-fujikyu.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane-sky.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "2.0.1", "date": "12 Dec", "items": [["improved", "Flights in Bookings follow dark mode instead of showing a bright white card."], ["improved", "The first-flight card on the Widgets home is cleaner, without the cramped Planning row and the line under it."], ["fixed", "Icons now line up with their text in links like Day plan and Checklist, and the map icon no longer drops onto its own line on iPhone."], ["fixed", "Easier-to-read labels on ticket passes and the Shared / Mine switch in Wallet."]]}, {"version": "2.0.0", "date": "12 Dec", "items": [["improved", "Browse Explore by photo, switch between See, Eat, Buy and Do, and tap a place for its guide and map."], ["improved", "Photo spots shows larger pictures with the best time to shoot and dates from your plan."], ["improved", "Checklist shows how much is left and lets you switch between open, done and all tasks."]]}, {"version": "1.75.0", "date": "12 Dec", "items": [["improved", "Tap the amount on the keypad, pick a category and save. Names are optional and you can see who owes what before saving."], ["improved", "Tap a transaction to correct it. Use See all to search by amount or filter by payer. Cancelling a removal keeps your edits."], ["improved", "Both amounts in Convert are larger. Budget and expense controls are easier to read in dark mode."], ["fixed", "The split preview and Mine now agree on who gets the extra cent."]]}, {"version": "1.74.1", "date": "12 Dec", "items": [["improved", "Every flight in Bookings shows each traveller's e-ticket under the flight, ready to copy. The return flight home has its own numbers."], ["improved", "The flight card puts the airline reference and both e-tickets in one panel, with your own ticket first."], ["fixed", "The \"used\" stamp no longer covers a ticket number, and the Trip.com order sits quietly at the end."]]}, {"version": "1.74.0", "date": "12 Dec", "items": [["improved", "Tomo greets you with an illustrated scene and suggests questions about the places on your day plan."], ["new", "Resume your last conversation from a new chat. Open All prompts for quick answers on your phone."], ["improved", "Switch between Shared and Mine in Wallet. See who owes whom and tap Settle up for the split."], ["improved", "Type yen or yuan to see Singapore dollars straight away. Refresh the rate without losing your amount."]]}, {"version": "1.73.1", "date": "12 Dec", "items": [["improved", "Find the airline reference and each passenger’s e-ticket on your flight card."]]}, {"version": "1.73.0", "date": "12 Dec", "items": [["new", "Browse tickets, hotels, sights and checklist items from Search, or swipe through illustrated trip days."], ["improved", "Search puts name matches first. Find your hotel by any night of the stay."], ["improved", "Open Metro from More. Tonight shows your hotel for the local date, and Stays lists every hotel when there’s no booking tonight."]]}, {"version": "1.72.0", "date": "12 Dec", "items": [["new", "Open your first flight and stay from the top of More. On the trip, shortcuts follow your next ticket and current hotel when available. Emergency opens the phone numbers before you call."], ["improved", "More fits all nine pages into a smaller grid and shows counts for unfinished tasks and unread Muse updates."], ["improved", "Display & data previews your colours and font, shows which switches are on and tells you when your trip data was last fetched."]]}, {"version": "1.71.5", "date": "12 Dec", "items": [["improved", "Postcard brings your flight, packing progress, bookings and Muse brief together with new illustrations and more room for longer headlines."], ["improved", "On travel days, the current stop and the next one are easier to tell apart."]]}, {"version": "1.71.4", "date": "12 Dec", "items": [["improved", "A new miniature jet flies toward your destination on the first flight card, with a lighter shadow so the airport code stays clear."]]}, {"version": "1.71.3", "date": "12 Dec", "items": [["improved", "Your first flight on Postcard now shows the aircraft, flight duration and terminals, with larger departure and arrival times."], ["improved", "Bookings and Muse brief use bolder, easier-to-read type with more space for longer headlines."]]}, {"version": "1.71.2", "date": "12 Dec", "items": [["improved", "Swipe through two new Hakone views on Postcard, from Mount Fuji over Lake Ashi to the lakeside torii. Both photos work offline once downloaded."]]}, {"version": "1.71.1", "date": "12 Dec", "items": [["improved", "Photo credits sit directly on the picture. Tap a credit to see the original."], ["fixed", "Home follows the trip dates on every phone. Postcard shows departure details before the trip, the next stop during travel and a summary afterward. Previews reset when you reopen the app or the day changes."]]}, {"version": "1.71.0", "date": "12 Dec", "items": [["improved", "Postcard opens with winter artwork. Swipe through trip photos, check your first flight and tick off tasks, or see your next stop and directions on travel days."], ["new", "Add an expense beside the dock on Postcard. Search is beside the weather, with Bookings and Muse side by side below your plan."], ["fixed", "Widgets keeps the date at the top and puts the city name back on the illustration."]]}, {"version": "1.70.1", "date": "12 Dec", "items": [["fixed", "The Weather tile on the Widgets home showed a big sun even when rain was forecast. Its picture now follows the forecast: sun, sun and cloud, cloud, rain, snow or fog."]]}, {"version": "1.70.0", "date": "12 Dec", "items": [["new", "The Widgets home is redesigned. The day and place sit on the city print, one card shows where you are now and where you go next with the car, bus, train or plane that takes you there, four tiles show the weather, tonight's hotel, spending and Muse's latest, and Later today lists the rest of the day. Before the trip it shows your first flight, checklist and budget."], ["new", "More → Display & data → Preview as: see the app as before the trip or on a trip day, to try screens out. It changes only your phone; choose Real date to go back."]]}, {"version": "1.69.0", "date": "12 Dec", "items": [["new", "In the Widgets home, a winter print of the place you're in now sits behind the top of the screen and fades into the page: Fuji and the pagoda at Kawaguchiko, Tokyo Tower before the trip, Super Nintendo World on the USJ day, and 18 more."], ["improved", "The Weather widget is now clear sky blue and the money widget soft green, so you can find them at a glance, in light and dark."]]}, {"version": "1.68.1", "date": "12 Dec", "items": [["fixed", "The Bus ticket tab on 28 Dec is now soft green, without the stray blue lines, so it stands out from the page."], ["improved", "If you miss the 12:10 bus, the ticket now shows a cheaper train route from Gotemba as well as the taxi."]]}, {"version": "1.68.0", "date": "12 Dec", "items": [["new", "The 28 Dec bus to Gotemba is booked: tap Bus ticket on the day to show the driver your QR, laid out like the bus company's own ticket, with seats, car and reservation number."], ["new", "The bus ticket shows the luggage rules and what to do if you miss the 12:10, and the bus card has its own white-and-green coach."], ["improved", "28 Dec now has the checked connection from Gotemba to the ryokan: 13:50 bus to Sengoku, then 14:31 to Kami-Tonosawa, arriving 14:53."]]}, {"version": "1.67.0", "date": "12 Dec", "items": [["fixed", "The 6 Jan Kobe map now runs on to Maiko Park and back to the hotel, and missing stops show on the Nara, Osaka and Kamakura maps."], ["improved", "Clearer step names: getting to a place now reads differently from visiting it, Shinjuku is marked optional, the USJ night show not confirmed, and the Shanghai airport pickup shows 23 Dec."], ["new", "Photo cards for Maiko Park, the Umeda Sky Building and Shitennoji, plus better photos of Tō-ji, the Namba Yasaka lion head, Miyashita Park and the bamboo grove."]]}, {"version": "1.66.5", "date": "12 Dec", "items": [["improved", "Screens, sheets and days open faster, especially the first time."]]}, {"version": "1.66.4", "date": "12 Dec", "items": [["new", "Slide the date strip to move between itinerary days: it glides, snaps each day to the middle, and the plan follows. Tap a day or swipe the plan sideways to change day too."]]}, {"version": "1.66.3", "date": "12 Dec", "items": [["improved", "Groundwork for sliding between itinerary days (not switched on yet)."]]}, {"version": "1.66.2", "date": "12 Dec", "items": [["fixed", "In dark mode, light blue buttons (Maps, Visit Japan Web, search filters, the selected date) now have dark text you can read."], ["fixed", "The selected traveller on the Shibuya Sky page and the \"Places\" buttons on the park tickets are easier to read."], ["improved", "Small links like \"All days\" and \"Full day plan\" are easier to tap, and the Photo spots city row no longer slides sideways."]]}, {"version": "1.66.1", "date": "12 Dec", "items": [["improved", "The hotel shuttle cards now show a white airport minivan, so they no longer look like the rental car."], ["fixed", "In dark mode, Tomo's send and stop buttons are easy to see again."]]}, {"version": "1.66.0", "date": "12 Dec", "items": [["new", "A Travel Journal, day by day. Each trip day has its own page with your memories, and Muse's morning briefs and alerts beside them. Show only what you want with All, Memories, Briefs or Alerts."], ["new", "Write a memory on your phone: title, what happened, the day, the time, the place and tags. Both phones see it, and you can edit it or remove it with Undo. Written with no signal, it is sent once you're back online."], ["new", "Every itinerary day has a Journal card with that day's memories and a button to add one."]]}, {"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
+  <script>window.__APP_VERSION__ = "2.1.0"; window.__ART__ = ["./assets/ticket-beijing.webp", "./assets/ticket-bus.webp", "./assets/ticket-car-rental.webp", "./assets/ticket-car-shuttle.webp", "./assets/ticket-fujikyu.webp", "./assets/ticket-hotel.webp", "./assets/ticket-lodge.webp", "./assets/ticket-plane-sky.webp", "./assets/ticket-plane.webp", "./assets/ticket-plane330.webp", "./assets/ticket-ryokan.webp", "./assets/ticket-stay-beijing.webp", "./assets/ticket-stay-hakone.webp", "./assets/ticket-stay-kawaguchiko.webp", "./assets/ticket-stay-kyoto.webp", "./assets/ticket-stay-osaka.webp", "./assets/ticket-stay-shanghai.webp", "./assets/ticket-stay-tokyo.webp", "./assets/ticket-tower.webp", "./assets/ticket-train.webp", "./assets/place-castle.webp", "./assets/place-chureito.webp", "./assets/place-coaster.webp", "./assets/place-enoden.webp", "./assets/place-kaminarimon.webp", "./assets/place-kinkakuji.webp", "./assets/place-matcha.webp", "./assets/place-palace.webp", "./assets/place-porttower.webp", "./assets/place-shibuya.webp", "./assets/place-takoyaki.webp", "./assets/place-todaiji.webp", "./assets/place-tokyotower.webp", "./assets/place-torii.webp", "./assets/place-yasaka.webp"]; window.__RELEASE_NOTES__ = [{"version": "2.1.0", "date": "13 Dec", "items": [["improved", "Bookings puts your next ticket, rental or hotel first. Switch to Today or Tomorrow to see just that day."], ["improved", "Transport brings today’s rides, maps and backup routes together."], ["improved", "Resources has illustrated shortcuts and searchable city folders."]]}, {"version": "2.0.1", "date": "12 Dec", "items": [["improved", "Flights in Bookings follow dark mode instead of showing a bright white card."], ["improved", "The first-flight card on the Widgets home is cleaner, without the cramped Planning row and the line under it."], ["fixed", "Icons now line up with their text in links like Day plan and Checklist, and the map icon no longer drops onto its own line on iPhone."], ["fixed", "Easier-to-read labels on ticket passes and the Shared / Mine switch in Wallet."]]}, {"version": "2.0.0", "date": "12 Dec", "items": [["improved", "Browse Explore by photo, switch between See, Eat, Buy and Do, and tap a place for its guide and map."], ["improved", "Photo spots shows larger pictures with the best time to shoot and dates from your plan."], ["improved", "Checklist shows how much is left and lets you switch between open, done and all tasks."]]}, {"version": "1.75.0", "date": "12 Dec", "items": [["improved", "Tap the amount on the keypad, pick a category and save. Names are optional and you can see who owes what before saving."], ["improved", "Tap a transaction to correct it. Use See all to search by amount or filter by payer. Cancelling a removal keeps your edits."], ["improved", "Both amounts in Convert are larger. Budget and expense controls are easier to read in dark mode."], ["fixed", "The split preview and Mine now agree on who gets the extra cent."]]}, {"version": "1.74.1", "date": "12 Dec", "items": [["improved", "Every flight in Bookings shows each traveller's e-ticket under the flight, ready to copy. The return flight home has its own numbers."], ["improved", "The flight card puts the airline reference and both e-tickets in one panel, with your own ticket first."], ["fixed", "The \"used\" stamp no longer covers a ticket number, and the Trip.com order sits quietly at the end."]]}, {"version": "1.74.0", "date": "12 Dec", "items": [["improved", "Tomo greets you with an illustrated scene and suggests questions about the places on your day plan."], ["new", "Resume your last conversation from a new chat. Open All prompts for quick answers on your phone."], ["improved", "Switch between Shared and Mine in Wallet. See who owes whom and tap Settle up for the split."], ["improved", "Type yen or yuan to see Singapore dollars straight away. Refresh the rate without losing your amount."]]}, {"version": "1.73.1", "date": "12 Dec", "items": [["improved", "Find the airline reference and each passenger’s e-ticket on your flight card."]]}, {"version": "1.73.0", "date": "12 Dec", "items": [["new", "Browse tickets, hotels, sights and checklist items from Search, or swipe through illustrated trip days."], ["improved", "Search puts name matches first. Find your hotel by any night of the stay."], ["improved", "Open Metro from More. Tonight shows your hotel for the local date, and Stays lists every hotel when there’s no booking tonight."]]}, {"version": "1.72.0", "date": "12 Dec", "items": [["new", "Open your first flight and stay from the top of More. On the trip, shortcuts follow your next ticket and current hotel when available. Emergency opens the phone numbers before you call."], ["improved", "More fits all nine pages into a smaller grid and shows counts for unfinished tasks and unread Muse updates."], ["improved", "Display & data previews your colours and font, shows which switches are on and tells you when your trip data was last fetched."]]}, {"version": "1.71.5", "date": "12 Dec", "items": [["improved", "Postcard brings your flight, packing progress, bookings and Muse brief together with new illustrations and more room for longer headlines."], ["improved", "On travel days, the current stop and the next one are easier to tell apart."]]}, {"version": "1.71.4", "date": "12 Dec", "items": [["improved", "A new miniature jet flies toward your destination on the first flight card, with a lighter shadow so the airport code stays clear."]]}, {"version": "1.71.3", "date": "12 Dec", "items": [["improved", "Your first flight on Postcard now shows the aircraft, flight duration and terminals, with larger departure and arrival times."], ["improved", "Bookings and Muse brief use bolder, easier-to-read type with more space for longer headlines."]]}, {"version": "1.71.2", "date": "12 Dec", "items": [["improved", "Swipe through two new Hakone views on Postcard, from Mount Fuji over Lake Ashi to the lakeside torii. Both photos work offline once downloaded."]]}, {"version": "1.71.1", "date": "12 Dec", "items": [["improved", "Photo credits sit directly on the picture. Tap a credit to see the original."], ["fixed", "Home follows the trip dates on every phone. Postcard shows departure details before the trip, the next stop during travel and a summary afterward. Previews reset when you reopen the app or the day changes."]]}, {"version": "1.71.0", "date": "12 Dec", "items": [["improved", "Postcard opens with winter artwork. Swipe through trip photos, check your first flight and tick off tasks, or see your next stop and directions on travel days."], ["new", "Add an expense beside the dock on Postcard. Search is beside the weather, with Bookings and Muse side by side below your plan."], ["fixed", "Widgets keeps the date at the top and puts the city name back on the illustration."]]}, {"version": "1.70.1", "date": "12 Dec", "items": [["fixed", "The Weather tile on the Widgets home showed a big sun even when rain was forecast. Its picture now follows the forecast: sun, sun and cloud, cloud, rain, snow or fog."]]}, {"version": "1.70.0", "date": "12 Dec", "items": [["new", "The Widgets home is redesigned. The day and place sit on the city print, one card shows where you are now and where you go next with the car, bus, train or plane that takes you there, four tiles show the weather, tonight's hotel, spending and Muse's latest, and Later today lists the rest of the day. Before the trip it shows your first flight, checklist and budget."], ["new", "More → Display & data → Preview as: see the app as before the trip or on a trip day, to try screens out. It changes only your phone; choose Real date to go back."]]}, {"version": "1.69.0", "date": "12 Dec", "items": [["new", "In the Widgets home, a winter print of the place you're in now sits behind the top of the screen and fades into the page: Fuji and the pagoda at Kawaguchiko, Tokyo Tower before the trip, Super Nintendo World on the USJ day, and 18 more."], ["improved", "The Weather widget is now clear sky blue and the money widget soft green, so you can find them at a glance, in light and dark."]]}, {"version": "1.68.1", "date": "12 Dec", "items": [["fixed", "The Bus ticket tab on 28 Dec is now soft green, without the stray blue lines, so it stands out from the page."], ["improved", "If you miss the 12:10 bus, the ticket now shows a cheaper train route from Gotemba as well as the taxi."]]}, {"version": "1.68.0", "date": "12 Dec", "items": [["new", "The 28 Dec bus to Gotemba is booked: tap Bus ticket on the day to show the driver your QR, laid out like the bus company's own ticket, with seats, car and reservation number."], ["new", "The bus ticket shows the luggage rules and what to do if you miss the 12:10, and the bus card has its own white-and-green coach."], ["improved", "28 Dec now has the checked connection from Gotemba to the ryokan: 13:50 bus to Sengoku, then 14:31 to Kami-Tonosawa, arriving 14:53."]]}, {"version": "1.67.0", "date": "12 Dec", "items": [["fixed", "The 6 Jan Kobe map now runs on to Maiko Park and back to the hotel, and missing stops show on the Nara, Osaka and Kamakura maps."], ["improved", "Clearer step names: getting to a place now reads differently from visiting it, Shinjuku is marked optional, the USJ night show not confirmed, and the Shanghai airport pickup shows 23 Dec."], ["new", "Photo cards for Maiko Park, the Umeda Sky Building and Shitennoji, plus better photos of Tō-ji, the Namba Yasaka lion head, Miyashita Park and the bamboo grove."]]}, {"version": "1.66.5", "date": "12 Dec", "items": [["improved", "Screens, sheets and days open faster, especially the first time."]]}, {"version": "1.66.4", "date": "12 Dec", "items": [["new", "Slide the date strip to move between itinerary days: it glides, snaps each day to the middle, and the plan follows. Tap a day or swipe the plan sideways to change day too."]]}, {"version": "1.66.3", "date": "12 Dec", "items": [["improved", "Groundwork for sliding between itinerary days (not switched on yet)."]]}, {"version": "1.66.2", "date": "12 Dec", "items": [["fixed", "In dark mode, light blue buttons (Maps, Visit Japan Web, search filters, the selected date) now have dark text you can read."], ["fixed", "The selected traveller on the Shibuya Sky page and the \"Places\" buttons on the park tickets are easier to read."], ["improved", "Small links like \"All days\" and \"Full day plan\" are easier to tap, and the Photo spots city row no longer slides sideways."]]}, {"version": "1.66.1", "date": "12 Dec", "items": [["improved", "The hotel shuttle cards now show a white airport minivan, so they no longer look like the rental car."], ["fixed", "In dark mode, Tomo's send and stop buttons are easy to see again."]]}, {"version": "1.66.0", "date": "12 Dec", "items": [["new", "A Travel Journal, day by day. Each trip day has its own page with your memories, and Muse's morning briefs and alerts beside them. Show only what you want with All, Memories, Briefs or Alerts."], ["new", "Write a memory on your phone: title, what happened, the day, the time, the place and tags. Both phones see it, and you can edit it or remove it with Undo. Written with no signal, it is sent once you're back online."], ["new", "Every itinerary day has a Journal card with that day's memories and a button to add one."]]}, {"version": "1.65.8", "date": "12 Dec", "items": [["improved", "Better photos on 22 place cards, including Shibuya Sky's rooftop at sunset, the torii above Kawaguchi Asama Shrine, the Enoden by the sea, Takeshita-dori, Fushimi Inari and Osaka Castle."], ["improved", "Place photos open at once and work offline, because they are now stored in the app instead of downloaded each time."], ["fixed", "\"Back to day\" in Bookings is easy to read in light and dark, with space above the card below it."]]}, {"version": "1.65.7", "date": "12 Dec", "items": [["improved", "See the real scene at Ueno Park, Zōjō-ji, Tokyo Tower, the Kamakura seaside crossing and Komachi-dori."], ["fixed", "The close button on photo cards is easy to see in light and dark."], ["fixed", "The December Tokyo timeline distinguishes transport, visits and check-in without repeating the same labels."]]}, {"version": "1.65.6", "date": "12 Dec", "items": [["fixed", "Destination cards that used to open without a photo now show a credited reference image."], ["improved", "Food photos are displayed without cropping off the dish."]]}, {"version": "1.65.5", "date": "12 Dec", "items": [["new", "Shibuya Sky tickets are in the app, made like the park tickets: both QR codes, the original tickets to open or print, and how you get in at the gate."], ["new", "The Shibuya Sky stop on your day has a tab straight to the tickets, and Bookings has a card for them."]]}, {"version": "1.65.4", "date": "11 Dec", "items": [["fixed", "Tap an itinerary stop to see its matching photo, tips and details. Use the route arrow for directions."]]}, {"version": "1.65.3", "date": "11 Dec", "items": [["fixed", "The rental car card on 27 and 28 Dec showed as an empty dark box on iPhone. It shows the car and times again, and tapping it opens the booking."], ["improved", "28 Dec now has the petrol stop before the return and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.2", "date": "11 Dec", "items": [["fixed", "The rental car booking is easy to find. Tap the car card on 27 or 28 Dec to see the confirmation number (with a copy button), pick-up and return times, what to bring, the full-tank return, how to cancel, and buttons to walk there or call."], ["improved", "Bookings are listed in trip order, so new bookings sit on their own day instead of at the end."]]}, {"version": "1.65.1", "date": "11 Dec", "items": [["improved", "The Kawaguchiko rental car is booked. Its cards on 27 and 28 Dec show \"Booked\" with the confirmation number, and Bookings has the car with what to bring, the return time, fuel and how to cancel."], ["improved", "27 and 28 Dec now include breakfast before the car pick-up, the petrol station for the full-tank return, and an early lunch by the station before the 12:10 bus."]]}, {"version": "1.65.0", "date": "11 Dec", "items": [["new", "Kansai pass places. Tap Places on the Kansai pass (or Where to use it on its full-screen ticket) to see 16 places the pass covers near our plan, from 30 Dec to 6 Jan, each with what you get and a map. Tap a date to open that day."]]}, {"version": "1.64.1", "date": "11 Dec", "items": [["fixed", "Back on the park tickets and lounge pages now returns to where you opened them, such as the 4 Jan plan, instead of always going to Bookings."], ["improved", "USJ day stops are named after the part of the park: USJ main gate, Wizarding World of Harry Potter, Super Nintendo World and Universal CityWalk Osaka, each with its own map and directions."]]}, {"version": "1.64.0", "date": "11 Dec", "items": [["new", "Park tickets for USJ day. Bookings and the 4 Jan plan open a wallet with your Studio Pass, the 12:00 Super Nintendo World entry, the food voucher and the Kansai pass, each with its QR code. Switch between Uei and Edmund with one tap."], ["new", "Tap Original to see the real ticket as it was issued, open the PDF, or share it to print. The tickets are saved on your phone the first time you open them, so they work without internet in the park."], ["improved", "The 4 Jan plan now has the booked 12:00 Nintendo World slot and a reminder to print the Studio Passes, because the gate takes paper tickets only."]]}, {"version": "1.63.0", "date": "11 Dec", "items": [["improved", "Each hotel card now shows its city's landmark beside the building, so you can tell at a glance where you are sleeping: Tokyo Tower, Mount Fuji at Kawaguchiko, the lake torii in Hakone, the Yasaka pagoda in Kyoto, Osaka Castle, the Forbidden City hall in Beijing and the Oriental Pearl Tower in Shanghai."]]}, {"version": "1.62.0", "date": "10 Dec", "items": [["new", "The Narita to hotel timetable on arrival day now has the Airport Bus to Tokyo Station too, with the JR hop to the hotel. Each option shows the total fare for both of you and when you'd reach the hotel."], ["improved", "Filter the timetable to All, Access Express, Skyliner or Bus."]]}, {"version": "1.61.0", "date": "10 Dec", "items": [["new", "Every hotel card now has its own 3D building, modelled on the real place: the slim white tower in Tokyo, the small white house at Kawaguchiko, the old wooden ryokan by the river in Hakone, the grey and charcoal block in Kyoto, the tall tower with the glass pyramid in Osaka, the gabled airport hotel in Shanghai and the grey brick shopfront in Beijing."]]}, {"version": "1.60.1", "date": "10 Dec", "items": [["improved", "The hotel page you open from the itinerary also lists the nearest stations, each with Google Maps walking directions."]]}, {"version": "1.60.0", "date": "10 Dec", "items": [["new", "Every hotel card shows the nearest train or metro station, or bus stop, with the walking time. Tap one for Google Maps walking directions from the hotel."]]}, {"version": "1.59.1", "date": "10 Dec", "items": [["fixed", "The day's route map shows the real map again, not a blank box."]]}, {"version": "1.59.0", "date": "10 Dec", "items": [["new", "Each day in the itinerary has its own route map: that day's stops, numbered in order, with the distance. Tap a stop to find it, or Maps for the whole day's route."], ["improved", "The postcard stays on Home during the trip and shows the city you're in that day, with new photos for every city."], ["improved", "The Home shortcuts during the trip (Today, Bookings, Weather, Expense) now fit in one row."]]}, {"version": "1.58.0", "date": "10 Dec", "items": [["new", "On arrival day in Tokyo, the airport train is a card. Tap it for every train from Narita to the hotel, direct Access Express or faster Skyliner, and when each gets you there."], ["new", "Pick your train once you have your bags. The card shows your pick, with how to ride it, fares and the official timetables."]]}, {"version": "1.57.0", "date": "10 Dec", "items": [["new", "Every day shows its sunrise and sunset under the place name. Tap it for blue hour, golden hour and twilight, morning and evening."], ["new", "Sunrise and sunset sit in the day's timeline at their times, so early starts and photo stops line up with the light."], ["new", "Weather shows sunrise and sunset in the next hours, and a Sun & twilight card for each day you're in that city."]]}, {"version": "1.56.0", "date": "9 Dec", "items": [["improved", "The app answers taps faster: screens redraw about a third quicker, and cards and buttons dip the moment you touch them."], ["improved", "The 3D trains, planes, buses and hotels are ready before you open a day, so they no longer pop in late."], ["improved", "Saving an expense closes the form at once. The wallet shows it as Saving until the shared sheet has it."], ["improved", "Opening the app uses less data: it downloads a new version only when there is one."]]}, {"version": "1.55.1", "date": "9 Dec", "items": [["improved", "Each task has a tick circle. Tap it to mark the task done, tap again to undo. Changes show at once, with Undo after Done or Delete."], ["improved", "Tap a task to rename it or delete it in a simpler sheet."]]}, {"version": "1.55.0", "date": "9 Dec", "items": [["new", "Checklist is editable. Tap Add to make a task, or tap a task to rename it, mark it done or delete it; both phones see the change."], ["improved", "Tasks you mark done or delete drop out of the checklist reminders, Tomo and the sheet's Home tab."]]}, {"version": "1.54.1", "date": "9 Dec", "items": [["fixed", "\"Leave now\" and \"Tomorrow\" reminders now follow the plan the day actually runs on when a backup plan is active, so the times match the itinerary you see."], ["fixed", "If saving or undoing a change with Tomo is cut off halfway, tapping again now finishes it instead of saying the plan changed."], ["fixed", "A Tax-free tick changed in the sheet is no longer overwritten by an older edit from a phone."], ["improved", "Tomo keeps flights, hotels and tickets booked before the trip out of the wallet; Add expense stays open now so you can try it."]]}, {"version": "1.54.0", "date": "9 Dec", "items": [["new", "Photo spots in More: the must-take shot in every city, 38 spots in all, from Chureito Pagoda and Fuji over the Lawson to the Glico sign and the Forbidden City corner tower."], ["new", "Each spot shows where to stand, how to pose with the landmark, when to go and the local rules, with a map, Google Maps and links to see how creators shoot it."], ["new", "Spots on your plan show the day you'll be there."]]}, {"version": "1.53.0", "date": "9 Dec", "items": [["improved", "The car ride cards have a new car: a classic 80s Japanese hatchback in white over black, with see-through windows and real-looking wheels."], ["improved", "Car cards have their own colours, teal for the hotel shuttle and cobalt for the rental car, so they no longer look like the plane cards, and their text is easier to read."]]}, {"version": "1.52.1", "date": "9 Dec", "items": [["improved", "New cars on the car ride cards: a white car for the Shanghai hotel shuttle, and a red car on a sky-blue card for the Kawaguchiko rental car. The itinerary PDF uses the same cars."]]}, {"version": "1.52.0", "date": "9 Dec", "items": [["new", "Car rides get their own ride card with a 3D car: the free Shanghai hotel shuttle on 22 and 23 Dec, and the rental car pickup and return at Kawaguchiko."], ["new", "Tap the shuttle for the hotel's whole timetable with your two rides marked, and a ready-made WeChat message in Chinese with your flights and times. Copy it, open WeChat, send it by 21 Dec."], ["improved", "22 Dec ends with the 00:00 hotel shuttle from Pudong, and 23 Dec starts with the 06:35 shuttle back for your 09:40 flight."]]}, {"version": "1.51.1", "date": "9 Dec", "items": [["fixed", "Tapping a \"ready\" notice now opens the new version and its notes straight away, instead of the old one for up to 10 minutes."], ["new", "A pencil button next to the camera in Tomo starts a change to the plan or an expense (same as /edit)."], ["improved", "Plan change cards read better: times no longer break over two lines, a saved change says so with a tick, and \"See the day\" opens it."], ["fixed", "In dark mode your own messages to Tomo are easy to read, and they show what you typed (/edit …)."]]}, {"version": "1.51.0", "date": "9 Dec", "items": [["new", "Ask Tomo to change more of the plan: where the day is, your hotel line, the stops on the day's map and the planned train or bus legs. You still tap Confirm, and Undo puts it back."], ["new", "Tomo can switch a day to one of its backup plans (\"rain on the 27th, use the backup\"), or back to the main plan."], ["new", "Type /edit and what to change, and Tomo knows you want the trip sheet changed. On a day with Plan A and Plan B it can change either plan on its own."], ["improved", "Tomo goes beyond the trip sheet: it mixes the plan with web search and its own travel knowledge for food, sights, tips and better options."]]}, {"version": "1.50.1", "date": "8 Dec", "items": [["improved", "The 29 Dec train card says to tap your Suica at the gate; the QR-Ticket stays one tap away as a backup."]]}, {"version": "1.50.0", "date": "8 Dec", "items": [["new", "What's new: every version's changes, marked New, Improved or Fixed. Tap \"What's new\" in More; a green dot means you haven't read the latest yet."], ["new", "After an update, a short note at the bottom says which version you're on and opens What's new."], ["improved", "Tapping an update notice now opens the app on What's new."]]}, {"version": "1.49.0", "date": "8 Dec", "items": [["new", "A QR-Ticket tab on the 29 Dec Shinkansen. One tap shows your ticket full screen, with your travel partner's one tap away."], ["improved", "The 29 Dec train is now the evening Hikari, and Contingencies lists every other direct train that day in case you need to change."]]}, {"version": "1.48.0", "date": "8 Dec", "items": [["new", "Car days at Kawaguchiko. On 27 and 28 Dec the arrows between stops open Google Maps driving routes."], ["new", "Four new places with Japanese names and addresses, including Kawaguchi Asama Shrine and the car rental office."]]}, {"version": "1.47.0", "date": "7 Dec", "items": [["improved", "Weather lists the cities in trip order and opens on the city you're in."], ["new", "The next 24 hours with the chance of rain, and a 7-day forecast that marks your days in each city."]]}, {"version": "1.46.1", "date": "7 Dec", "items": [["improved", "Notification titles no longer say the app name twice."]]}, {"version": "1.46.0", "date": "7 Dec", "items": [["new", "A notice tells you when an update is ready. Tap it and the app opens already updated."], ["improved", "Get latest also installs a new version straight away."]]}, {"version": "1.45.2", "date": "7 Dec", "items": [["fixed", "Picking a colour theme works again."], ["fixed", "The lounge pass tab opens the full lounge page, not just the QR code."]]}, {"version": "1.45.1", "date": "7 Dec", "items": [["improved", "Train and flight routes no longer split a station name across lines."]]}, {"version": "1.45.0", "date": "7 Dec", "items": [["new", "A lounge pass tab on the departure flight. One tap shows the QR code full screen."], ["new", "Ride cards show the flight or train number, times, journey time and seats, in four looks (Colours → Ride cards)."]]}, {"version": "1.44.0", "date": "7 Dec", "items": [["new", "Metro maps for Tokyo, Kyoto, Osaka, Kobe, Shanghai and Beijing, with your day's stations marked."]]}];</script>
   <script type="module">
 // ---- icons.js
 // Line icons: Lucide (lucide-static 1.85.0, ISC licence), the icon set shadcn/ui uses. 24×24, drawn at 1.75 stroke.
@@ -8711,7 +8842,373 @@ function taxCardFor(view, date, esc) {
   return mentions(day) || claims.some(claim => claim.date === date) ? taxCard({ ...base, kind: "shop" }) : "";
 }
 
+// ---- travel.js
+// The same events drive the featured pass and the day-by-day list. The feed stays untouched.
+
+
+
+
+
+
+
+
+function travelCredit(kind) {
+  const [, , source, credit] = STOP_PHOTOS[kind === "sky" ? "Shibuya Sky" : "USJ main gate"];
+  return `<a class="tv-credit" href="${esc(source)}" target="_blank" rel="noopener noreferrer">${esc(credit)}</a>`;
+}
+
+const travelClock = (text) =>
+  String(text ?? "")
+    .match(/\b(?:[01]?\d|2[0-3]):[0-5]\d\b/)?.[0]
+    .padStart(5, "0");
+const travelMins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const travelPicture = (art, cls = "") => `<img class="${cls}" src="./assets/${art}" alt="" decoding="async">`;
+const travelStamp = {
+  plane: ["plane", "航空券", "Flight details"],
+  bus: ["bus", "高速バス", "Open ticket"],
+  train: ["train", "新幹線", "Rail ticket"],
+  stay: ["bed", "宿泊券", "Hotel details"],
+  car: ["pin", "レンタカー", "Rental details"],
+  sky: ["ticket", "展望台", "Entry tickets"],
+  park: ["ticket", "入場券", "Park tickets"],
+  route: ["map", "経路", "Route details"],
+  other: ["ticket", "予約", "Details"],
+};
+const travelCity = (text) => {
+  const name = String(text).toLowerCase();
+  return (
+    ["kawaguchiko", "shanghai", "singapore", "hakone", "kyoto", "osaka", "beijing", "kobe", "nara", "kamakura", "tokyo"].find(
+      (c) => name.includes(c),
+    ) || "tokyo"
+  );
+};
+function bookingEvents(data) {
+  const events = [];
+  const legs = journeysOf(data).flatMap((j) => j.legs);
+  for (const row of data.bookings) {
+    const { date, title, type, id } = row;
+    const ticket = ticketOf(row);
+    const item = {
+      row,
+      date,
+      title,
+      type,
+      kind: "other",
+      art: "reference-more-folder.webp",
+      sub: row.detail,
+      label: type || "Booking",
+    };
+    if (ticket) {
+      const { kind, dep, arr, from, to, cells } = ticket;
+      const name = String(row.detail)
+        .split(" · ")[0]
+        .replace(/^Shinkansen /i, "");
+      Object.assign(item, {
+        kind,
+        time: dep,
+        end: arr,
+        ticket,
+        left: from.name,
+        right: to.name,
+        label: name,
+        sub: `${name} · ${dep} – ${arr}`,
+        title: from.name + " → " + to.name,
+        art: ticket.art.replace("art-", "ticket-") + ".webp",
+        action: `data-sheet-ticket="${esc(id)}"`,
+      });
+      if (kind === "plane") {
+        item.art = "ticket-plane-sky.webp";
+        item.leg = legs.find((leg) => leg.row === row);
+        item.lounge = loungeFor(data, date, [String(cells[0][2]).toUpperCase()]);
+        item.label = [String(row.notes || "").match(/^Air China/i)?.[0], cells[0][2]].filter(Boolean).join(" · ");
+      }
+      if (kind === "bus") item.pass = busPassFor(data, date, name.match(/\b[A-Z]{1,3}\d{1,4}\b/)?.[0]);
+      if (kind === "train") item.pass = trainPassFor(data, date, name.match(/(?:Hikari|Nozomi|Kodama)\s*\d+/i)?.[0]);
+    } else if (type === "Stay") {
+      const info = stayInfo(row);
+      if (info.out)
+        Object.assign(item, {
+          kind: "stay",
+          out: info.out,
+          label: info.city || "Hotel stay",
+          art: (info.art || "art-hotel").replace("art-", "ticket-") + ".webp",
+          sub: info.out
+            ? `${niceDate(date)} – ${niceDate(info.out)} · ${info.nights} night${info.nights === "1" ? "" : "s"}`
+            : row.detail,
+          action: `data-sheet-stay="${esc(id)}"`,
+        });
+    } else if (/^car$/i.test(type)) {
+      const [start, finish] = String(row.detail).split("→"),
+        end = travelClock(finish);
+      const ret = data.days.find(
+        (d) => d.date >= date && tripDayInRange(finish?.trim().replace(/\s+\d\d?:\d\d.*/, ""), d.date, data.days),
+      )?.date;
+      const time = travelClock(start);
+      Object.assign(item, {
+        kind: "car",
+        label: title.replace(/^Rental car · /i, "").split(" ")[0] + " · Rental",
+        time,
+        end,
+        left: "Pick up · " + niceDate(date),
+        right: ret ? "Return · " + niceDate(ret) : "Return",
+        title: title.replace(/^Rental car · /i, ""),
+        sub: time ? "Pick-up · " + time : row.detail,
+        art: "ticket-car-rental.webp",
+        action: `data-sheet-car="${esc(id)}"`,
+      });
+      if (ret && end)
+        events.push({
+          ...item,
+          date: ret,
+          time: end,
+          end: "",
+          returning: true,
+          title: "Return rental car",
+          sub: item.title + " · " + end,
+        });
+    } else if (/universal studios|\bUSJ\b/i.test(title) && parksOf(data).length) {
+      Object.assign(item, { kind: "park", href: "#park", art: "place-coaster.webp", label: "Park tickets" });
+    }
+    events.push(item);
+  }
+  const parkDate = usjDay(data);
+  if (parksOf(data).length && parkDate && !events.some((e) => e.kind === "park"))
+    events.push({
+      date: parkDate,
+      title: "Universal Studios Japan",
+      kind: "park",
+      href: "#park",
+      art: "place-coaster.webp",
+      label: "Park tickets",
+      type: "Ticket",
+    });
+  for (const sky of skiesOf(data))
+    events.push({
+      date: sky.date,
+      title: sky.title,
+      sub: sky.hours,
+      time: travelClock(sky.hours),
+      kind: "sky",
+      label: sky.title,
+      href: "#sky",
+      art: "reference-shibuya-sky.webp",
+      type: "Ticket",
+    });
+  return events;
+}
+
+function transportEvents(view, bookings) {
+  const { data, contextDay, date } = view;
+  const rides = bookings.filter((e) => ["train", "bus", "car", "plane"].includes(e.kind));
+  const events = [];
+  for (const route of data.transport) {
+    const dates = data.days.filter((day) => tripDayInRange(route.date, day.date, data.days)).map((day) => day.date);
+    const day = dates.includes(contextDay?.date || date) ? contextDay?.date || date : dates[0];
+    const body = route.title + " " + route.detail;
+    const match = rides.find(
+      (e) =>
+        e.ticket &&
+        e.kind !== "plane" &&
+        e.date === day &&
+        ((e.ticket.cells[0][2] && body.toLowerCase().includes(e.ticket.cells[0][2].toLowerCase())) ||
+          (body.includes(e.time) && body.includes(e.end) && body.includes(e.right.split(" ")[0]))),
+    );
+    if (match) rides.splice(rides.indexOf(match), 1);
+    const mode = /\bbus\b/i.test(body) ? "bus" : "train";
+    // Only a leading departure or an explicit time pair is a schedule. Notes can also contain deadlines.
+    const time = travelClock(String(route.detail).match(/^(?:Weekday )?\d\d?:\d\d|\b\d\d?:\d\d(?=\s*→\s*\d\d?:\d\d)/i)?.[0]);
+    events.push({
+      ...(match || {
+        kind: "route",
+        title: route.title,
+        label: "Transport",
+        time,
+        sub: [route.date, route.duration !== "—" && route.duration].filter(Boolean).join(" · "),
+        art: /Shimoyoshida/i.test(route.title)
+          ? "place-chureito.webp"
+          : mode === "bus"
+            ? "ticket-bus.webp"
+            : "reference-more-compass.webp",
+      }),
+      row: route,
+      route,
+      date: day,
+      type: route.fallback ? "backup" : "",
+      backup: /^backup\b/i.test(route.title),
+      range: dates.length > 1,
+    });
+  }
+  return [...events, ...rides.map((e) => ({ ...e, type: "" }))];
+}
+
+// Only scheduled times take part in countdowns. Never turn a hotel date into an invented check-in time.
+function travelList(view, transport = false) {
+  const { date, time, contextDay } = view;
+  const bookings = bookingEvents(view.data);
+  const events = transport ? transportEvents(view, bookings) : bookings;
+  const day = contextDay?.date || date;
+  const items = events.filter((e) => !contextDay || e.date === day || (e.out && e.date <= day && day < e.out));
+  for (const e of items) {
+    e.current = Boolean(e.out && e.date <= day && day < e.out);
+    e.when = e.current ? day : e.date;
+    const now = travelMins(time);
+    e.delta = e.time ? travelMins(e.time) - now : null;
+    let over = e.ticket ? e.end < time : e.time && e.delta < 0;
+    if (e.kind === "sky") over = e.delta !== null && e.delta < -60;
+    if (e.leg && view.here) {
+      // Both times printed on a flight are local to their airports.
+      const utc = Date.parse(date + "T" + time + ":00Z") - (view.here.zone === "JST" ? 9 : 8) * 3600000;
+      e.delta = (e.leg.departs - utc) / 60000;
+      over = e.leg.arrives < utc;
+    }
+    e.past = Boolean(e.when < day || (day === date && e.when === day && over));
+    // Specific legs precede multi-day passes. Airport access comes before the departing plane.
+    e.sort = e.backup
+      ? "99:99"
+      : e.range
+        ? "98:00"
+        : e.time || (e.kind === "stay" ? "97:00" : e.route && /→.*(?:airport|PEK)/i.test(e.title) ? "00:00" : "24:00");
+  }
+  items.sort(
+    (a, b) =>
+      Number(!!a.past) - Number(!!b.past) ||
+      (String(a.when).localeCompare(String(b.when)) || a.sort.localeCompare(b.sort)) * (a.past ? -1 : 1),
+  );
+  const hero = items.find((e) => !e.past && e.when && !e.backup) || (contextDay ? items[0] : null);
+  return { items, hero };
+}
+
+function travelAction(e, label, glyph, cls = "") {
+  const content = icon(glyph) + esc(label);
+  if (e.href) return `<a class="${cls}" href="${e.href}">${content}</a>`;
+  return `<button class="${cls}" type="button" ${e.action}>${content}</button>`;
+}
+function travelScene(e) {
+  const [glyph, jp] = travelStamp[e.kind];
+  const city =
+    e.kind === "car"
+      ? "saiko"
+      : e.kind === "bus" && /kawaguchiko/i.test(e.right)
+        ? "fujiyoshida"
+        : travelCity(
+            e.kind === "plane"
+              ? e.left
+              : e.route && !e.ticket
+                ? e.title + " " + e.route.detail
+                : e.right || e.label + " " + e.title,
+          );
+  const photo = e.kind === "sky" || e.kind === "park";
+  const bg = photo ? (e.kind === "sky" ? e.art : "reference-usj-main-gate.webp") : "city/" + city + ".svg";
+  return `<div class="tv-scene">${travelPicture(bg, "tv-bg")}
+    <b>${icon(glyph)}${esc(e.label)}</b><span lang="ja">${jp}</span>
+    ${!photo && e.kind !== "route" ? travelPicture(e.art, "tv-model") : ""}
+    ${e.kind === "plane" ? `<div><strong>${esc(e.ticket.from.jp)}</strong><strong>${esc(e.ticket.to.jp)}</strong></div>` : ""}</div>`;
+}
+
+function travelDetails(e, view) {
+  const r = e.row;
+  if (!r) return "";
+  const day =
+    e.date && view.data.days.some((d) => d.date === e.date)
+      ? `<a class="text-link" href="#itinerary/${e.date}">Day plan</a>`
+      : "";
+  return `<strong>${esc(r.title)}</strong><p>${esc(r.detail || "")}</p>
+    ${r.notes ? `<p>${esc(r.notes)}</p>` : ""}
+    ${[
+      ["Date", r.date],
+      ["Duration", r.duration],
+      ["Estimated fare", r.fare],
+      ["Reservation", r.reservation],
+      ["Status", r.status],
+    ]
+      .filter(([, v]) => v && v !== "—")
+      .map(([k, v]) => `<p><b>${k}</b> · ${esc(v)}</p>`)
+      .join("")}
+    ${r.fallback ? `<p><b>Backup route</b> · ${esc(r.fallback)}</p>` : ""}
+    <div class="record-actions">${external(r.url, e.route ? "Operator status" : "Open document")}${r.address ? external(mapUrl(r.address), "Directions") : ""}${day}</div>`;
+}
+function travelHero(e, view) {
+  const [glyph, , action] = travelStamp[e.kind];
+  const today = e.when === view.date,
+    delta = today ? e.delta : null;
+  const note =
+    delta === null
+      ? today
+        ? e.current
+          ? "Tonight"
+          : "Today"
+        : niceDate(e.when)
+      : delta < 0
+        ? e.ticket
+          ? "Departed"
+          : "Today"
+        : !delta
+          ? "Now"
+          : `In ${delta >= 60 ? Math.floor(delta / 60) + " h " : ""}${delta % 60 ? (delta % 60) + " min" : ""}`;
+  const actions = e.action || e.href ? travelAction(e, e.pass && e.kind === "bus" ? "Details" : action, glyph, "tv-main") : "";
+  const info = (!e.action && !e.href) || e.route;
+  const pass = e.lounge
+    ? travelAction({ href: "#lounge/" + encodeURIComponent(e.lounge.id) }, "Lounge", "qr", "tv-pass")
+    : e.pass
+      ? travelAction(
+          { action: `data-${e.kind}-pass="${esc(e.pass.id)}"` },
+          e.kind === "train" ? "QR backup" : "Bus ticket",
+          "qr",
+          "tv-pass",
+        )
+      : "";
+  const credit = e.kind === "sky" || e.kind === "park" ? travelCredit(e.kind) : "";
+  return `<article tabindex="-1" class="tv-hero tv-${e.kind}">${credit}${travelScene(e)}
+    ${
+      e.time && e.end
+        ? `<div class="tv-times"><div>${esc(e.time)}<small>${esc(e.left)}</small></div><span>${icon(e.kind === "car" ? "clock" : "east")}</span><div>${esc(e.end)}<small>${esc(e.right)}</small></div></div>`
+        : `<div class="tv-venue">${esc(e.title)}<small>${esc(e.sub || niceDate(e.when))}</small></div>`
+    }
+    <div class="tv-tear"></div><div class="tv-actions"><span>${icon(delta === null ? "calendar" : "clock")}${esc(note)}</span>${pass}${actions}</div>
+    ${info ? `<details><summary>${e.route?.fallback ? "Route details & backup" : "View details"}${icon("chevron")}</summary><div class="tv-info">${travelDetails(e, view)}</div></details>` : ""}</article>`;
+}
+
+function travelTimeline(view, transport = false) {
+  const { items, hero } = travelList(view, transport);
+  let last = "",
+    html = "";
+  for (const e of items) {
+    const date = e.when,
+      diff = offset(date, view.date);
+    const group = e.past
+      ? "Earlier"
+      : !date
+        ? "Other"
+        : diff === 0
+          ? "Today"
+          : diff === 1
+            ? "Tomorrow"
+            : niceDate(date, { weekday: "long" });
+    const key = e.past ? "past" : date || "other";
+    if (key !== last) {
+      html += `${last ? "</section>" : ""}<section class="tv-group"><h2>${esc(group)}<small>${e.past ? "" : esc(niceDate(date))}</small></h2>`;
+      last = key;
+    }
+    const r = e.row,
+      id = e.returning ? "" : r?.id;
+    const attrs = `data-relative="${diff === 0 ? "@today" : diff === 1 ? "@next" : ""}" data-collection-record="${esc(e.type || "")}" ${id ? `data-item="${esc(id)}" tabindex="-1"` : ""}`;
+    const sub = [e.past && niceDate(date), e.current && date === view.date && "Tonight", e.sub].filter(Boolean).join(" · ");
+    const quick = e.pass ? travelAction({ action: `data-${e.kind}-pass="${esc(e.pass.id)}"` }, "QR", "qr", "tv-qr") : "";
+    const inside = `<span class="tv-art">${travelPicture(e.art)}</span><span><b>${esc(e.title)}</b><small>${esc(sub)}</small></span>${icon("next")}`;
+    const open = view.target && view.target === id;
+    const row =
+      e.route || (!e.href && !e.action)
+        ? `<details${open ? " open" : ""}><summary class="tv-row">${inside}</summary><div class="tv-info">${e.action ? travelAction(e, "Ticket", "ticket", "tv-main") : ""}${travelDetails(e, view)}</div></details>`
+        : e.href
+          ? `<a class="tv-row" href="${e.href}">${inside}</a>`
+          : `<button class="tv-row" type="button" ${e.action}>${inside}</button>`;
+    html += `<div ${attrs} class="tv-item${e === hero ? " tv-featured" : ""}">${row}${quick}<span hidden> ${esc([r?.title, r?.detail, r?.notes, r?.address, e.time, e.end, niceDate(date)].join(" "))}</span></div>`;
+  }
+  return (hero ? travelHero(hero, view) : "") + html + (last ? "</section>" : "");
+}
+
 // ---- views.js
+
 
 
 
@@ -8761,8 +9258,6 @@ const section = (title, content, action = "") =>
   `<section class="panel"><header class="panel-head"><h2>${title}</h2>${action}</header>${content}</section>`;
 const options = (choices, current) => choices.map(([value, text]) =>
   `<option value="${esc(value)}"${value === current ? " selected" : ""}>${esc(text)}</option>`).join("");
-const select = (name, label, choices, current) =>
-  `<label class="field">${label}<select name="${name}">${options(choices, current)}</select></label>`;
 // "Drive to Oishi Park (16 min). Route: https://www.google.com/maps/dir/…" → the words, and the link on its own.
 const MAPS_LINK = /\s*(?:Route[\w ]*:\s*)?(https:\/\/(?:www\.google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\S*?)[.,;)]?(?=\s|$)/i;
 const splitRoute = text => { const found = String(text ?? "").match(MAPS_LINK); return found ? [String(text).replace(found[0], "").trim(), found[1]] : [String(text ?? ""), ""]; };
@@ -9418,15 +9913,6 @@ function record(row, add = "", type = "", kind) {
     ${row.notes ? `<details><summary>Notes</summary><p>${esc(row.notes)}</p></details>` : ""}${add}</div></article>`;
 }
 
-function collectionTools(label, placeholder, choices = [], selection = "", context = "", query = "") {
-  return `<div class="collection-tools">
-    ${context ? `<div class="collection-context">${context}</div>` : ""}
-    <label class="field"><span>${label}</span><input type="search" data-collection-query placeholder="${placeholder}" value="${esc(query)}"></label>
-    ${choices.length ? select("record-kind", "Show", choices, selection) : ""}
-    <p class="collection-count" role="status" data-collection-count></p>
-  </div>`;
-}
-
 const emptyCollection = text => `<p class="empty" data-collection-empty hidden>${text}</p>`;
 const clearDay = (route, date) => `<span>Showing ${niceDate(date)}</span>${link(route, "See all dates")}`;
 
@@ -9445,41 +9931,34 @@ function skyEntry(data, date = "") {
   return `<a class="usj-entry is-sky" href="#sky"><i class="usj-entry-g" aria-hidden="true">${icon("qr")}</i>
     <span><b>${esc(first.title)}</b><small>${first.date ? esc(niceDate(first.date, { weekday: "short", day: "numeric", month: "short" })) : ""}${esc(time)} · ${first.guests.length} people · passports at the gate</small></span>${icon("next")}</a>`;
 }
+function travelFilter(choices, filters, name) {
+  return `<span class="browse-region"><select name="record-kind" aria-label="${name}">${options(choices,filters?.kind)}</select>${icon("chevron")}</span>`;
+}
+
 function bookings(view) {
-  const { data, contextDay, filters } = view;
-  const kinds = [...new Set(data.bookings.map(row => row.type).filter(Boolean))];
-  // In trip order, whatever order the rows were added to the sheet (sort is stable, so a day keeps its sheet order).
-  const records = (contextDay ? dayBookings(data.bookings, contextDay) : [...data.bookings]).sort((a, b) => String(a.date ?? "").localeCompare(String(b.date ?? "")));
-  const choices = [["", "All types"], ...kinds.map(kind => [kind, kind === "Stay" ? "Stays" : kind === "Flight" ? "Flights" : kind])];
-  return heading("Bookings", "Flights, stays and tickets", contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") +
-    (!filters?.kind || filters.kind === "Flight" ? journeysSection(data, contextDay?.date) : "") + parkEntry(data, contextDay?.date) + skyEntry(data, contextDay?.date) + section("Reservations",
-    collectionTools("Find a booking", "Flight number, city or hotel", choices, filters?.kind, contextDay ? clearDay("bookings", contextDay.date) : "", filters?.query) +
-    records.map(row => {
-      const options = { view, collection: true, extra: !contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : "" };
-      return (ticketOf(row) ? ticketCard(ticketOf(row), options) : stayCard(row, options)) || record(row, `<div class="record-actions">
-      ${row.address ? external(mapUrl(row.address), "Get directions", "pin") : ""}
-      ${external(row.url, "Open document", "ticket")}
-      ${!contextDay && data.days.some(day => day.date === row.date) ? link(dayPath(row.date), "Day plan") : ""}</div>`,
-      [row.type, niceDate(row.date)].filter(Boolean).join(" · "), row.type);
-    }).join("") +
-    emptyCollection(contextDay ? "No bookings match for this day." : "No bookings match your filters."));
+  const { data,contextDay,filters } = view;
+  const kinds = [...new Set([...data.bookings.map(row=>row.type).filter(Boolean),"Ticket"])];
+  const choices = [["","All types"],...(!contextDay && view.phase==="live"?[["@today","Today"],["@next","Tomorrow"]]:[]),...kinds.map(k=>[k,({Stay:"Stays",Flight:"Flights",Ticket:"Tickets",Car:"Rentals"})[k] || k])];
+  const list = contextDay ? dayBookings(data.bookings,contextDay) : data.bookings;
+  const hotels = list.filter(r=>r.type==="Stay").sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(row=>
+    stayCard(row,{view,extra:link(dayPath(row.date),"Day plan")})).join("");
+  return heading("Bookings","") + `<div class="tv">
+    ${contextDay?clearDay("bookings",contextDay.date)+link(dayPath(contextDay.date),"Back to day"):""}
+    ${browseFind(filters?.query,"Find a booking",travelFilter(choices,filters,"Booking type"))}
+    ${travelTimeline(view)}${emptyCollection("No bookings match.")}
+    <div class="tv-docs">${journeysSection(data,contextDay?.date)}
+      ${parkEntry(data,contextDay?.date)}${skyEntry(data,contextDay?.date)}
+      ${hotels?`<div class="tv-hotels"><h2>Hotel cards</h2>${hotels}</div>`:""}</div></div>`;
 }
 
 function transport(view) {
-  const { data, contextDay, filters } = view;
-  const records = contextDay ? data.transport.filter(row => tripDayInRange(row.date, contextDay.date, data.days)) : data.transport;
-  const mapDay = contextDay ?? data.days.find(day => day.date === view.date);
-  const metroCity = metroCityFor(data, mapDay) || data.days.map(day => metroCityFor(data, day)).find(Boolean);
-  const actions = (contextDay ? navButton(dayPath(contextDay.date), "Back to day", "calendar") : "") + metroButton(metroCity, contextDay && metroCityFor(data, contextDay) ? contextDay.date : "", "Maps");
-  return heading("Transport", "Routes, fares and backup options", actions ? `<div class="heading-actions">${actions}</div>` : "") + section("Route notes",
-    collectionTools("Find a route", "Destination, station or train", [["", "All routes"], ["backup", "With a backup"]],
-      filters?.kind, contextDay ? clearDay("transport", contextDay.date) : "", filters?.query) +
-    records.map(row => record(row,
-      `<dl class="route-facts">${[["Duration", row.duration], ["Estimated fare", row.fare], ["Reservation", row.reservation]].filter(([, value]) => value && value !== "—")
-        .map(([label, value]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>
-      ${row.fallback ? `<details><summary>Backup route</summary><p>${esc(row.fallback)}</p></details>` : ""}
-      ${external(row.url, "Operator status", "link")}`, row.date, row.fallback ? "backup" : "")).join("") +
-    emptyCollection(contextDay ? "No route notes match for this day." : "No routes match your filters."));
+  const { data,contextDay,filters } = view;
+  const mapDay = contextDay ?? data.days.find(day=>day.date===view.date);
+  const city = metroCityFor(data,mapDay) || data.days.map(day=>metroCityFor(data,day)).find(Boolean);
+  return `<div class="tv"><div class="route-heading tv-head"><h1>Transport</h1>
+    ${browseFind(filters?.query,"Station or route",travelFilter([["","All routes"],["backup","With a backup"]],filters,"Routes")+metroButton(city,contextDay && metroCityFor(data,contextDay)?contextDay.date:"","Metro map","tv-map"))}</div>
+    ${contextDay?clearDay("transport",contextDay.date)+link(dayPath(contextDay.date),"Back to day"):""}
+    ${travelTimeline(view,true)}${emptyCollection("No routes match.")}</div>`;
 }
 
 // Muse may name a category its own way, so the icon goes by what the word means.
@@ -9906,9 +10385,47 @@ function tasks(view) {
 }
 
 
-function resources({ data }) {
-  return heading("Resources", "Travel apps and shared documents") + section("Links", data.resources.length ?
-    data.resources.map(row => record(row, external(row.url, "Open resource"))).join("") : empty("No resources have been linked."));
+function resources({data,filters,target}) {
+  const quick = [
+    [/^maps$|google maps/i,"Google Maps","Directions","reference-more-compass"],
+    [/smart-?ex/i,"SmartEX","Shinkansen tickets","ticket-train"],
+    [/^vjw$|visit japan web/i,"Visit Japan Web","Arrival forms","reference-packing"],
+    [/^jma$|Japan Meteorological Agency/i,"Japan weather","JMA warnings","reference-more-weather"]
+  ];
+  const cities = [
+    ["Osaka","大阪",/osaka|hanshin|namba/i],["Kobe","神戸",/kobe|harborland|steakland|meriken/i],
+    ["Beijing","北京",/beijing|tiananmen|palace museum|mutianyu|\bpek\b/i],
+    ["Tokyo","東京",/tokyo|shibuya|narita/i],["Kyoto","京都",/kyoto/i],["Hakone","箱根",/hakone/i],
+    ["Kawaguchiko","河口湖",/fuji|kawaguchiko/i],["Shanghai","上海",/shanghai/i],["Other","",/.*/]
+  ];
+  const groups = new Map(), tiles = new Map();
+  for (const row of data.resources) {
+    const hit = quick.find(([pattern])=>pattern.test(row.id)||pattern.test(row.title));
+    if (hit && !tiles.has(hit) && /^https:\/\//i.test(row.url)) { tiles.set(hit,row); continue; }
+    const [city] = cities.find(([, ,re])=>re.test(row.title+" "+row.id)) || cities.at(-1);
+    if (!groups.has(city)) groups.set(city,[]);
+    groups.get(city).push(row);
+  }
+  const choices = [["","All links"],...(tiles.size?[["quick","Essentials"]]:[]),...cities.filter(([name])=>groups.has(name)).map(([name])=>[name,name])];
+  const entry = (row,kind,body) => {
+    const url = /^https:\/\//i.test(row.url) ? `href="${esc(row.url)}" target="_blank" rel="noopener noreferrer"` : "";
+    return `<a ${url} data-item="${esc(row.id)}" data-collection-record="${kind}">${body}<span hidden> ${esc([row.title,row.detail,row.notes,kind].join(" "))}</span>${url && kind!=="quick"?icon("east"):""}</a>`;
+  };
+  const cards = quick.map(key=>{
+    const row = tiles.get(key);
+    return row?entry(row,"quick",`<img src="./assets/${key[3]}.webp" alt=""><b>${key[1]}${icon("east")}</b><small>${key[2]}</small>`):"";
+  }).join("");
+  return heading("Resources","")+`<div class="tv tv-res">
+    ${browseFind(filters?.query,"Search links",travelFilter(choices,filters,"Destination"))}
+    <div class="tv-tiles">${cards}</div>
+    <div class="tv-folders"><h2>By destination</h2>${cities.map(([name,jp])=>{
+      const rows = groups.get(name);
+      if (!rows) return "";
+      return `<details${rows.some(r=>r.id===target)?" open":""}><summary>
+        <img src="./assets/${jp?"city/"+name.toLowerCase()+".svg":"reference-more-folder.webp"}" alt=""><b>${name} <small>${jp}</small></b>
+        <span>${rows.length} link${rows.length===1?"":"s"}</span>${icon("next")}</summary>
+        ${rows.map(r=>entry(r,name,`<div><b>${esc(r.title)}</b><small>${esc(r.detail)}</small>${r.notes?`<small>${esc(r.notes)}</small>`:""}</div>`)).join("")}</details>`;
+    }).join("")}</div>${emptyCollection("No matching links.")}</div>`;
 }
 
 const expenseCategories = finance => [...new Set(["Dining", "Transport", "Shopping", "Accommodation", "Activities", "Other",
@@ -10566,7 +11083,7 @@ function routeTarget() {
 function selectTarget() {
   const { route, key, context } = routeParts();
   const id = routeTarget();
-  if (["bookings", "transport"].includes(route) && (context || key)) {
+  if (["bookings", "transport", "resources"].includes(route) && (context || key || previousRoute !== route)) {
     filtersByRoute[route] = {};
   }
   if (!id) return;
@@ -10591,8 +11108,11 @@ function selectTarget() {
 
 function focusTarget(id) {
   if (!id) return;
-  const target = Array.from(main.querySelectorAll("[data-item]")).find(item => item.dataset.item === id);
+  const item = Array.from(main.querySelectorAll("[data-item]")).find(item => item.dataset.item === id);
+  const target = item?.classList.contains("tv-featured") ? main.querySelector(".tv-hero") : item;
   if (target) {
+    if (target.classList.contains("tv-hero")) target.querySelector("details")?.setAttribute("open","");
+    target.closest(".tv-folders details")?.setAttribute("open","");
     target.scrollIntoView({ block: "center" });
     target.focus({ preventScroll: true });
   }
@@ -11085,8 +11605,8 @@ async function refresh(force) {
     else if (lockedOut) shouldRender = true;
   } finally {
     loading = false;
-    // Don't redraw Tomo under someone who is typing: it would close the keyboard.
-    if (shouldRender && !document.activeElement?.matches?.(".desk :is(input, textarea)")) render(true);
+    // Keep the keyboard open while typing in Tomo or searching the travel lists.
+    if (shouldRender && (!data || !document.activeElement?.matches?.(".desk :is(input, textarea), .tv :is(input,select)"))) render(true);
     else renderSync();
     if (refreshAgain) { refreshAgain = false; void refresh(true); }
   }
@@ -11148,7 +11668,24 @@ function filterCollection() {
   filtersByRoute[route] = { kind, query: field.value };
   for (const row of rows) {
     const text = normalise(row.textContent);
-    row.hidden = (kind && row.dataset.collectionRecord !== kind) || !words.every(word => text.includes(word));
+    const matchesKind = kind.startsWith("@") ? row.dataset.relative === kind : row.dataset.collectionRecord === kind;
+    row.hidden = (kind && !matchesKind) || !words.every(word => text.includes(word));
+  }
+  const travel = field.closest(".tv");
+  if (travel) {
+    const filtering = Boolean(words.length || kind);
+    travel.classList.toggle("is-filtered",filtering);
+    travel.classList.toggle("has-backup",kind==="backup");
+
+    for (const group of travel.querySelectorAll(".tv-group")) {
+      group.hidden = !group.querySelector(filtering ? ".tv-item:not([hidden])" : ".tv-item:not(.tv-featured):not([hidden])");
+    }
+    for (const folder of travel.querySelectorAll(".tv-folders details")) {
+      const n = folder.querySelectorAll("a:not([hidden])").length;
+      folder.hidden = !n;
+      if (filtering) folder.open = Boolean(n);
+      folder.querySelector("summary span").textContent = n + (n===1?" link":" links");
+    }
   }
   const visible = rows.filter(row => !row.hidden).length;
   main.querySelector("[data-collection-count]").textContent = `${visible} ${visible === 1 ? "result" : "results"}`;
@@ -12500,16 +13037,23 @@ addEventListener("japan-os-refresh", () => refresh(true));
 window.addEventListener("online", () => { void sendOutbox(); refresh(); });
 window.addEventListener("offline", renderSync);
 setInterval(() => { if (document.visibilityState === "visible") refresh(); }, refreshMs);
-// Let an open or sleeping Home cross midnight even with no connection.
-function checkHomeDate() {
+// Refresh local dates and the featured ride after sleep, including when offline.
+function checkTravelClock() {
+  if (data && ["transport", "bookings"].includes(previousRoute)) {
+    const view = viewState();
+    if (view.date !== overviewDate || (view.time !== overviewTime && view.phase === "live")) {
+      if (!document.hidden && !main.querySelector("details[open], input:focus, select:focus") && !document.querySelector("dialog[open]")) render(true);
+    }
+    return;
+  }
   if (!data || previousRoute !== "overview") return;
   const today = whereNow(data.trip, plannedDays(data)).date;
   if (today !== (phaseSelect.value === "auto" ? overviewDate : previewDate)) render(true);
 }
-setInterval(() => { if (data && !loading) { checkHomeDate(); renderSync(); setColours(); } }, 30_000);
+setInterval(() => { if (data && !loading) { checkTravelClock(); renderSync(); setColours(); } }, 30_000);
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") openedSeen = null;
-  else checkHomeDate();
+  else checkTravelClock();
   if (document.visibilityState === "visible" && (!loadedAt || Date.now() - loadedAt >= refreshMs)) refresh();
 });
 if (demo && "serviceWorker" in navigator) navigator.serviceWorker.register("./offline.js", { updateViaCache: "none" }).catch(() => {});
