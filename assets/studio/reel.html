@@ -823,7 +823,8 @@ function readPassport(){
  const data=safeRead('souvenir-passport'),list=key=>city.filter(k=>Array.isArray(data[key])&&data[key].includes(k.id));
  visited=list('visited');cards=list('postcards');seals=list('stamps');places=city.filter(k=>visited.includes(k)||cards.includes(k)||seals.includes(k));
  const charms=safeRead('souvenir-studio').collectibles;
- charmCount=['fuji','enoden','lantern'].filter(id=>Array.isArray(charms)&&charms.includes(id)).length;
+ const saved = new Set(Array.isArray(charms) ? charms.map(item => typeof item === 'string' ? item : item?.id) : []);
+ charmCount=['fuji','enoden','lantern','tower','onsen','matcha','deer','takoyaki','port'].filter(id=>saved.has(id)).length;
  $('summary').textContent=[visited.length+' visited',plural(cards.length,'postcard'),plural(seals.length,'stamp'),plural(charmCount,'charm')].join(' · ');
  $('visitedNumber').textContent=visited.length;
  $('cardsNumber').textContent=cards.length;

@@ -25,12 +25,48 @@ dialog{width:min(450px,calc(100% - 24px));max-height:calc(100% - 30px);overflow:
 dialog::backdrop{background:#27251c8c}dialog h2{margin:0;font:normal 28px Georgia,serif}dialog p{margin:7px 0 13px;color:#6a5844;font-size:13px}dialog .opt{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-size:13px}.opt input{width:17px;height:17px;accent-color:#15443e}
 dialog .exportBtns{display:grid;gap:7px}#closeExport{position:absolute;right:10px;top:8px;font-size:20px;min-height:40px;min-width:40px}#notice{margin-bottom:0;min-height:1.4em;font-size:12px}
 @media(max-width:520px){header{align-items:start;flex-wrap:wrap;gap:7px}.headTools{margin-left:auto;align-self:end}.headTools .tool{min-height:40px;padding:0 10px}.headTools svg{width:14px;height:14px}h1{font-size:27px}h1 #cityLocal{font-size:11px}.picker label{font-size:12px}}
+
+#inspect{display:none}
+.studio-immersive body{background:radial-gradient(ellipse at 46% 38%,#fff9ec 4%,#f9f2e3 64%,#eee2ca);min-height:100dvh}
+.studio-immersive main{max-width:none;min-height:100dvh;display:grid;grid-template-rows:auto auto minmax(248px,1fr) auto auto;grid-template-columns:minmax(0,1fr);padding:0 0 12px}
+.studio-immersive header,.studio-immersive .picker{width:min(100%,1060px);margin:0 auto;padding:12px 16px 4px}
+.studio-immersive .picker{padding-top:6px}
+.studio-immersive .label,.studio-immersive .note,.studio-immersive .note+small{display:none}
+.studio-immersive figure{border-radius:0;background:none;box-shadow:none;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+.studio-immersive canvas{height:100%;min-height:0;position:absolute;inset:0;grid-row:1;touch-action:none}
+.studio-immersive figcaption{grid-row:2;position:relative;justify-content:center;align-self:end;padding:0 8px;pointer-events:none}
+.studio-immersive #inspect{display:inline-flex;background:#fffaf1b8;pointer-events:auto}
+.studio-immersive .controls{padding:0 10px}
+.studio-immersive #heroCaption{padding:0 12px}
+@media(max-width:420px){
+ .studio-immersive header,.studio-immersive .picker{padding-inline:10px}
+ .studio-immersive .headTools .tool{font-size:12px;padding:0 8px}
+ .studio-immersive figcaption{gap:5px;font-size:11px}
+ .studio-immersive figcaption>svg{display:none}
+}
+@media(max-height:500px) and (min-width:540px){
+ .studio-immersive main{position:relative;height:100dvh;min-height:252px;grid-template-columns:minmax(0,1fr) 188px;grid-template-rows:auto auto auto minmax(0,1fr);padding:3px 8px 3px 0;gap:4px}
+ .studio-immersive figure{display:contents}
+ .studio-immersive canvas{grid-column:1;grid-row:1/5}
+ .studio-immersive figcaption{grid-column:2;grid-row:4;align-self:start;font-size:11px;gap:4px;padding:0}
+ .studio-immersive figcaption svg{display:none}
+ .studio-immersive header,.studio-immersive .picker,.studio-immersive .controls{grid-column:2;padding:0;margin:0;align-content:start;justify-content:center;gap:3px}
+ .studio-immersive header{flex-wrap:wrap}
+ .studio-immersive h1{font-size:23px}
+ .studio-immersive .headTools{margin:0}
+ .studio-immersive :is(.tool,.headTools .tool){font-size:12px;padding:0 6px;min-height:39px}
+ .studio-immersive :is(.picker label,.picker #tally,#heroCaption){display:none}
+ .studio-immersive #citySelect{min-height:37px;width:100%;max-width:none}
+ .studio-immersive .controls .tool{flex-grow:1}
+ .studio-immersive .controls #fold{width:100%}
+ .studio-immersive .controls svg{display:none}
+}
 </style>
 <main>
 <header><div><div class="label" id="cardLabel">Pop-up postcard · 03</div><h1><span id="cityName">Kamakura</span> <span id="cityLocal" lang="ja">鎌倉</span></h1></div><div class="headTools"><button class="tool keep" id="keep" aria-pressed="false">Keep postcard</button>
 <button class="tool" id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Export</button></div></header><div class="picker"><label for="citySelect">Destination</label><select id="citySelect"></select><span id="tally"></span></div>
 <figure><canvas id="art" tabindex="0" role="img" aria-label="Three-dimensional paper model of the Enoden train at a seaside crossing. Drag horizontally or use the left and right keys to turn it. Space folds the card.">An illustrated Kamakura pop-up postcard with a train by the sea.</canvas>
-<figcaption id="hint"><svg viewBox="0 0 24 24"><path d="m5 7-4 5 4 5m14-10 4 5-4 5M1 12h22"/></svg>Drag to turn the postcard</figcaption>
+<figcaption id="hint"><svg viewBox="0 0 24 24"><path d="m5 7-4 5 4 5m14-10 4 5-4 5M1 12h22"/></svg><span id="gesture">Drag to turn · Tap for full screen</span><button class="tool" id="inspect" aria-pressed="false">Look closer</button></figcaption>
 </figure>
 <small id="heroCaption"></small>
 <div class="controls">
@@ -61,13 +97,18 @@ function disk(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,PI*2);c.fill()}
 function writing(t,x,y,font,color,align='left',width=800){c.fillStyle=color;c.textAlign=align;c.font=font;c.fillText(t,x,y,width)}
 function grad(h,...colors){let g=c.createLinearGradient(0,0,0,h);colors.forEach((x,i)=>g.addColorStop(i/(colors.length-1),x));return g}
 function tex(w,h,draw,scale=2){let cv=document.createElement('canvas');cv.width=w*scale;cv.height=h*scale;c=cv.getContext('2d');c.scale(scale,scale);c.lineJoin='round';c.lineCap='round';draw();return {cv,w,h}}
-function grain(w,h,amt=1){c.save();c.globalCompositeOperation='source-atop';for(let i=0;i<w*h*.12*amt;i++){let x=rand()*w,y=rand()*h;box(x,y,rand()*1.5+.15,.3+rand(),rand()>.5?'#642c101b':'#fffde841')}c.restore()}
+function grain(w,h,amt=1){c.save();c.globalCompositeOperation='source-atop';for(let i=0;i<w*h*.12*amt;i++){let x=rand()*w,y=rand()*h;const sw=rand()*1.5+.15,sh=.3+rand();c.fillStyle=rand()>.5?'#642c101b':'#fffde841';c.fillRect(x,y,sw,sh)}c.restore()}
 function outline(d,j){path(d,ivory,ivory,j||6)}
 function gull(x,y,s){c.save();c.translate(x,y);c.scale(s,s);path('M-13 -3Q-5 -4 0 2Q5 -5 14 -5',null,navy,2.3);c.restore()}
 function cloud(x,y,w){c.save();c.translate(x,y);c.scale(w/120,w/120);path('M0 0Q2 -4 24 -5Q27 -16 43 -13Q48 -30 70 -21Q81 -16 82 -10Q96 -13 102 -5L120 0Z','#fff3d7dc');box(13,5,66,2,'#fff3d7af',1);c.restore()}
 function rosette(x,y,r,f){for(let i=0;i<5;i++)disk(x+r*.52*sin(2*PI*i/5),y+r*.52*cos(2*PI*i/5),r*.42,f);disk(x,y,r*.25,gold)}
 function stamp(x,y,r){c.save();c.translate(x,y);c.rotate(-.21);c.globalAlpha=.84;for(let R of [r,r-4,r*.67]){c.beginPath();c.arc(0,0,R,0,2*PI);c.strokeStyle=red;c.lineWidth=R===r?2.3:1.1;c.stroke()}writing('鎌倉',0,5,'bold 19px serif',red,'center');writing('ENODEN',0,-12,'bold 8px Arial',red,'center');writing('湘南',0,19,'bold 11px serif',red,'center');for(let i=0;i<3;i++)path('M-114 '+(i*7-4)+'q23 -10 43 0t39 0',null,red,1.5);c.restore()}
-const back=tex(800,448,()=>{
+// Deep links to the ten other cities need none of Kamakura’s large textures.
+let back,coast,island,town,train,nose,deck,signal,shrubs,cover,kamakuraCoverSeed;
+function buildKamakura(){
+ if(back)return;
+ seed=4881;
+ back=tex(800,448,()=>{
 box(0,0,800,448,ivory,5);box(15,15,770,418,grad(405,'#72b4cd','#b5d3d3','#f5d6aa','#f9b579','#f5a270'),3);
 disk(557,173,84,'#fff1cd');disk(557,173,79,'#ef724e');
 for(let i=0;i<24;i++){let yy=190+i*3,rx=Math.sqrt(max(0,79*79-(yy-173)**2));box(557-rx,yy,rx*2,.35+i*.06,'#f7d6a3')}
@@ -77,13 +118,13 @@ writing('相模湾',53,62,'bold 17px serif',navy);writing('S A G A M I    B A Y'
 for(let x=40;x<770;x+=12)line(x,10,x+3,10,'#bdaf8e',1);
 grain(800,448);
 });
-const coast=tex(760,329,()=>{
+coast=tex(760,329,()=>{
 let f='M3 329L3 212Q66 204 124 167L182 124L226 74L252 39L277 38L329 104L375 144L424 176L485 209L575 217L758 230L758 329Z';outline(f,8);path(f,'#688ba4');path('M256 48L181 169L152 184L195 167L208 164L214 121L231 124L253 79L236 173L285 67L270 131L322 169L298 102L340 144L271 48Z','#436983');path('M181 125L226 74L252 39L277 38L329 104L367 139L311 111L320 142L278 93L286 118L270 102L245 146L252 100L224 136L226 103L207 127L211 113Z','#fff1d7');path('M247 48L222 87L254 61L246 89L266 67L268 86L273 60L302 98L294 78L271 44Z','#d5e1e0');
 path('M2 181L52 156L77 170L121 151L163 197L224 183L269 191L325 178L388 193L454 181L506 204L557 182L625 214L701 207L758 183V329H2Z','#457784');path('M2 213L76 198L158 213L227 202L291 220L363 197L399 205L437 191L516 215L574 213L653 189L683 204L758 202V329H2Z','#315f70');
 box(2,226,756,103,'#57a4af');for(let i=0;i<120;i++){let y=226+rand()*99;box(4+rand()*720,y,rand()*30+3,rand()*1.7+.25,'#f6edd4a8',1)}for(let i=0;i<80;i++)box(533+(rand()-.5)*130,229+rand()*88,3+rand()*28,1.9,'#fff0b4b0');
 grain(760,329)
 });
-const island=tex(752,200,()=>{
+island=tex(752,200,()=>{
 const d='M4 200V156L420 151Q440 138 463 140L478 135L520 134L579 132L596 120L604 114L609 114L619 104L633 100L645 90L682 85L693 90L700 89L710 98L725 103L749 100V200Z';outline(d);path(d,'#30696c');
 for(let i=0;i<55;i++){let x=601+rand()*142;disk(x,111+(x>625?-12:0)+rand()*14,rand()*10+1,rand()<.4?'#2a5c57':'#538272')}
 for(let i=0;i<15;i++){let x=599+rand()*137,y=121+rand()*22;box(x,y,5+rand()*13,5,'#edddbb');box(x,y,11,1.5,navy)}
@@ -94,7 +135,7 @@ for(let [x,y,w]of[[99,145,.58],[442,157,.96],[509,147,.54],[173,167,.95]]){c.sav
 grain(752,200)
 });
 function bush(x,y,s){for(let i=0;i<28;i++){let a=rand()*PI,d=s*Math.sqrt(rand());disk(x+d*cos(a),y-d*sin(a),s*.29,['#275d4b','#367854','#769149','#7f9e5c','#235744'][i%5])}}
-const town=tex(744,219,()=>{
+town=tex(744,219,()=>{
 for(let [x,y,w,h] of [[15,117,67,75],[90,146,72,62],[623,140,94,66],[692,119,41,85]]){box(x,y,w,h,'#f9dfbd');box(x+w*.68,y,w*.32,h,'#d59364');path('M'+(x-7)+' '+y+'l'+w*.37+' -26h'+w*.61+'l'+w*.23+' 26Z',navy);box(x+5,y+9,w*.54,20,'#526a6e');for(let j=1;j<4;j++)line(x+6+w*j*.12,y+9,x+6+w*j*.12,y+29,ivory,2)}
 for(let x of [35,81,113,644,690,715])bush(x,198,23+rand()*23);
 for(let i=0;i<13;i++){box(i*58+18,172,4,47,ivory);box(i*58+21,172,2,47,'#af936e')}box(2,175,740,5,ivory);box(2,186,740,4,'#f2ddb3');box(2,197,740,19,'#a59c87');
@@ -102,7 +143,7 @@ for(let x of [75,681]){box(x-4,17,9,202,'#505855');box(x-4,17,3,202,'#938879');b
 for(let i=0;i<3;i++)path('M1 '+(21+i*13)+'L75 '+(27+i*11)+'Q352 '+(65+i*14)+' 681 '+(27+i*11)+'L741 '+(25+i*11),null,navy,1.7);
 grain(744,219,.5)
 });
-const train=tex(360,151,()=>{
+train=tex(360,151,()=>{
 let border='M5 129V52Q4 26 27 25H322Q350 25 354 51V128Z';outline(border,5);path(border,green);
 for(let x of [46,287]){box(x-31,121,68,15,navy,3);for(let k of [-16,19]){disk(x+k,137,11,navy);disk(x+k,137,6,'#697472');disk(x+k,137,2,'#ded7b8')}}
 box(95,129,147,13,'#3d4c4c',2);for(let i=0;i<15;i++)box(123+i*5,131,2,9,'#827b65');
@@ -112,8 +153,8 @@ for(let x of [15,44,74,104,134,164,194,224,254,284,314]){let door=x===44||x===25
 box(x,53,25,door?31:33,navy,3);box(x+2,55,21,27,grad(86,'#64787c','#548391','#164154'),2);path('M'+(x+2)+' 57h18l-18 20Z','#f6f8db50');if(door)line(x+12,49,x+12,118,'#182f33',2);else box(x+1,69,23,2,'#dcd7b9');}
 box(8,47,2,72,'#427761');box(341,48,3,72,'#123d35');writing('江 ノ 電',167,111,'bold 11px serif',ivory,'center');writing('305',302,110,'bold 10px Arial',ivory,'center');disk(348,104,4,gold);disk(348,104,2,ivory);disk(10,104,3,red);grain(360,151,.6)
 });
-const nose=tex(67,151,()=>{box(2,36,63,91,green,8);box(2,48,63,44,'#f3dcac',2);for(let x of [6,26,46]){box(x,55,15,30,navy,2);box(x+2,57,11,24,'#54808c',2)}box(20,39,29,13,navy);writing('藤 沢',34,49,'8px serif',ivory,'center');for(let x of [11,55]){disk(x,102,5,gold);disk(x,102,3,ivory)}box(7,122,53,7,navy);writing('305',33,111,'bold 10px Arial',ivory,'center');grain(67,151)});
-const deck=tex(800,448,()=>{
+nose=tex(67,151,()=>{box(2,36,63,91,green,8);box(2,48,63,44,'#f3dcac',2);for(let x of [6,26,46]){box(x,55,15,30,navy,2);box(x+2,57,11,24,'#54808c',2)}box(20,39,29,13,navy);writing('藤 沢',34,49,'8px serif',ivory,'center');for(let x of [11,55]){disk(x,102,5,gold);disk(x,102,3,ivory)}box(7,122,53,7,navy);writing('305',33,111,'bold 10px Arial',ivory,'center');grain(67,151)});
+deck=tex(800,448,()=>{
 box(0,0,800,448,ivory,5);box(15,12,770,312,grad(260,'#315a70','#41889b','#8abaae','#ebc790'));
 for(let i=0;i<350;i++){let x=15+rand()*727,y=5+rand()*174;line(x,y,x+rand()*35,y,'#fffbc67a',1+rand()*2)}
 box(15,165,770,159,'#d7c5a1');box(15,182,770,89,'#7c7765');
@@ -123,17 +164,22 @@ for(let y of [200,251]){box(15,y,770,7,navy);box(15,y,770,3,'#cdbfb3')}
 box(503,170,93,154,'#938877');for(let i=0;i<11;i++)box(501,173+i*14,99,2,'#776454');for(let y of [200,251])box(499,y,104,3,'#463f36');for(let x of[507,589])box(x,273,4,49,ivory);
 line(27,343,770,343,'#c79764',1.3);writing('KAMAKURA',36,379,'bold 25px Georgia',green);writing('江 ノ 電   •   湘 南 海 岸',38,408,'bold 15px serif',red);stamp(713,386,38);box(237,359,1.5,51,'#b09263');grain(800,448)
 });
-const signal=tex(100,203,()=>{
+signal=tex(100,203,()=>{
 box(44,50,12,153,navy);for(let i=0;i<7;i++)box(45,53+21*i,10,11,gold);box(30,131,40,44,navy,4);box(33,134,32,38,'#edaf35',3);path('M43 143l12 9-12 10',null,navy,5);
 for(let k of [-1,1]){c.save();c.translate(49,39);c.rotate(.77*k);box(-47,-9,94,18,navy,2);box(-46,-7,92,14,'#f6bd41');for(let x of [-33,16])box(x,-7,16,14,navy);c.restore()}
 box(19,81,59,9,navy);for(let x of [25,73]){disk(x,84,18,navy);disk(x,84,12,'#97382e');disk(x,84,7,'#c35333')}box(38,195,24,8,'#786858')
 });
-const shrubs=tex(170,85,()=>{for(let x=22;x<150;x+=22)bush(x,80,15+rand()*26);for(let i=0;i<18;i++)rosette(rand()*130+20,50+rand()*29,rand()*4+3,rand()>.55?'#ef9875':ivory);grain(170,85)});
-const cover=tex(800,448,()=>{
+shrubs=tex(170,85,()=>{for(let x=22;x<150;x+=22)bush(x,80,15+rand()*26);for(let i=0;i<18;i++)rosette(rand()*130+20,50+rand()*29,rand()*4+3,rand()>.55?'#ef9875':ivory);grain(170,85)});
+kamakuraCoverSeed=seed;
+}
+function buildKamakuraCover(){
+ seed=kamakuraCoverSeed;
+ cover=tex(800,448,()=>{
 box(0,0,800,448,ivory,6);box(20,20,760,408,green);box(27,27,746,394,'#ebe0b9');disk(558,193,123,'#da633c');for(let i=0;i<14;i++){let y=175+i*8;box(438,y,240,1.5,'#efd698')}
 path('M27 315L102 274L201 192L246 127L294 127L392 227L551 329H27Z','#527384');path('M181 210L246 127L294 127L367 202L299 177L315 207L268 165L245 205L246 178Z',ivory);for(let i=0;i<6;i++){path('M27 '+(265+i*22)+'q70 -17 134 0t134 0t134 0t134 0t134 0t76 0V421H27Z',['#8fb5ae','#609898','#326b73','#175c61','#164e50','#133e42'][i])}
 writing('K A M A K U R A',59,85,'bold 45px Georgia',green);writing('鎌倉',554,219,'bold 68px serif',ivory,'center');writing('SHONAN   /   JAPAN     •     01',61,397,'bold 18px Arial',ivory);gull(687,121,1.7);gull(722,103,1.2);grain(800,448)
 });
+}
 const city=[
 // id, English, local, location label, art description, sky, dark, accent, ground, subject height
 ['shanghai','Shanghai','上海','THE BUND · HUANGPU','Oriental Pearl Tower across the Huangpu River, with a red ferry', ['#183b59','#4b6294','#ec9389'],'#273a55','#f1b078','#315473',270],
@@ -575,13 +621,15 @@ function cityCover(k){
  },.9)
 }
 function build(k){
- if(k.id==='kamakura')return null;
+ if(k.id==='kamakura'){buildKamakura();return null}
  if(cache.has(k.id))return cache.get(k.id);
  seed=9281+k.i*1921;
  const W=744,F=k.id==='tokyo'?157:270;
- const a={back:backdrop(k),far:paper(k,760,F,()=>distant(k,760,F)),hero:paper(k,W,k.height+8,()=>hero(k,W,k.height+8)),frontL:paper(k,224,175,()=>facet(k,224,175,'left')),frontR:paper(k,224,175,()=>facet(k,224,175,'right')),deck:foregroundDeck(k),cover:cityCover(k)};
+ const a={back:backdrop(k),far:paper(k,760,F,()=>distant(k,760,F)),hero:paper(k,W,k.height+8,()=>hero(k,W,k.height+8)),frontL:paper(k,224,175,()=>facet(k,224,175,'left')),frontR:paper(k,224,175,()=>facet(k,224,175,'right')),deck:foregroundDeck(k),cover:null};
  if(k.id==='osaka')a.railing=ebisuRail();
  if(k.id==='tokyo')a.torii=meijiTorii(k);
+ // Render the reverse only when a fold actually shows it.
+ a.coverSeed=seed;
  const moving={shanghai:'ferry',kawaguchiko:'boat',hakone:'boat',kobe:'ferry',osaka:'ferry',nara:'deer'}[k.id];a.moving=moving;
  a.action=paper(k,195,104,()=>{
   if(moving==='ferry')ferry(96,96,k.id==='osaka'?143:161,k.accent);
@@ -594,17 +642,26 @@ function build(k){
  cache.set(k.id,a);return a;
 }
 
+let examining=false,pan=0,panY=0,sweep=0,sweepAt=null;
+const immersive=()=>document.documentElement.classList.contains("studio-immersive");
 let angle=-.21,fold=1,target=1,trainX=98,frame=0,trainAt=null,anim=null,drag=null,flash=false;
 const bulb=tex(30,30,()=>{disk(15,15,12,'#f14e30');disk(15,15,7,'#ff8766');disk(12,12,4,'#ffdcab')});
 let note;
-function setNote(){note=tex(360,54,()=>{writing($('message').value.trim()||'Wish you were here…',2,37,'italic 32px Georgia',place.ink,'left',353)});render()}
+function setNote(){note=tex(360,54,()=>{writing($('message').value.trim()||'Wish you were here…',2,37,'italic 32px Georgia',place.ink,'left',353)})}
 function display(g,W,H,save=false,pose={fold,trainX,flash,progress}){
   const {fold,trainX,flash,progress=0}=pose;
-  const sc=sin(angle),co=cos(angle),pitch=(place.id==='osaka'?.62:.40)+(1-fold)*(place.id==='osaka'?.51:.73),sp=sin(pitch),cp=cos(pitch),a=fold*PI*.5;
+  const live=g===ctx&&immersive(), viewAngle=angle+(live?sweep:0);
+  const sc=sin(viewAngle),co=cos(viewAngle),pitch=(place.id==='osaka'?.62:.40)+(1-fold)*(place.id==='osaka'?.51:.73),sp=sin(pitch),cp=cos(pitch),a=fold*PI*.5;
   const p=(x,y,z)=>[(x-400)*co+(z-224)*sc,((z-224)*co-(x-400)*sc)*sp-y*cp];
   let bounds=[];for(let x of[0,800])bounds.push(p(x,0,0),p(x,0,448),p(x,448*sin(a),448*cos(a)));
-  const xs=bounds.map(b=>b[0]),ys=bounds.map(b=>b[1]);const zoom=min(.912*W/(max(...xs)-min(...xs)),.864*H/(max(...ys)-min(...ys)));
+  const xs=bounds.map(b=>b[0]),ys=bounds.map(b=>b[1]);const fit=min((live?.974:.912)*W/(max(...xs)-min(...xs)),(live?.93:.864)*H/(max(...ys)-min(...ys)));
+  const zoom=fit*(live&&examining?1.57:1);
   g.save();g.clearRect(0,0,W,H);if(save){g.fillStyle='#f5eddd';g.fillRect(0,0,W,H)}
+  if(live&&examining){
+    const limitX=max(0,((max(...xs)-min(...xs))*zoom/W-.94)/2),limitY=max(0,((max(...ys)-min(...ys))*zoom/H-.94)/2);
+    pan=clamp(pan,-limitX,limitX);panY=clamp(panY,-limitY,limitY);
+    g.translate(W*pan,H*panY)
+  }
   g.translate(W*.50,H*.492);g.scale(zoom,zoom);g.translate(-(max(...xs)+min(...xs))/2,-(max(...ys)+min(...ys))/2);
   function coords(pts,col){g.beginPath();pts.forEach((j,i)=>i?g.lineTo(...p(...j)):g.moveTo(...p(...j)));g.closePath();g.fillStyle=col;g.fill()}
   function plane(t,O,X,Y,shade=0){let o=p(...O),x=p(...X),y=p(...Y);g.save();g.transform((x[0]-o[0])/t.w,(x[1]-o[1])/t.w,(y[0]-o[0])/t.h,(y[1]-o[1])/t.h,...o);g.drawImage(t.cv,0,0,t.w,t.h);if(shade){g.fillStyle='rgba(27,32,31,'+shade+')';g.fillRect(0,0,t.w,t.h)}g.restore()}
@@ -681,22 +738,39 @@ function display(g,W,H,save=false,pose={fold,trainX,flash,progress}){
     upright(shrubs,22,303,op);upright(shrubs,614,300,op);
     }
     g.restore()
-  }else{plane(scene?.cover||cover,[0,4,0],[800,4,0],[0,top+4,front]);}
+  }else{
+   if(scene&&!scene.cover){seed=scene.coverSeed;scene.cover=cityCover(place)}
+   if(!scene&&!cover)buildKamakuraCover();
+   plane(scene?.cover||cover,[0,4,0],[800,4,0],[0,top+4,front]);}
   coords([[0,0,0],[0,top,front],[-3,top+3,front],[-3,3,0]],'#d7bd95');
   if(sc<0)coords([[800,0,0],[800,top,front],[803,top+3,front],[803,3,0]],'#cbb28d');
   g.restore()
 }
-function render(){display(ctx,art.width,art.height)}
-function resize(){let r=art.getBoundingClientRect(),d=min(3,devicePixelRatio||1);art.width=Math.round(r.width*d);art.height=Math.round(r.height*d);render()}
+function render(){if(art.width)display(ctx,art.width,art.height)}
+function resize(){
+ const w=art.clientWidth,h=art.clientHeight;
+ if(!w||!h)return;
+ const d=min(3,devicePixelRatio||1,Math.sqrt(4100000/(w*h)));
+ const width=Math.round(w*d),height=Math.round(h*d);
+ if(art.width===width&&art.height===height)return;
+ art.width=width;art.height=height;render()
+}
 function draw(t){
   frame=0;
+  if(sweepAt!==null){
+    const q=clamp((t-sweepAt)/2700);
+    sweep=sin(q*PI)**2*(angle>0?-.36:.36);
+    if(q===1){sweepAt=null;sweep=0}
+  }
   if(anim){let q=clamp((t-anim.at)/anim.duration);fold=anim.start+(target-anim.start)*ease(q);if(q>=1)anim=null}
   if(trainAt!==null && t>=trainAt){let q=clamp((t-trainAt)/5800);progress=q;
     trainX=q<.64?98+800*ease(q/.64):-400+498*ease((q-.64)/.36);
     flash=Math.floor(t/410)%2===0;if(q===1){trainAt=null;flash=false;trainX=98;progress=0;$('status').textContent=scene?'Postcard replay complete.':'Train arrived.'}}
-  render();if(anim||trainAt!==null)frame=requestAnimationFrame(draw)
+  render();if(anim||sweepAt!==null||(trainAt!==null&&t>=trainAt))schedule();
+  else if(trainAt!==null)timer=setTimeout(schedule,Math.ceil(trainAt-t))
 }
-function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+let timer;
+function schedule(){clearTimeout(timer);if(!frame)frame=requestAnimationFrame(draw)}
 function toggle(to){
   target=to;trainAt=null;flash=false;trainX=98;progress=0;
   if(motion.matches){fold=target;anim=null}else anim={start:fold,at:performance.now(),duration:950*max(.15,Math.abs(to-fold))};
@@ -706,13 +780,52 @@ function toggle(to){
 }
 $('fold').onclick=()=>toggle(1-target);
 $('replay').onclick=()=>{if(!target)toggle(1);else if(motion.matches){trainX=trainX===98?326:98;progress=progress===0?.24:0;render();$('status').textContent='Postcard scene updated.'}else{trainAt=performance.now();schedule()}};
-$('view').onclick=()=>{angle=-.21;render()};const orbit=v=>{angle=clamp(v,-.70,.70);render()};
-art.onpointerdown=e=>{drag={pointer:e.pointerId,x:e.clientX,a:angle};art.setPointerCapture(e.pointerId)};
-art.onpointermove=e=>{if(drag&&e.pointerId===drag.pointer)orbit(drag.a+(e.clientX-drag.x)*1.9/art.clientWidth)};
-art.onpointerup=art.onpointercancel=art.onlostpointercapture=()=>drag=null;
+function inspect(on){
+ examining=on;pan=panY=0;
+ $('inspect').setAttribute('aria-pressed',String(on));
+ $('inspect').textContent=on?'Fit card':'Look closer';
+ $('gesture').textContent=on?'Drag to explore':immersive()?'Drag to turn':parent===self?'Drag to turn the postcard':'Drag to turn · Tap for full screen';
+}
+function stopSweep(){sweepAt=null;sweep=0}
+motion.addEventListener('change',()=>{
+ if(motion.matches){stopSweep();anim=trainAt=null;fold=target;flash=false;progress=0;trainX=98;schedule()}
+});
+function introduce(){
+ stopSweep();inspect(false);
+ if(immersive()&&!motion.matches&&!anim&&target){
+   sweepAt=performance.now();trainAt=sweepAt;progress=0;trainX=98;
+ }
+ schedule()
+}
+new MutationObserver(introduce).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+$('inspect').onclick=()=>{stopSweep();inspect(!examining);render()};
+$('view').onclick=()=>{stopSweep();inspect(false);angle=-.21;render()};
+const orbit=v=>{stopSweep();angle=clamp(v,-.70,.70);schedule()};
+art.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ if(sweepAt!==null){angle=clamp(angle+sweep,-.70,.70);stopSweep()}
+ drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,a:angle,p:pan,v:panY};art.setPointerCapture(e.pointerId)
+};
+art.onpointermove=e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ const dx=e.clientX-drag.x;
+ if(!drag.moved&&Math.hypot(dx,e.clientY-drag.y)<6)return;
+ drag.moved=true;
+ if(examining){pan=drag.p+dx/art.clientWidth;panY=drag.v+(e.clientY-drag.y)/art.clientHeight;schedule()}
+ else orbit(drag.a+dx*1.9/art.clientWidth)
+};
+art.onpointerup=e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6){
+   if(!immersive()&&parent!==self)parent.postMessage({type:'jos-studio-expand'},location.origin);
+   else if(immersive())$('inspect').click()
+ }
+ drag=null
+};
+art.onpointercancel=art.onlostpointercapture=()=>drag=null;
 art.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();orbit(angle+(e.key==='ArrowLeft'?-.08:.08))}else if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(1-target)}};
-$('message').oninput=setNote;
-new ResizeObserver(resize).observe(art);resize();
+$('message').oninput=()=>{setNote();render()};
+new ResizeObserver(resize).observe(art);
 const KEY='japan-os:souvenir-passport:v1';
 let memory={postcards:[],stamps:[]},entries={};
 function stats(){
@@ -743,14 +856,15 @@ function select(id,send=false){
  $('heroCaption').textContent=place.desc+' · Illustrated keepsake';citySelect.value=place.id;
  art.setAttribute('aria-label',place.desc+'. Drag horizontally or use the left and right keys to turn it. Space folds the card.');
  $('message').value=entries[place.id]||'';$('include').checked=false;setNote();
- angle=-.21;fold=1;target=1;anim=null;trainX=98;flash=false;
+ stopSweep();inspect(false);angle=-.21;fold=1;target=1;anim=null;trainX=98;flash=false;
  $('fold').querySelector('span').textContent='Fold card';$('fold').setAttribute('aria-expanded','true');progress=0;
  trainAt=motion.matches?null:performance.now()+1400;render();schedule();keeps();
  if(send){try{if(window.parent!==window && parent.location.origin===location.origin)parent.postMessage({type:'japan-os:souvenir-postcard-city',city:place.id},location.origin)}catch{}}
 }
 citySelect.onchange=()=>select(citySelect.value,true);
+art.width=0;
 const start=new URLSearchParams(location.search).get('city');
-select(cityById[start]?start:'kamakura');
+select(cityById[start]?start:'kamakura');resize();if(immersive())introduce();
 function formattedOut(story){
  const output=document.createElement('canvas');output.width=story?1080:2100;output.height=story?1920:1550;
  const g=output.getContext('2d');let currentNote=note;

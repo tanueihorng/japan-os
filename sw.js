@@ -7,6 +7,14 @@ const ART = ["./assets/city/arashiyama.svg", "./assets/city/asakusa.svg", "./ass
 // The pictures keep their file names between releases, so they live in a cache named after their content: a release
 // that changes a picture gets a new cache, and the pictures are not downloaded again on every view.
 const ART_CACHE = "japan-os-art-5184381290"; // content hash filled in by build_webapp.py
+// Each Studio scene is self-contained. Keep only opened scenes, with independent
+// keys so changing one does not redownload all the others or the entire trip artwork.
+const STUDIO_HASHES = {"gacha": "e317dba10b39e61a", "postcards": "0e8137651bc9c34f", "desk": "fc88b17fc245f022", "reel": "f4bad4cbc8fb1913"}; // filled in by build_webapp.py
+const sceneCaches = new Map(Object.entries(STUDIO_HASHES).map(([scene, hash]) => [
+  new URL(`./assets/studio/${scene}.html`, self.registration.scope).href,
+  `japan-os-studio-${scene}-${hash}`,
+]));
+const sceneNames = new Set(sceneCaches.values());
 // The page itself and the map library: the first visit loads them before this worker exists, so fetch them on install.
 const PAGE = ["./", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 // commons.wikimedia.org: Photo spots pictures (Special:FilePath, a fixed file at a fixed width).
@@ -26,13 +34,17 @@ self.addEventListener("install", event => {
       const old = await shell.match(key);
       if (old) await shell.delete(key);
       if (await art.match(key)) return;
-      return old ? art.put(key, old) : art.add(key);
+      return old ? art.put(key, old) : art.add(new Request(key, {priority: "low"}));
     }))),
   ]));
 });
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(key => (key.startsWith("japan-os-shell-") && key !== CACHE) ||
-    (key.startsWith("japan-os-art-") && key !== ART_CACHE)).map(key => caches.delete(key))))
+    (key.startsWith("japan-os-art-") && key !== ART_CACHE) ||
+    (key.startsWith("japan-os-studio-") && !sceneNames.has(key))).map(key => caches.delete(key))))
+    // Discard only the old scene entries formerly stored with the artwork.
+    .then(() => caches.open(ART_CACHE))
+    .then(art => Promise.allSettled([...sceneCaches.keys()].map(key => art.delete(key))))
     .then(() => self.clients.claim()),
 ));
 
@@ -92,10 +104,22 @@ self.addEventListener("fetch", event => {
   const key = url.href;
   // Locked ticket files (assets/vault): the app keeps them in its own cache, so they aren't stored twice.
   if (shell && url.pathname.includes("/assets/vault/")) return;
-  const studio = shell && request.mode === "navigate" &&
-    ["gacha", "postcards", "desk", "reel"].some(scene => key === new URL(`./assets/studio/${scene}.html`, self.registration.scope).href);
-  if (studio) {
-    event.respondWith(caches.open(ART_CACHE).then(cache => cache.match(key)).then(hit => hit || fromNetwork(request, key, ART_CACHE)).catch(() =>
+  const sceneCache = shell && request.mode === "navigate" && sceneCaches.get(key);
+  if (sceneCache) {
+    // The original navigation URL (including the city) stays intact; the same
+    // document serves every city. Don't let an older browser-cached HTML file
+    // populate a fresh revision. Keep the worker alive while saving the copy,
+    // but never block the first render on the disk write.
+    const opened = (async () => {
+      const cache = await caches.open(sceneCache).catch(() => null);
+      const hit = await cache?.match(key).catch(() => null);
+      if (hit) return { response: hit };
+      const response = await fetch(request, { cache: "reload", priority: "high" });
+      const saved = response.ok && cache ? cache.put(key, response.clone()).catch(() => {}) : null;
+      return { response, saved };
+    })();
+    event.waitUntil(opened.then(result => result.saved).catch(() => {}));
+    event.respondWith(opened.then(result => result.response).catch(() =>
       new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Souvenir not saved yet</title><style>body{margin:3rem 1.5rem;font:16px system-ui;color:#24303e;background:#faf5ed}h1{font:600 1.3rem system-ui}</style><h1>Souvenir not saved yet</h1><p>Open this scene with a connection once. After that, you can revisit it offline.</p></html>',
         { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } })));
     return;
