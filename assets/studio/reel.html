@@ -823,8 +823,16 @@ function readPassport(){
  const data=safeRead('souvenir-passport'),list=key=>city.filter(k=>Array.isArray(data[key])&&data[key].includes(k.id));
  visited=list('visited');cards=list('postcards');seals=list('stamps');places=city.filter(k=>visited.includes(k)||cards.includes(k)||seals.includes(k));
  const charms=safeRead('souvenir-studio').collectibles;
- const saved = new Set(Array.isArray(charms) ? charms.map(item => typeof item === 'string' ? item : item?.id) : []);
- charmCount=['fuji','enoden','lantern','tower','onsen','matcha','deer','takoyaki','port'].filter(id=>saved.has(id)).length;
+ const legacyIDs=['fuji','enoden','lantern','tower','onsen','matcha','deer','takoyaki','port'];
+ const saved = new Set(Array.isArray(charms) ? charms.map(item => typeof item === 'string' ? item : item?.id).filter(id=>legacyIDs.includes(id)) : []);
+ try {
+   const profile=localStorage.getItem('japanOsMe');
+   if(['you','friend'].includes(profile)){
+     const earned=JSON.parse(localStorage.getItem('japan-os:gacha:v2:'+profile)||'{}')?.earned||{};
+     for(const [id,n] of Object.entries(earned))if(Number.isInteger(n)&&n>0)saved.add(id);
+   }
+ }catch{}
+ charmCount=[...legacyIDs,'shanghai-pearl','shanghai-basket','tokyo-gate','kamakura-buddha','fuji-boat','hakone-ship','kyoto-pagoda','uji-whisk','nara-lantern','osaka-castle','kobe-tower','beijing-hall','beijing-kite'].filter(id=>saved.has(id)).length;
  $('summary').textContent=[visited.length+' visited',plural(cards.length,'postcard'),plural(seals.length,'stamp'),plural(charmCount,'charm')].join(' · ');
  $('visitedNumber').textContent=visited.length;
  $('cardsNumber').textContent=cards.length;
@@ -1240,7 +1248,7 @@ $('generate').onclick=async()=>{
 $('save').onclick=()=>{if(ready)download(ready,ready.name)};
 $('share').onclick=async()=>{if(!ready)return;try{await navigator.share({files:[ready]})}catch(e){if(e.name!=='AbortError')say('Sharing is unavailable here. Save the file instead.')}};
 window.addEventListener('storage',e=>{
- if(e.key!==null&&!['japan-os:souvenir-passport:v1','japan-os:souvenir-studio:v1'].includes(e.key))return;
+ if(e.key!==null&&!['japan-os:souvenir-passport:v1','japan-os:souvenir-studio:v1','japan-os:gacha:v2:you','japan-os:gacha:v2:friend','japanOsMe'].includes(e.key))return;
  const needsNewVideo=!!(ready||cancelRecording);
  readPassport();stop();cancelRecording?.();
  if(busy)return; // The photo decoder will refresh with the new passport on completion.
