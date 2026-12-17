@@ -5369,31 +5369,41 @@ function accept(s){if(!s?.ok||typeof s.day!=='string'||!Number.isInteger(s.remai
  toLocal(keyFor(':v2'),{earned});msg();return true}
 function clearPending(){for(const v of pending.values()){clearTimeout(v.timer);v.reject(Error('stale profile'))}pending.clear()}
 let serial=0,midnightTimer=0;const receipts=new Map();
+const welcomeAction='gachaWelcome';
+const pendingKey=a=>keyFor(a===welcomeAction?'-welcome-pending:v1':'-pending:v1');
+const remembered=k=>receipts.get(k)||fromLocal(k,null);
+function pendingWelcome(){const a=remembered(pendingKey(welcomeAction));return a?.action===welcomeAction&&typeof a.id==='string'?a:null}
+const preTrip=s=>s?.day<'2026-12-22';
+const recoverWelcome=s=>s?.welcome?.state==='claimed'&&!!pendingWelcome();
 function saveReceipt(k,v){if(v)receipts.set(k,v);else receipts.delete(k);toLocal(k,v)}
 function afterMidnight(){clearTimeout(midnightTimer);const dayMs=86400000, now=Date.now()+9*3600000;midnightTimer=setTimeout(()=>{if(!document.hidden&&!inFlight)status();afterMidnight()},dayMs-now%dayMs+1500)}
 async function status(){const seq=++serial;connected=false;feedback='Checking your trip day…';refresh();
  try{const s=await api('gachaStatus');if(seq!==serial)return;
- if(!accept(s))throw Error('unavailable');const pendingQuiz=pendingNow();if(pendingQuiz?.action==='gachaQuiz'&&s.quiz?.answered)saveReceipt(keyFor('-pending:v1'),null);feedback='';}
+ if(!accept(s))throw Error('unavailable');const pendingQuiz=pendingNow();if(pendingQuiz?.action==='gachaQuiz'&&s.quiz?.answered)saveReceipt(pendingKey('gachaQuiz'),null);if(s.welcome?.state==='closed')saveReceipt(pendingKey(welcomeAction),null);feedback='';}
  catch{if(seq!==serial)return;feedback='Your cabinet is still here. Reconnect to check your draws.'}
  refresh()}
 function switchProfile(){if(profileOf()===profile)return;serial++;clearPending();profile=profileOf();snapshot=null;connected=false;inFlight=false;lastOutcome=null;loadCache();reset();status()}
 function watchProfile(){try{if(frameElement)new MutationObserver(switchProfile).observe(frameElement,{attributes:true,attributeFilter:['data-studio-profile']})}catch{}}
-function rememberAction(action,extra){const cacheKey=keyFor('-pending:v1'),old=receipts.get(cacheKey)||fromLocal(cacheKey,null);
- const rec=old?.day===snapshot.day&&old?.action===action&&typeof old.id==='string'?old:{day:snapshot.day,action,id:uid(),...extra};
- saveReceipt(cacheKey,rec);return rec}
-function pendingNow(){const k=keyFor('-pending:v1'),a=receipts.get(k)||fromLocal(k,null);return a?.day===snapshot?.day?a:null}
+function rememberAction(action,extra){const k=pendingKey(action),old=remembered(k),isWelcome=action===welcomeAction;
+ const rec=old?.action===action&&typeof old.id==='string'&&(isWelcome||old.day===snapshot.day)?old:{action,id:uid(),...(isWelcome?{}:{day:snapshot.day}),...extra};
+ saveReceipt(k,rec);return rec}
+function pendingNow(){const a=remembered(pendingKey('gachaDraw'));return a?.day===snapshot?.day?a:null}
 async function act(action,extra={}){
- if(inFlight||mode!=='idle'||!connected||!snapshot?.inTrip)return;
- const unresolved=pendingNow();if(unresolved&&unresolved.action!==action)return;
- if(action==='gachaDraw'&&snapshot.remaining<1&&!unresolved)return;
- const who=profile,seq=serial,rec=rememberAction(action,extra);inFlight=true;feedback=action==='gachaQuiz'?'Checking your answer…':'Turning the crank…';refresh();
- try{const fields={day:rec.day};if(action==='gachaQuiz')fields.answer=rec.answer;
+ const isWelcome=action===welcomeAction,s0=snapshot;
+ if(inFlight||mode!=='idle'||!connected||!s0)return;
+ if(isWelcome?!(s0.welcome?.state==='available'||recoverWelcome(s0)):!s0.inTrip)return;
+ const unresolved=isWelcome?pendingWelcome():pendingNow();if(unresolved&&unresolved.action!==action)return;
+ if(action==='gachaDraw'&&s0.remaining<1&&!unresolved)return;
+ const who=profile,seq=serial,rec=rememberAction(action,extra),k=pendingKey(action);inFlight=true;
+ feedback=action==='gachaQuiz'?'Checking your answer…':isWelcome?'Opening your welcome capsule…':'Turning the crank…';refresh();
+ try{const fields=isWelcome?{}:{day:rec.day};if(action==='gachaQuiz')fields.answer=rec.answer;
  const s=await api(action,fields,rec.id);if(seq!==serial||who!==profile)return;
- if(!accept(s)){if(s?.error&&!['busy','unavailable','network','network_error','offline','timeout','unexpected','temporary'].includes(s.error)){
- if(['outside_trip','stale_day','request_conflict','draw_limit','no_draws','quiz_answered','quiz_closed','invalid_request','invalid_gacha','invalid_day'].includes(s.error))saveReceipt(keyFor('-pending:v1'),null)}
+ if(!accept(s)){
+ if(['outside_trip','stale_day','request_conflict','draw_limit','no_draws','quiz_answered','quiz_closed','invalid_request','invalid_gacha','invalid_day','welcome_claimed','welcome_closed'].includes(s?.error))saveReceipt(k,null);
+ if(isWelcome&&['welcome_claimed','welcome_closed'].includes(s?.error)){inFlight=false;await status();return}
  throw Error('unconfirmed')}
- saveReceipt(keyFor('-pending:v1'),null);feedback='';inFlight=false;
- if(action==='gachaDraw'&&s.outcome){revealOutcome(s.outcome)}else{refresh()}
+ saveReceipt(k,null);feedback='';inFlight=false;
+ if((action==='gachaDraw'||isWelcome)&&s.outcome){revealOutcome(s.outcome)}else{refresh()}
  }catch{if(seq!==serial||who!==profile)return;inFlight=false;connected=false;feedback='No result confirmed. Reconnect before trying again.';refresh()}
 }
 const rooms={cabinet:$('cabinet-tab'),machine:$('machine-tab')};
@@ -5451,7 +5461,8 @@ for(const [id,tab] of Object.entries(rooms)){
 }
 $('goMachine').onclick=()=>chooseRoom('machine');
 $('viewCabinet').onclick=()=>{
- const prize=items[active]?.id||'';filter='owned';chooseRoom('cabinet',prize)
+ if(mode==='idle'&&!preTrip(snapshot)&&recoverWelcome(snapshot)){act(welcomeAction);return}
+ const prize=(mode==='idle'?snapshot?.welcome?.id:items[active]?.id)||'';filter='owned';chooseRoom('cabinet',prize)
 };
 let wasImmersive=false;
 new MutationObserver(()=>{
@@ -5472,14 +5483,24 @@ function quizUI(){
  b.disabled=!!q.answered||inFlight||mode!=='idle'||!!(existing&&(existing.action!=='gachaQuiz'||existing.answer!==i));
  b.onclick=()=>act('gachaQuiz',{answer:i});$('quizChoices').append(b)});
 }
-function refresh(){roomView();shelfUI();quizUI();const s=snapshot,rec=pendingNow();$('retry').hidden=connected||feedback==='Checking your trip day…';
- $('machineStatus').textContent=connected&&s.inTrip?(s.remaining+' draw'+(s.remaining===1?'':'s')+' left today'):'Draws & daily quiz';
- $('viewCabinet').hidden=mode!=='prize'||!lastOutcome;
- $('quota').textContent=connected?s.inTrip?(s.remaining+' draw'+(s.remaining===1?'':'s')+' left today · Japan time'):'Draws open 22 Dec – 8 Jan · Japan time':'Shelf available on this device';
+function refresh(){roomView();shelfUI();quizUI();const s=snapshot,rec=pendingNow(),live=connected&&s;
+ const before=live&&preTrip(s),offer=before&&s.welcome?.state==='available',claimed=before&&s.welcome?.state==='claimed';
+ const recovery=live&&recoverWelcome(s),welcomeReady=offer||before&&recovery,won=mode==='prize'&&lastOutcome?.welcome;
+ $('retry').hidden=connected||feedback==='Checking your trip day…';
+ $('machineStatus').textContent=live&&s.inTrip?(s.remaining+' draw'+(s.remaining===1?'':'s')+' left today'):welcomeReady?'Welcome draw':'Draws & daily quiz';
+ $('goMachine').textContent=welcomeReady?'Welcome draw →':'Visit the machine →';
+ const shelfLink=$('viewCabinet');
+ shelfLink.hidden=mode==='prize'?!lastOutcome:mode!=='idle'||!(claimed&&!recovery||recovery&&!before);
+ shelfLink.textContent=mode==='prize'?'View in Cabinet':recovery&&!before?'Recover welcome capsule':'See welcome keepsake';
+ shelfLink.disabled=inFlight;
+ $('quota').textContent=won||mode==='idle'&&claimed&&!recovery?'Welcome capsule claimed':mode==='idle'&&welcomeReady?'1 welcome draw · Before 22 Dec (JST)':live?s.inTrip?(s.remaining+' draw'+(s.remaining===1?'':'s')+' left today · Japan time'):'Draws open 22 Dec – 8 Jan · Japan time':'Shelf available on this device';
  if(mode==='idle'){
-  $('go').disabled=inFlight||!connected||!s?.inTrip||((s.remaining<1)&&rec?.action!=='gachaDraw')||rec?.action==='gachaQuiz';
-  $('verb').textContent=inFlight?'One moment…':rec?.action==='gachaDraw'?'Recover draw':'Turn the crank';
-  $('note').textContent=feedback||(connected?(s.inTrip?'Two daily draws. A correct quiz answer earns one more.':s.day<'2026-12-22'?'Your first two draws arrive on 22 Dec. Browse all 22 miniatures in the catalogue now.':'The trip has ended. Your collected miniatures stay in the cabinet.'):'Connecting…');
+  $('tag').textContent=welcomeReady?'旅のはじまり · BEFORE YOU GO':'冬の旅 · THE WINTER COUNTER';
+  $('name').textContent=welcomeReady?'Welcome capsule':'Capsule machine';
+  const daily=s?.inTrip&&(s.remaining>0||rec?.action==='gachaDraw')&&rec?.action!=='gachaQuiz';
+  $('go').disabled=inFlight||!live||!(welcomeReady||daily);
+  $('verb').textContent=inFlight?'One moment…':welcomeReady?(pendingWelcome()?'Recover welcome capsule':'Open welcome capsule'):claimed?'Daily draws start 22 Dec':rec?.action==='gachaDraw'?'Recover draw':'Turn the crank';
+  $('note').textContent=feedback||(live?(welcomeReady?'One guaranteed miniature per traveller. It won’t use your trip draws.':s.inTrip?'Two daily draws. A correct quiz answer earns one more.':claimed?'Your keepsake is in the Cabinet. Daily draws and the quiz start on 22 Dec, Japan time.':before?'Your daily draws start on 22 Dec. Browse the catalogue now.':'The trip has ended. Your collected miniatures stay in the cabinet.'):'Connecting…');
  }else if(mode==='prize'){
   $('verb').textContent=inspectFav()?'★ In favourites':'☆ Favourite';$('go').disabled=!knownProfile()||!shelf()[active];
  }
@@ -5540,7 +5561,7 @@ function showPrize(i){
  mode='prize';active=i;preparePrize(i);if(i===12&&!fallback){const cast=prizes[i].getObjectByName('cast');if(cast){if(!cast.userData.castReady)delete canvas.dataset.cast;mountFineCast(cast)}}const obj=items[i];yaw=-.16;$('fortuneCard').hidden=true;
  if(!fallback){machine.visible=drop.visible=false;prizes.forEach((p,k)=>{p.visible=i===k;p.scale.setScalar(1.24)});shadow.position.y=-2.26;confetti.forEach(s=>s.visible=false);draw()}else setFallback(i);
  $('name').textContent=obj.title;$('tag').textContent=obj.city+' · '+obj.jp+' · Nº '+String(i+1).padStart(2,'0');
- $('note').textContent=(lastOutcome?.kind==='duplicate'?'Another copy for your shelf. ':lastOutcome?.kind==='toy'?'Added to your cabinet. ':!shelf()[i]?'Catalogue preview · ':'')+obj.note;
+ $('note').textContent=(lastOutcome?.welcome?'Your welcome keepsake. ':lastOutcome?.kind==='duplicate'?'Another copy for your shelf. ':lastOutcome?.kind==='toy'?'Added to your cabinet. ':!shelf()[i]?'Catalogue preview · ':'')+obj.note;
  $('again').hidden=false;$('again').textContent=shelfPreview?'Back to Cabinet':'Back to machine';$('go').hidden=false;$('go').querySelector('svg').style.display='none';
  canvas.setAttribute('aria-label',obj.title+'. Drag sideways or use arrow keys to rotate.');refresh()
 }
@@ -5560,7 +5581,7 @@ function revealOutcome(o){
  active=i;animatePrize()
 }
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
-function roll(){if(room==='machine'&&mode==='idle'&&!$('go').disabled)act('gachaDraw')}
+function roll(){if(room==='machine'&&mode==='idle'&&!$('go').disabled)act(snapshot.inTrip?'gachaDraw':welcomeAction)}
 function animatePrize(){
  mode='spin';$('go').disabled=true;$('verb').textContent='Opening…';$('note').textContent='A tiny piece of the journey is on its way.';shelfUI();
  preparePrize(active);sound(340,.06);
