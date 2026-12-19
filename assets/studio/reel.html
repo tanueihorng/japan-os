@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="studio-immersive reel">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
@@ -107,6 +107,128 @@ header{padding-inline:1px;padding-bottom:0}
 .font-name{font-size:10px;line-height:1.1;color:var(--muted);white-space:normal;font-weight:650}
 #titleFontAbout{padding-bottom:7px}
 @media(max-width:355px){.font-swatch{gap:2px 4px;padding:6px 5px}.font-sample{font-size:12px}}
+</style><style>@font-face{font-family:News;src:url(../fonts/newsreader-roman.woff2)}
+html{--ink:#49291c;--ever:#62321d;--rust:#9c3826;--gold:#ffdfa2;--line:#bd965f}
+body{font-family:system-ui,sans-serif}
+button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible{outline:2px solid #e59642;outline-offset:1px}
+dialog{color:#412515}
+.postcards body{color:#ffedcd;background:radial-gradient(ellipse at 50% 41%,#ab7150 0,#5a4147 23%,#222943 49%,#111629 73%);background-attachment:fixed}
+.postcards main{position:relative;isolation:isolate;grid-template-rows:auto minmax(240px,1fr) auto auto auto auto auto;max-width:1024px;gap:8px;padding:8px 0 16px}
+.postcards main:before,.reel #preview:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#ffe2aab0 0 1px,transparent 1.6px) 13px 8px /113px 131px,radial-gradient(circle,#ffe2aa70 0 1px,transparent 1.6px) 6px 7px /73px 89px;mask-image:linear-gradient(transparent,#000 23%,#000 50%,transparent 76%)}
+.postcards header{justify-content:center;gap:12px;flex-wrap:nowrap;grid-row:1;padding:4px 12px}
+.postcards h1{font:400 clamp(29px,8vw,44px)/1.15 News,Georgia;text-align:center;min-width:min(54vw,300px)}
+.postcards #cityLocal{display:block;margin:0;font:500 14px/1.5 serif;letter-spacing:.22em;color:var(--gold)}
+.step{border:1px solid #ffdf9d55;border-radius:50%;width:44px;height:44px;background:#fff1;color:var(--gold);font:28px/1 Georgia}
+.postcards figure{grid-row:2}
+.postcards #art{filter:drop-shadow(0 19px 15px #0905147a)}
+.postcards :is(#hint,#heroCaption,main>small,#tally){color:#f1d5b2;margin:0}
+.postcards #heroCaption{grid-row:3}
+.postcards .controls{grid-row:4;margin:0;gap:6px}
+.postcards .picker{grid-row:5;width:min(100%,540px);padding:0 16px}
+.postcards .picker label{display:none}
+.postcards select,.postcards main>div .tool,.postcards #inspect{background:#ffffff0d;border:1px solid #ffd79955;border-radius:30px;color:#ffe7bd;min-height:44px;padding:0 13px;font-size:12px}
+.postcards select{color-scheme:dark}
+.postcards .note{display:flex;grid-row:6;width:min(calc(100% - 32px),510px);margin:0 auto;background:#ffeecf;border-radius:6px;color:#562c1b}
+.postcards .note :is(label,input){color:#562c1b;min-width:0}
+.postcards .headTools{grid-row:8;justify-content:center;margin:2px auto;gap:8px}
+.postcards .headTools .tool{padding:0 25px}
+.postcards #keep,.reel #play,.reel #generate{color:#371906;background:linear-gradient(#ffe5ac,#efb05f);border:1px solid #ffe1a1;box-shadow:inset 0 1px #fff7,0 4px 18px #13070555}
+.postcards #keep[aria-pressed=true]{background:#ffedcd}
+.postcards main>small{padding:0 12px}
+@media(max-width:375px){.postcards .controls svg{display:none}.postcards main>div .tool{padding:0 9px}}
+.desk body{background:#281713}
+.desk #stage:after{background:radial-gradient(ellipse,transparent 45%,#280f0666);mix-blend-mode:normal}
+.desk #stage :is(#change,#detail){background:#251519d9;color:#ffedc9;border:1px solid #ffdc9877;border-radius:40px;min-height:44px;top:12px;box-shadow:0 4px 10px #240b0440}
+.desk figcaption{background:#281713;color:#f2d4a2;padding:10px;font-size:11px}
+.desk #tools{background:repeating-linear-gradient(1deg,#ffd77605 0 1px,transparent 1px 5px),linear-gradient(130deg,#593425,#291611 70%);color:#fff0d0;border-color:#ac7845;box-shadow:inset 0 2px 0 #ffdc9c22;padding:15px 18px}
+.desk #city{color:#fff1d0}
+.desk #cityLabel{font-family:News,Georgia;line-height:1.2;font-size:30px}
+.desk #tools :is(#chooseLabel,#count,#cityJp,#notice){color:#eccc9b}
+.desk #folioHead{border-color:#ffd29150}
+.desk #actions button:not([hidden]){border-radius:12px;border:1px solid #ebba754f;background:#f7b7600f;color:#ffe8bd;min-height:46px;justify-content:center}
+.desk #actions #stamp{background:linear-gradient(#cf533a,#9a291b);border-color:#ffa66b;color:#fff7db;box-shadow:inset 0 1px #fff3,0 4px 13px #19050066}
+.desk #actions svg{color:inherit}
+.reel body{background:#110e16;color:#ffebc9}
+.reel main{padding-top:0}
+.reel header,.reel #tape,.reel #previewCopy>:not(#counts){display:none}
+.reel #preview{isolation:isolate;order:-1;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:radial-gradient(ellipse,#98523670,transparent 72%);border:none;padding:8px 0;box-shadow:none}
+.reel #stageWrap{order:-1;rotate:0;width:min(82%,32dvh,350px);padding:0;box-shadow:0 0 50px #ffc77530,0 14px 40px #05020a}
+.reel #stageWrap:before,.reel #stageWrap:after{content:'';position:absolute;top:0;bottom:0;left:-17px;width:10px;background:repeating-linear-gradient(#e4b479 0 6px,transparent 6px 17px);opacity:.65}
+.reel #stageWrap:after{left:auto;right:-17px}
+.reel #controls,.reel #previewCopy{width:100%;max-width:435px;padding:0}
+.reel #controls{order:-1;gap:12px}
+.reel #scrub{accent-color:#f1b667}
+.reel #counts{margin:0;text-align:center}
+.reel #counts .counter{background:none;border:none;padding:0;color:#ffda9c}
+.reel #counts .counter+.counter{border-left:1px solid #edb87659}
+.reel #counts small,.reel #time,.reel #privacy,.reel #included,.reel .section-label,.reel #status{color:#dec29e}
+.reel #choose{background:#42281e;border:1px solid #ac7644;border-radius:14px;color:#ffedcb;box-shadow:inset 0 1px #fff2}
+.reel #choose small{color:#ecc69a}
+.reel #choose svg [fill="#386052"],.reel #choose svg [fill="#4d7463"]{fill:#985234}
+.reel #exportView{border:none;padding:14px;background:#fbeacf;color:#482619;border-radius:12px}
+.reel #exportView :is(.section-label,#status){color:#773f25}
+@media(min-width:761px){.reel main{grid-template-rows:auto auto;align-items:center}.reel #preview{grid-column:1;grid-row:1/3}.reel #photosView{grid-column:2;grid-row:1;align-self:end}.reel #exportView{grid-column:2;grid-row:2;align-self:start}}
+.postcards #cityLocal{border:none;transform:none;rotate:0;padding:3px 0 0}
+.postcards #cityName:after{content:'⌄';font:18px system-ui;vertical-align:middle;margin-left:8px;color:var(--gold)}
+.postcards .picker{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(58%,310px);padding:0;z-index:1}
+.postcards .picker select{width:100%;max-width:none;height:54px;opacity:0;cursor:pointer}
+.postcards .picker:focus-within{outline:1px solid var(--gold)}
+.postcards .headTools{align-items:center}
+.postcards #tally{margin:0 6px;white-space:nowrap;font-size:11px}
+.postcards main{grid-template-rows:auto minmax(220px,1fr) auto auto 0 auto auto auto}
+.postcards #art{scale:.945}
+.postcards #heroCaption{max-width:500px;margin:auto;line-height:1.45}
+.reel #counts{grid-template-columns:repeat(3,1fr)}
+.reel #choose:hover:not(:disabled){background:#5e3523}
+@media(max-width:380px){.postcards .headTools .tool{padding:0 15px}.postcards #tally{margin:0}}
+@media(max-height:500px) and (min-width:540px){
+ .postcards main{height:100dvh;display:grid;grid-template-columns:1fr 264px;grid-template-rows:repeat(5,auto);gap:3px;padding:4px 8px}
+ .postcards figure{display:grid;grid-area:1/1/6/2}
+ .postcards #art{grid-area:1/1}
+ .postcards #hint{grid-area:2/1}
+ .postcards header{grid-area:1/2;gap:5px}
+ .postcards h1{min-width:0;font-size:24px}
+ .postcards .picker{top:0;left:auto;right:65px;transform:none;width:150px}
+ .postcards .controls{grid-area:2/2;flex-wrap:nowrap}
+ .postcards .controls #fold{width:auto}
+ .postcards .controls .tool{font-size:11px;padding:0 5px}
+ .postcards .note{grid-area:3/2;width:100%;padding:2px 8px}
+ .postcards .note+small{grid-area:4/2;font-size:10px}
+ .postcards .headTools{grid-area:5/2}
+ .postcards .headTools .tool{padding:0 12px}
+ .desk #tools{padding:6px 12px}
+ .desk #cityLabel{font-size:22px}
+ .desk #actions button:not([hidden]){min-height:44px}
+ .reel #stageWrap{width:35dvh}
+}
+.reel #stageWrap{transform:none;rotate:none}
+.reel #expand span{background:#372130;color:#ffe4be;width:34px;height:34px}
+.reel #counts .number{color:#ffd394}
+.reel #controls{border:0}
+.reel #play{padding-inline:16px;border-radius:30px}
+.reel #previewCopy{background:transparent}
+.reel #exportView{background:linear-gradient(120deg,#3b2723,#251a1e);border:1px solid #dbaf7155;color:#ffdfab}
+.reel #exportView :is(h2,summary,.section-label,#status,summary span,p,.hint){color:#ffe1b7}
+.reel #exportView details,.reel #exportView .section-row{border-color:#ecc38542}
+.reel #exportView :is(#still,#share,#adjust button){color:#462519}
+.reel #exportView .font-swatch{color:#452119}
+.reel #exportView #save{background:#874223}
+.reel #adjust button{color:#552515}
+.reel #exportView input:not([type=checkbox]),.reel #exportView select{color:#482619}
+@media(max-height:500px) and (min-width:540px){
+ .postcards .controls{gap:3px;padding:0}
+ .postcards .controls .tool{padding:0 3px;min-width:0}
+ .postcards .step{flex-shrink:0}
+ .postcards .headTools .tool{padding:0 7px}
+ .postcards .headTools{gap:3px}
+}
+@media(max-height:500px) and (min-width:540px){
+ .postcards #art{scale:.83;translate:0 -4%}
+ .postcards .note+small{display:block}
+ .postcards main{grid-template-columns:minmax(0,1fr) 280px}
+ .postcards .picker{right:78px;width:140px}
+}
 </style>
 </head>
 <body>
@@ -826,13 +948,13 @@ function readPassport(){
  const legacyIDs=['fuji','enoden','lantern','tower','onsen','matcha','deer','takoyaki','port'];
  const saved = new Set(Array.isArray(charms) ? charms.map(item => typeof item === 'string' ? item : item?.id).filter(id=>legacyIDs.includes(id)) : []);
  try {
-   const profile=localStorage.getItem('japanOsMe');
+   const profile=window.frameElement?.dataset.studioProfile||localStorage.getItem('japanOsMe');
    if(['you','friend'].includes(profile)){
      const earned=JSON.parse(localStorage.getItem('japan-os:gacha:v2:'+profile)||'{}')?.earned||{};
      for(const [id,n] of Object.entries(earned))if(Number.isInteger(n)&&n>0)saved.add(id);
    }
  }catch{}
- charmCount=[...legacyIDs,'shanghai-pearl','shanghai-basket','tokyo-gate','kamakura-buddha','fuji-boat','hakone-ship','kyoto-pagoda','uji-whisk','nara-lantern','osaka-castle','kobe-tower','beijing-hall','beijing-kite'].filter(id=>saved.has(id)).length;
+ charmCount=[...legacyIDs,'shanghai-pearl','shanghai-basket','tokyo-gate','kamakura-buddha','fuji-boat','hakone-ship','kyoto-pagoda','uji-whisk','nara-lantern','osaka-castle','kobe-tower','beijing-hall','beijing-kite','daruma','maneki','kitsune','omamori','kagami','koi','furin','teru','taiyaki','rice','dango','kurotamago'].filter(id=>saved.has(id)).length;
  $('summary').textContent=[visited.length+' visited',plural(cards.length,'postcard'),plural(seals.length,'stamp'),plural(charmCount,'charm')].join(' · ');
  $('visitedNumber').textContent=visited.length;
  $('cardsNumber').textContent=cards.length;
