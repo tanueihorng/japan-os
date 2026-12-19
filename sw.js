@@ -76,21 +76,32 @@ async function pageChanged(key) {
 }
 
 // Fetch the page in the background; if it changed, keep it and tell the open app that a new release is ready.
-async function refreshPage(key) {
+async function refreshPage(key, manual) {
   // GitHub Pages' CDN keeps a page up to 10 minutes; a unique query asks it for the newest copy. Stored under the plain key.
   const latest = new URL(key); latest.searchParams.set("fresh", Date.now());
   const response = await fetch(latest.href, { cache: "no-store", credentials: "same-origin" });
   if (!response.ok) return;
   const cache = await caches.open(CACHE);
   const [fresh, old] = await Promise.all([response.clone().text(), cache.match(key).then(hit => hit ? hit.text() : "")]);
-  if (fresh === old) return;
+  const update = { type: "japan-os-updated" };
+  if (fresh === old) {
+    // A new worker or another window may already have cached the release. The window that
+    // explicitly asked to update can still be displaying old HTML, so notify only that window.
+    const available = manual?.client && fresh.match(/window\.__APP_VERSION__ = "(\d+\.\d+\.\d+)";/)?.[1];
+    // Older app pages do not send version. One explicit refresh upgrades those pages too.
+    if (available && available !== manual.version) manual.client.postMessage(update);
+    return;
+  }
   await cache.put(key, response);
-  for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "japan-os-updated" });
+  for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage(update);
 }
 
 // The app's "Get latest" button: look for a new release now instead of waiting for the next open.
 self.addEventListener("message", event => {
-  if (event.data?.type === "japan-os-check") event.waitUntil(refreshPage(self.registration.scope).catch(() => {}));
+  if (event.data?.type === "japan-os-check") {
+    const { source: client, data: { version } } = event;
+    event.waitUntil(refreshPage(self.registration.scope, { client, version }).catch(() => {}));
+  }
 });
 
 self.addEventListener("fetch", event => {
