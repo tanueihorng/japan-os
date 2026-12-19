@@ -9,7 +9,7 @@ const ART = ["./assets/city/arashiyama.svg", "./assets/city/asakusa.svg", "./ass
 const ART_CACHE = "japan-os-art-c736bbeee0"; // content hash filled in by build_webapp.py
 // Each Studio scene is self-contained. Keep only opened scenes, with independent
 // keys so changing one does not redownload all the others or the entire trip artwork.
-const STUDIO_HASHES = {"gacha": "7bfef2e0a1e1255e", "postcards": "a29767a2997b7a29", "desk": "18b73e1832c8aeee", "reel": "c6b69224e0f2586c"}; // filled in by build_webapp.py
+const STUDIO_HASHES = {"gacha": "d796070b916be96f", "postcards": "a29767a2997b7a29", "desk": "18b73e1832c8aeee", "reel": "c6b69224e0f2586c"}; // filled in by build_webapp.py
 const sceneCaches = new Map(Object.entries(STUDIO_HASHES).map(([scene, hash]) => [
   new URL(`./assets/studio/${scene}.html`, self.registration.scope).href,
   `japan-os-studio-${scene}-${hash}`,
