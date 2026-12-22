@@ -4497,8 +4497,9 @@ const figures=new Map();
 function updateShelf(advance=false){
  let found=[];
  try{
-  const raw=JSON.parse(localStorage.getItem('japan-os:souvenir-studio:v1')||'{}').collectibles;
-  if(Array.isArray(raw))found=[...new Set(raw.map(x=>typeof x==="string"?x:x?.id).filter(id=>shelfIds.includes(id)))];
+  const profile=localStorage.getItem('japanOsMe');
+  const earned=JSON.parse(localStorage.getItem('japan-os:gacha:v3:'+profile)||'{}').earned;
+  found=shelfIds.filter(id=>earned?.[id]>0);
  }catch{}
  if(!advance&&shelfSignature===found.join(','))return;
  const was=shelfItems;
@@ -4691,7 +4692,7 @@ stage.onpointercancel=()=>down=null;
 stage.onpointerup=e=>{if(!down)return;let moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>7||anim)return;expand();if(!renderer)return;let a=stage.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-a.left)/a.width*2-1,1-(e.clientY-a.top)/a.height*2),camera);let hit=ray.intersectObjects([stamp,ticket,page,photo,pad,tray],true)[0]?.object;
  while(hit){if(hit===stamp||hit===page||hit===pad)return stampIt();if(hit===ticket)return flipIt();if(hit===photo)return $('photo').click();if(hit===tray){if(shelfItems.length>3)updateShelf(true);status.textContent=shelfItems.length>3?'Tap the tray to see more charms':'Your Gacha keepsakes appear here';return}hit=hit.parent}}
 stage.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(anim)return;high=false;cameraHigh=0;detail=0;orbit=Math.min(.65,Math.max(-.65,orbit+(e.key==='ArrowLeft'?-.12:.12)));ui();render()}};
-window.addEventListener('storage',e=>{if(e.key==='japan-os:souvenir-studio:v1')updateShelf();if(e.key===storeKey||e.key===null){syncStamps();refresh(true);if($('share').open)drawStory();if(!marked()&&$('resetConfirm').open)$('resetConfirm').close()}});
+window.addEventListener('storage',e=>{if(e.key==='japanOsMe'||e.key?.startsWith('japan-os:gacha:v3:'))updateShelf();if(e.key===storeKey||e.key===null){syncStamps();refresh(true);if($('share').open)drawStory();if(!marked()&&$('resetConfirm').open)$('resetConfirm').close()}});
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='japan-os-souvenirs-changed')updateShelf()});
 window.addEventListener('pageshow',e=>{
  if(e.persisted){syncStamps();updateShelf();refresh(true)}
